@@ -2100,9 +2100,13 @@
     function startCountdown(endTime) {
       if (timerInterval) clearInterval(timerInterval);
       const timerEl = document.getElementById("timerDisplay");
+      const myRound = roomData ? roomData.currentRound : -1;
+      let myInterval = null;
       const tick = () => {
         if (roomData && roomData.paused) return;
-        const left = Math.max(0, Math.ceil((endTime - Date.now()) / 1000));
+        if (!roomData || roomData.status !== "playing" || roomData.currentRound !== myRound) { clearInterval(myInterval); return; }
+        const liveEnd = roomData.roundEndTime || endTime;
+        const left = Math.max(0, Math.ceil((liveEnd - Date.now()) / 1000));
         timerEl.textContent = left;
         timerEl.classList.toggle("urgent", left <= 10);
         if (left !== lastTickSec && left > 0) {
@@ -2117,8 +2121,8 @@
           onRoundTimeUp();
         }
       };
+      myInterval = timerInterval = setInterval(tick, 250);
       tick();
-      timerInterval = setInterval(tick, 250);
     }
 
     function lockAnswerInputs(lock) {
@@ -2127,6 +2131,8 @@
 
     async function onRoundTimeUp() {
       if (!roomData || roomData.status !== "playing") return;
+      // تأكيد إن الوقت خلص فعلاً (عشان محدش يتقفل بدري بالغلط)
+      if (Date.now() < (roomData.roundEndTime || 0) - 300) { if (!roomData.answers?.[roomData.currentRound]?.[playerId]) lockAnswerInputs(false); startCountdown(roomData.roundEndTime); return; }
       const r = roomData.currentRound;
       lockAnswerInputs(true);
       document.getElementById("stopBusBtn").disabled = true;
