@@ -387,6 +387,19 @@
       margin-bottom: 10px;
     }
     .judge-cat h4 { margin: 0 0 8px; color: var(--secondary); }
+    .check-tag { display:inline-block; font-size:.72rem; font-weight:800; padding:2px 7px; border-radius:999px; margin-inline-start:6px; }
+    .check-ok { background:#dcfce7; color:#15803d; }
+    .check-vote { background:#fef3c7; color:#92400e; }
+    .check-bad { background:#fee2e2; color:#b91c1c; }
+    .check-rejected { background:#fee2e2; color:#b91c1c; text-decoration:line-through; }
+    .vote-bar { display:flex; gap:6px; align-items:center; margin-top:6px; flex-wrap:wrap; }
+    .vote-btn { border:2px solid #e5e7eb; background:#fff; border-radius:10px; padding:4px 10px; font-weight:800; cursor:pointer; font-family:inherit; font-size:.85rem; }
+    .vote-btn.yes.active { background:#dcfce7; border-color:#22c55e; }
+    .vote-btn.no.active { background:#fee2e2; border-color:#ef4444; }
+    .vote-btn.obj { border-color:#f59e0b; color:#92400e; }
+    .vote-count { font-size:.8rem; font-weight:800; color:var(--muted); }
+    .offline-tag { font-size:.75rem; color:#b91c1c; font-weight:800; }
+    #answersForm input:disabled { opacity:.6; background:#f3f4f6; }
     .judge-row {
       display: flex;
       justify-content: space-between;
@@ -1013,7 +1026,7 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getDatabase, ref, set, get, update, push, onValue, onChildAdded } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+    import { getDatabase, ref, set, get, update, push, onValue, onChildAdded, onDisconnect, remove } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
     // =====================================================
     // ⚠️ حط هنا بيانات مشروع Firebase Realtime Database بتاعتك
@@ -1313,6 +1326,31 @@
       localStorage.setItem("ab_avatar", av);
     });
 
+
+    // ============= قاموس التصحيح =============
+    const WORD_DICT_RAW = {
+      boy: "أحمد،أدهم،أسامة،أشرف،أمير،أنس،أيمن،إبراهيم،إسلام،إسماعيل،إياد،أكرم،أنور،أيوب،باسم،بلال،بهاء،بكر،بيشوي،تامر،توفيق،تميم،ثامر،ثروت،جمال،جابر،جاسر،جلال،جودة،جرجس،حسام،حسن،حسين،حمدي،حازم،حمادة،حمزة،حاتم،خالد،خليل،خيري،خلف،داود،دياب،ذكي،رامي،رامز،رضا،رفعت،رمضان،ربيع،رأفت،رشاد،زياد،زكريا،زين،زكي،زاهر،سامح،سامي،سعيد،سيف،سليم،سعد،سالم،سمير،سليمان،شادي،شريف،شهاب،شوقي،شعبان،شنودة،صلاح،صابر،صبري،صفوت،صالح،صهيب،ضياء،طارق،طه،طلعت،طاهر،ظافر،عادل،عاطف،عبدالله،عبدالرحمن،علي،عمر،عمرو،عماد،عصام،عزت،عثمان،عمار،غسان،غالي،فادي،فارس،فتحي،فؤاد،فريد،فيصل،فهد،قاسم،قدري،كريم،كمال،كامل،كيرلس،لؤي،لطفي،ماجد،مازن،محمد،محمود،مصطفى،مراد،مجدي،منير،مدحت،مينا،مالك،معاذ،نادر،ناصر،نبيل،نصر،نور،نزار،نادي،هاني،هشام،هيثم،همام،هادي،وائل،وليد،وسام،وجدي،وحيد،ياسر،ياسين،يحيى،يوسف،يونس،يسري،يزن",
+      girl: "آية،أسماء،أمل،أميرة،إيمان،إسراء،آلاء،أروى،أمنية،إيناس،أمينة،أسيل،بسمة،بسنت،بثينة،بتول،تقى،تسنيم،تغريد،تالا،ثريا،جميلة،جنى،جيهان،جهاد،جودي،حنان،حبيبة،حلا،حنين،حياة،حلمية،خديجة،خلود،دعاء،دينا،دنيا،ديانا،دارين،ذكرى،رحمة،رنا،ريم،رشا،رانيا،روان،رقية،ريهام،رضوى،زينب،زهرة،زينة،سارة،سلمى،سماح،سهى،سمر،سناء،سمية،سلوى،سهير،شيماء،شهد،شروق،شيرين،شاهندة،صفاء،صباح،صفية،ضحى،طيبة،ظريفة،عائشة،عبير،علا،عزة،عفاف،غادة،غدير،غرام،فاطمة،فرح،فريدة،فجر،فيروز،قمر،كريمة،كوثر،كارمن،لينا،لمياء،ليلى،لبنى،لجين،مريم،منى،منة،مي،ملك،مروة،مها،ميار،مارينا،نور،نادية،نهى،ندى،نسمة،نرمين،نجلاء،هدى،هبة،هند،هالة،هناء،وفاء،وعد،ولاء،وداد،ياسمين،يارا،يمنى،يسرا",
+      animal: "أسد،أرنب،إوزة،أخطبوط،أفعى،أيل،بقرة،بطة،ببغاء،بطريق،بومة،بغل،بعوضة،برغوث،تمساح،تيس،ثعلب،ثعبان،ثور،جمل،جاموسة،جاموس،جرادة،جراد،جدي،حصان،حمار،حوت،حمامة،حرباء،حلزون،خروف،خنزير،خفاش،خرتيت،دب،دجاجة،ديك،دلفين،دودة،دبور،ذئب،ذبابة،راكون،رنة،زرافة،زرزور،زرافه،سنجاب،سمكة،سلحفاة،سحلية،سنور،سلطعون،سنونو،شمبانزي،شاة،صقر،صرصار،صوص،ضفدع،ضبع،ضب،طاووس،طائر،ظبي،عصفور،عقرب،عنكبوت،عنزة،عجل،عقاب،غزال،غراب،غوريلا،فيل،فأر،فراشة،فهد،فرس،قرد،قطة،قط،قنفذ،قرش،قندس،كلب،كنغر،كوالا،كركدن،كتكوت،كروان،لاما،ليث،لبؤة،ماعز،نمر،نسر،نحلة،نعامة،نملة،نورس،هدهد،هامستر،هر،وحيد القرن،وزة،وطواط،ورل،وعل،يمامة،يربوع،يعسوب،ياك",
+      plant: "أرز،أناناس،برتقال،بطيخ،بصل،بطاطس،بطاطا،بقدونس،بامية،بلح،بازلاء،بسلة،باذنجان،بنجر،بن،تفاح،توت،تين،تمر،ثوم،ثمرة،جزر،جوافة،جرجير،جوز،جوز الهند،حمص،حلبة،حبهان،خيار،خوخ،خس،خرشوف،خروب،دوم،درنة،دوار الشمس،ذرة،رمان،ريحان،رجلة،زيتون،زعتر،زنجبيل،زهرة،سبانخ،سمسم،سوسن،سلق،شمام،شعير،شبت،شاي،صبار،صنوبر،صفصاف،طماطم،طرخون،عنب،عدس،عناب،عباد الشمس،غار،فراولة،فول،فلفل،فجل،فستق،قمح،قرع،قصب،قرنفل،قطن،قرفة،كمثرى،كوسة،كرنب،كرفس،كمون،كيوي،كركديه،كتان،ليمون،لوز،لفت،لوبيا،ملوخية،مشمش،مانجو،مانجا،موز،ملفوف،نعناع،نخلة،نخل،نرجس،هليون،هندباء،ياسمين،يانسون،يوسفي،يقطين،ورد،وردة،ورق عنب",
+      object: "أريكة،إبرة،أباجورة،باب،برطمان،بطانية،بنطلون،بالطو،ترابيزة،تلاجة،تليفون،تلفزيون،تليفزيون،تابلوه،ثلاجة،جاكيت،جزمة،جرس،جردل،جورب،حائط،حذاء،حقيبة،حزام،حلة،حنفية،خاتم،خزانة،خيط،خلاط،دولاب،دبوس،دفتر،دش،راديو،ريموت،رف،زجاجة،زرار،زير،ساعة،سرير،سكينة،سكين،سجادة،سلم،ستارة،سماعة،شباك،شنطة،شوكة،شمعة،شاكوش،شماعة،صحن،صندوق،صينية،صابونة،طاولة،طبق،طربيزة،طاقية،عربية،علبة،عصا،غسالة،غطاء،فرشاة،فنجان،فازة،فانوس،فوطة،قلم،قميص،كرسي،كوباية،كوب،كتاب،كنبة،كاميرا،كشاف،كيس،كمبيوتر،لمبة،لوح،لاب توب،مرآة،مراية،مفتاح،مروحة،مخدة،مكواة،ملعقة،معلقة،مسطرة،مقص،مكتب،موبايل،نضارة،نظارة،نجفة،هاتف،هدوم،ورقة،وسادة،يافطة،ياقة",
+      country: "أفغانستان،ألبانيا،ألمانيا،أمريكا،أستراليا،أرجنتين،أردن،إسبانيا،إيطاليا،إيران،إنجلترا،إنجلترا،أوكرانيا،إندونيسيا،إثيوبيا،أوغندا،إمارات،أذربيجان،أرمينيا،إريتريا،أيرلندا،باكستان،برازيل،بلجيكا،بحرين،بنجلاديش،بولندا،بيرو،بلغاريا،بوليفيا,برتغال،بريطانيا،تونس،تركيا،تايلاند،تشاد،تنزانيا،تشيلي،تشيك،جيبوتي،جامايكا،جزر القمر،جزائر،جورجيا،جنوب أفريقيا،جابون،روسيا،رومانيا،رواندا،زامبيا،زيمبابوي،سعودية،سودان،سوريا،سويسرا،سويد،سنغال،سريلانكا،سنغافورة،سلوفاكيا،صين،صومال،صربيا،طاجيكستان،عمان،عراق،غانا،غينيا،فرنسا،فلسطين،فنلندا،فلبين،فنزويلا،فيتنام،قطر،قبرص،كندا،كويت،كوريا،كولومبيا،كوبا،كينيا،كرواتيا،كاميرون،كازاخستان،لبنان،ليبيا،لاتفيا،ليتوانيا،مصر،مغرب،مكسيك،ماليزيا،موريتانيا،مالي،مالطا،مدغشقر،نرويج،نمسا،نيجيريا،نيبال،نيوزيلندا،نيجر،هولندا،هند،هايتي،هنغاريا،المجر,هندوراس،يمن،يابان،يونان،أوزبكستان،أوروجواي",
+      food: "أرز باللبن،بيتزا،برجر،بطاطس،بسبوسة،بامية،بصارة،بشاميل،تورلي،جلاش،حواوشي،حمام محشي،حلاوة،حمص الشام،رقاق،رز،رز بلبن،زلابية،سمك،سجق،سلطة،شاورما،شوربة،شكشوكة،طعمية،طاجن،عدس،عيش،عيش بلدي،فتة،فول،فطير،فلافل،فراخ،قلقاس،قطايف،كشري،كبدة،كفتة،كباب،كنافة،كيكة،كرواسون،لحمة،لازانيا،ملوخية،محشي،مكرونة،مسقعة،مهلبية،ممبار،مفتقة،نجرسكو،هريسة،ورق عنب،وافل،يخني",
+      job: "أستاذ،أمين،بقال،بواب،بائع،تاجر،ترزي،جزار،جندي،حداد،حلاق،خياط،خباز،دكتور،رسام،رئيس،زبال،ساعي،سباك،سواق،سائق،شيف،شاعر،صيدلي،صحفي،صياد،ضابط،ظابط،طبيب،طباخ،طيار،عامل،عسكري،غفير،فلاح،فنان،فران،قاضي،كهربائي،كاتب،لاعب،محامي،مدرس،مهندس،ممرض،محاسب،مذيع،ممثل،مطرب،مغني،ميكانيكي،مزارع،مبرمج،مصور،مترجم،نجار،نقاش،وزير،وكيل نيابة",
+      egypt: "قاهرة،إسكندرية،جيزة،أسوان،أقصر،بورسعيد،سويس،إسماعيلية،دمياط،منصورة،طنطا،زقازيق،بنها،شبين الكوم،منيا،أسيوط،سوهاج،قنا،فيوم،بني سويف،غردقة،شرم الشيخ،دهب،مرسى مطروح،عريش،سيوة،عين السخنة,حلوان،معادي،زمالك،مدينة نصر،مصر الجديدة،شبرا،هرم،دقي،مهندسين،تجمع،شيخ زايد،أكتوبر،رأس البر،كفر الشيخ،دمنهور،أهرامات،خان الخليلي،حسين،سيدة زينب،عتبة،رشيد،نويبع،طابا،إمبابة،مقطم"
+    };
+    const WORD_DICT = {};
+    Object.entries(WORD_DICT_RAW).forEach(([cat, list]) => {
+      WORD_DICT[cat] = new Set(list.split(/[،,]/).map(w => normalizeArabic(w)).filter(Boolean));
+    });
+    function dictCheck(cat, word) {
+      // "ok" = موجودة في القاموس، "vote" = مش معروفة → تصويت
+      const d = WORD_DICT[cat];
+      if (!d) return "vote";
+      const n = normalizeArabic(word);
+      return (d.has(n) || d.has(n.replace(/\s/g, ""))) ? "ok" : "vote";
+    }
+    const ROOM_MAX_AGE_MS = 12 * 60 * 60 * 1000;
     const EASY_LETTERS = ["أ", "ب", "ت", "ج", "ح", "د", "ر", "ز", "س", "ش", "ص", "ط", "ع", "ف", "ق", "ك", "ل", "م", "ن", "ه", "و", "ي"];
     const ALL_LETTERS = ["أ", "ب", "ت", "ث", "ج", "ح", "خ", "د", "ذ", "ر", "ز", "س", "ش", "ص", "ض", "ط", "ظ", "ع", "غ", "ف", "ق", "ك", "ل", "م", "ن", "ه", "و", "ي"];
 
@@ -1491,6 +1529,21 @@
     if (urlParams.get("room")) {
       document.getElementById("joinCodeInput").value = urlParams.get("room").toUpperCase();
     }
+    // إعادة الدخول التلقائي لو كنت في غرفة وقفلت الصفحة أو النت فصل
+    (async () => {
+      const rejoinCode = (urlParams.get("room") || localStorage.getItem("ab_room") || "").toUpperCase();
+      if (!rejoinCode || !isConfigured) return;
+      try {
+        const snap = await get(ref(db, `rooms/${rejoinCode}/players/${playerId}`));
+        if (snap.exists()) {
+          await update(ref(db, `rooms/${rejoinCode}/players/${playerId}`), { online: true });
+          joinRoomListener(rejoinCode);
+          showToast("🔄 رجعتك لغرفتك " + rejoinCode);
+        } else if (!urlParams.get("room")) {
+          localStorage.removeItem("ab_room");
+        }
+      } catch (e) {}
+    })();
 
     // Category Chips
     function renderCategoryChips() {
@@ -1646,7 +1699,15 @@
       localStorage.setItem("ab_name", name);
       playSFX("pop");
 
-      const code = genRoomCode();
+      let code = genRoomCode();
+      try {
+        for (let i = 0; i < 5; i++) {
+          const ex = await get(ref(db, `rooms/${code}`));
+          if (!ex.exists()) break;
+          code = genRoomCode();
+        }
+      } catch (e) {}
+      cleanupOldRooms();
       const firstShilla = SHILLA_ITEMS[Math.floor(Math.random() * SHILLA_ITEMS.length)];
       const roomObj = {
         hostId: playerId,
@@ -1674,6 +1735,7 @@
       };
       try {
         await set(ref(db, `rooms/${code}`), roomObj);
+        touchRoomIndex(code);
         joinRoomListener(code);
       } catch (err) {
         console.error(err);
@@ -1712,14 +1774,66 @@
         avatar: selectedAvatar,
         score: existing ? existing.score : 0,
         coins: existing ? existing.coins : 100,
-        joinedAt: existing ? existing.joinedAt : Date.now()
+        joinedAt: existing ? existing.joinedAt : Date.now(),
+        online: true
       });
       joinRoomListener(code);
     };
 
+    // ============= مسح الغرف القديمة =============
+    function touchRoomIndex(code) {
+      if (!code) return;
+      set(ref(db, `roomIndex/${code}`), Date.now()).catch(() => {});
+    }
+    async function cleanupOldRooms() {
+      try {
+        const snap = await get(ref(db, "roomIndex"));
+        const idx = snap.val() || {};
+        const now = Date.now();
+        const updates = {};
+        Object.entries(idx).forEach(([code, ts]) => {
+          if (typeof ts !== "number" || now - ts > ROOM_MAX_AGE_MS) {
+            updates[`rooms/${code}`] = null;
+            updates[`roomIndex/${code}`] = null;
+          }
+        });
+        if (Object.keys(updates).length) await update(ref(db), updates);
+      } catch (e) { console.warn("cleanup skipped", e); }
+    }
+
+    // ============= إعادة الدخول + حالة الاتصال =============
+    let presenceUnsub = null;
+    function setupPresence(code) {
+      if (presenceUnsub) { presenceUnsub(); presenceUnsub = null; }
+      const meRef = ref(db, `rooms/${code}/players/${playerId}/online`);
+      presenceUnsub = onValue(ref(db, ".info/connected"), snap => {
+        if (snap.val() !== true || currentRoomCode !== code) return;
+        onDisconnect(meRef).set(false);
+        onDisconnect(ref(db, `rooms/${code}/players/${playerId}/lastSeen`)).set(Date.now());
+        get(ref(db, `rooms/${code}/players/${playerId}`)).then(s => {
+          if (s.exists() && currentRoomCode === code) set(meRef, true);
+        }).catch(() => {});
+      });
+    }
+    // لو المشرف فصل أكتر من 20 ثانية، أقدم لاعب متصل ياخد الإشراف عشان اللعبة متقفش
+    setInterval(() => {
+      if (!roomData || !currentRoomCode) return;
+      const players = roomData.players || {};
+      const host = players[roomData.hostId];
+      const hostGone = !host || (host.online === false && Date.now() - (host.lastSeen || 0) > 20000);
+      if (!hostGone) return;
+      const online = Object.entries(players).filter(([, p]) => p.online !== false).sort((a, b) => (a[1].joinedAt || 0) - (b[1].joinedAt || 0));
+      if (online.length && online[0][0] === playerId) {
+        update(ref(db, `rooms/${currentRoomCode}`), { hostId: playerId });
+        showToast("👑 بقيت المشرف بدل اللي فصل");
+      }
+    }, 5000);
+
     function joinRoomListener(code) {
       cleanupListeners();
       currentRoomCode = code;
+      localStorage.setItem("ab_room", code);
+      setupPresence(code);
       document.getElementById("chatMessages").innerHTML = "";
       processedChat.clear();
       try {
@@ -1730,6 +1844,7 @@
       roomUnsub = onValue(ref(db, `rooms/${code}`), snap => {
         if (!snap.exists()) {
           showToast("تم إغلاق الغرفة");
+          localStorage.removeItem("ab_room");
           cleanupListeners();
           showScreen("screenHome");
           return;
@@ -1785,6 +1900,7 @@
       if (pranksUnsub) { pranksUnsub(); pranksUnsub = null; }
       if (chatUnsub) { chatUnsub(); chatUnsub = null; }
       if (sfxUnsub) { sfxUnsub(); sfxUnsub = null; }
+      if (presenceUnsub) { presenceUnsub(); presenceUnsub = null; }
       if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
       lastRenderedRound = -1;
       lastRenderedStatus = "";
@@ -1813,6 +1929,7 @@
       // Kick detection
       if (currentRoomCode && !players[playerId]) {
         showToast("تم طردك من الغرفة بواسطة المشرف");
+        localStorage.removeItem("ab_room");
         cleanupListeners();
         showScreen("screenHome");
         return;
@@ -1854,7 +1971,7 @@
           div.className = "player-item";
           const teamTag = p.team === "red" ? '<span class="badge team-red">أحمر</span>' : (p.team === "blue" ? '<span class="badge team-blue">أزرق</span>' : '');
           const kickHtml = (isHost && pid !== playerId) ? `<button class="kick-btn" data-kick="${escapeHtml(pid)}">طرد</button>` : '';
-          const roleTag = pid === roomData.hostId ? '<span class="badge">المشرف</span>' : '<span class="badge badge-coin">جاهز</span>';
+          const roleTag = (p.online === false ? '<span class="offline-tag">📴 فصل</span> ' : '') + (pid === roomData.hostId ? '<span class="badge">المشرف</span>' : '<span class="badge badge-coin">جاهز</span>');
           div.innerHTML = `<span>${escapeHtml(p.avatar || "😎")} ${escapeHtml(p.name)} ${teamTag}</span> <span style="display:flex; gap:5px; align-items:center;">${roleTag}${kickHtml}</span>`;
           pList.appendChild(div);
         });
@@ -1892,7 +2009,9 @@
           letterBall.classList.add("spin");
           playSFX("start");
           buildAnswersForm(roomData.settings.categories, roomData.settings.categoryLabels);
-          document.getElementById("stopBusBtn").disabled = false;
+          const sentAlready = Boolean(roomData.answers?.[r]?.[playerId]);
+          document.getElementById("stopBusBtn").disabled = sentAlready;
+          if (sentAlready) submittedForRound = r;
         }
 
         const stoppedBanner = document.getElementById("stoppedBanner");
@@ -1950,10 +2069,24 @@
         div.className = "cat-field";
         div.innerHTML = `
           <label><span>${escapeHtml(label)}</span></label>
-          <input type="text" data-cat="${escapeHtml(catId)}" placeholder="اكتب ${escapeHtml(label)} بحرف ${escapeHtml(roomData.currentLetter)}..." autocomplete="off" />
+          <input type="text" data-cat="${escapeHtml(catId)}" placeholder="اكتب ${escapeHtml(label)} بحرف ${escapeHtml(roomData.currentLetter)}..." autocomplete="off" maxlength="40" />
         `;
         form.appendChild(div);
       });
+      // إعادة الدخول: رجّع اللي كنت كاتبه لو الصفحة اتقفلت أو النت فصل
+      const draftKey = `ab_draft_${currentRoomCode}_${roomData.currentRound}`;
+      let draft = {};
+      try { draft = JSON.parse(sessionStorage.getItem(draftKey) || "{}"); } catch (e) {}
+      const sent = roomData.answers?.[roomData.currentRound]?.[playerId];
+      form.querySelectorAll("input").forEach(inp => {
+        const c = inp.dataset.cat;
+        if (sent && sent[c]) inp.value = sent[c];
+        else if (draft[c]) inp.value = draft[c];
+        inp.addEventListener("input", () => {
+          try { sessionStorage.setItem(draftKey, JSON.stringify(collectMyAnswers())); } catch (e) {}
+        });
+      });
+      if (sent) lockAnswerInputs(true);
     }
 
     function collectMyAnswers() {
@@ -1978,6 +2111,7 @@
           else if (left <= 10) playSFX("tick");
         }
         if (left <= 0) {
+          lockAnswerInputs(true);
           clearInterval(timerInterval);
           timerInterval = null;
           onRoundTimeUp();
@@ -1987,24 +2121,74 @@
       timerInterval = setInterval(tick, 250);
     }
 
+    function lockAnswerInputs(lock) {
+      document.querySelectorAll("#answersForm input").forEach(inp => { inp.disabled = lock; });
+    }
+
     async function onRoundTimeUp() {
       if (!roomData || roomData.status !== "playing") return;
       const r = roomData.currentRound;
-      if (submittedForRound !== r) {
+      lockAnswerInputs(true);
+      document.getElementById("stopBusBtn").disabled = true;
+      // حماية من الغش: مفيش إرسال تاني لو الإجابات اتبعتت قبل كده (مثلاً بعد ريفريش)
+      const alreadySent = Boolean(roomData.answers?.[r]?.[playerId]);
+      if (submittedForRound !== r && !alreadySent) {
         submittedForRound = r;
-        await set(ref(db, `rooms/${currentRoomCode}/answers/${r}/${playerId}`), collectMyAnswers());
+        const ans = collectMyAnswers();
+        ans._ts = Date.now();
+        await set(ref(db, `rooms/${currentRoomCode}/answers/${r}/${playerId}`), ans);
       }
+      submittedForRound = r;
       if (roomData.hostId === playerId) {
+        const code = currentRoomCode;
         setTimeout(async () => {
-          const snap = await get(ref(db, `rooms/${currentRoomCode}/answers/${r}`));
+          if (!roomData || roomData.currentRound !== r || roomData.status !== "playing") return;
+          const snap = await get(ref(db, `rooms/${code}/answers/${r}`));
           const allAnswers = snap.val() || {};
-          const scores = computeAutoScores(allAnswers, roomData.settings.categories, roomData.currentLetter, roomData.players || {});
-          await update(ref(db, `rooms/${currentRoomCode}`), {
+          const players = roomData.players || {};
+          const cats = roomData.settings.categories;
+          const scores = computeAutoScores(allAnswers, cats, roomData.currentLetter, players);
+          const checks = computeAutoChecks(allAnswers, cats, roomData.currentLetter, players);
+          await update(ref(db, `rooms/${code}`), {
             status: "judging",
-            [`roundScores/${r}`]: scores
+            [`roundScores/${r}`]: scores,
+            [`checks/${r}`]: checks,
+            [`lockedAnswers/${r}`]: allAnswers
           });
-        }, 700);
+        }, 1500);
       }
+    }
+
+    function computeAutoChecks(allAnswers, cats, letter, players) {
+      const checks = {};
+      cats.forEach(cat => {
+        checks[cat] = {};
+        Object.keys(players).forEach(pid => {
+          const word = (allAnswers[pid] && allAnswers[pid][cat]) || "";
+          checks[cat][pid] = !startsWithLetter(word, letter) ? "bad" : dictCheck(cat, word);
+        });
+      });
+      return checks;
+    }
+
+    // نتيجة التصويت على إجابة: "accepted" / "rejected" / "pending"
+    function getVoteResult(r, cat, pid) {
+      const votes = (roomData.votes && roomData.votes[r] && roomData.votes[r][cat] && roomData.votes[r][cat][pid]) || {};
+      let yes = 0, no = 0;
+      Object.entries(votes).forEach(([voter, v]) => { if (voter !== pid) { if (v === 1) yes++; else if (v === 0) no++; } });
+      return { yes, no, state: no > yes ? "rejected" : (yes > 0 && yes >= no ? "accepted" : "pending") };
+    }
+    function isVotable(r, cat, pid) {
+      const chk = roomData.checks?.[r]?.[cat]?.[pid];
+      if (chk === "vote") return true;
+      if (chk === "ok" && roomData.objections?.[r]?.[cat]?.[pid]) return true;
+      return false;
+    }
+    function finalScoreFor(r, cat, pid) {
+      const base = (roomData.roundScores?.[r]?.[cat]?.[pid]) || 0;
+      if (roomData.overrides?.[r]?.[cat]?.[pid]) return base;
+      if (isVotable(r, cat, pid) && getVoteResult(r, cat, pid).state === "rejected") return 0;
+      return base;
     }
 
     function computeAutoScores(allAnswers, cats, letter, players) {
@@ -2038,9 +2222,10 @@
       const cats = roomData.settings.categories;
       const labelsMap = roomData.settings.categoryLabels;
       const players = roomData.players || {};
-      const allAnswers = (roomData.answers && roomData.answers[r]) || {};
+      const allAnswers = (roomData.lockedAnswers && roomData.lockedAnswers[r]) || (roomData.answers && roomData.answers[r]) || {};
       const scores = (roomData.roundScores && roomData.roundScores[r]) || {};
       const box = document.getElementById("judgingContent");
+      const playerCount = Object.keys(players).length;
       box.innerHTML = "";
 
       cats.forEach(catId => {
@@ -2051,18 +2236,44 @@
         Object.entries(players).forEach(([pid, p]) => {
           const word = (allAnswers[pid] && allAnswers[pid][catId]) || "—";
           const sc = (scores[catId] && scores[catId][pid]) ?? 0;
+          const shown = finalScoreFor(r, catId, pid);
+          const chk = roomData.checks?.[r]?.[catId]?.[pid];
+          const votable = isVotable(r, catId, pid);
+          const vr = getVoteResult(r, catId, pid);
+          const overridden = Boolean(roomData.overrides?.[r]?.[catId]?.[pid]);
+          let tag = "";
+          if (overridden) tag = '<span class="check-tag check-ok">✋ المشرف حكم</span>';
+          else if (chk === "bad") tag = '<span class="check-tag check-bad">❌ غلط / فاضي</span>';
+          else if (votable && vr.state === "rejected") tag = '<span class="check-tag check-rejected">🚫 مرفوضة بالتصويت</span>';
+          else if (votable && vr.state === "accepted") tag = '<span class="check-tag check-ok">✅ مقبولة بالتصويت</span>';
+          else if (votable) tag = roomData.objections?.[r]?.[catId]?.[pid] ? '<span class="check-tag check-vote">⚠️ عليها اعتراض</span>' : '<span class="check-tag check-vote">🤔 مش في القاموس — صوّتوا</span>';
+          else if (chk === "ok") tag = '<span class="check-tag check-ok">📖 صح</span>';
+          let voteHtml = "";
+          if (!overridden && pid !== playerId && playerCount > 1 && chk !== "bad") {
+            if (votable) {
+              const myV = roomData.votes?.[r]?.[catId]?.[pid]?.[playerId];
+              voteHtml = `<div class="vote-bar">
+                <button class="vote-btn yes ${myV === 1 ? 'active' : ''}" data-vc="${escapeHtml(catId)}" data-vp="${escapeHtml(pid)}" data-vv="1">✅ صح</button>
+                <button class="vote-btn no ${myV === 0 ? 'active' : ''}" data-vc="${escapeHtml(catId)}" data-vp="${escapeHtml(pid)}" data-vv="0">❌ غلط</button>
+                <span class="vote-count">${vr.yes} ✅ / ${vr.no} ❌</span></div>`;
+            } else if (chk === "ok") {
+              voteHtml = `<div class="vote-bar"><button class="vote-btn obj" data-oc="${escapeHtml(catId)}" data-op="${escapeHtml(pid)}">⚠️ اعتراض</button></div>`;
+            }
+          } else if (votable && !overridden) {
+            voteHtml = `<div class="vote-bar"><span class="vote-count">${vr.yes} ✅ / ${vr.no} ❌</span></div>`;
+          }
           const row = document.createElement("div");
           row.className = "judge-row";
           const btnsHtml = isHost
             ? `<div class="score-btns">
-                <button class="score-btn s0 ${sc === 0 ? 'active' : ''}" data-c="${escapeHtml(catId)}" data-p="${escapeHtml(pid)}" data-v="0">0</button>
-                <button class="score-btn s5 ${sc === 5 ? 'active' : ''}" data-c="${escapeHtml(catId)}" data-p="${escapeHtml(pid)}" data-v="5">5</button>
-                <button class="score-btn s10 ${sc === 10 ? 'active' : ''}" data-c="${escapeHtml(catId)}" data-p="${escapeHtml(pid)}" data-v="10">10</button>
+                <button class="score-btn s0 ${shown === 0 ? 'active' : ''}" data-c="${escapeHtml(catId)}" data-p="${escapeHtml(pid)}" data-v="0">0</button>
+                <button class="score-btn s5 ${shown === 5 ? 'active' : ''}" data-c="${escapeHtml(catId)}" data-p="${escapeHtml(pid)}" data-v="5">5</button>
+                <button class="score-btn s10 ${shown === 10 ? 'active' : ''}" data-c="${escapeHtml(catId)}" data-p="${escapeHtml(pid)}" data-v="10">10</button>
               </div>`
-            : `<span class="badge ${sc === 10 ? '' : 'badge-coin'}">${sc} نقط</span>`;
+            : `<span class="badge ${shown === 10 ? '' : 'badge-coin'}">${shown} نقط</span>`;
           const hideNames = Boolean(roomData.settings.blindJudge && !roomData.blindRevealed);
           const displayName = hideNames ? `لاعب ${Object.keys(players).indexOf(pid) + 1}` : `${p.avatar || "😎"} ${p.name}`;
-          row.innerHTML = `<div><strong>${escapeHtml(displayName)}:</strong> ${escapeHtml(word)}</div>${btnsHtml}`;
+          row.innerHTML = `<div style="flex:1; min-width:0;"><div><strong>${escapeHtml(displayName)}:</strong> ${escapeHtml(word)} ${tag}</div>${voteHtml}</div>${btnsHtml}`;
           catDiv.appendChild(row);
         });
         box.appendChild(catDiv);
@@ -2073,10 +2284,29 @@
           btn.onclick = async () => {
             const { c, p, v } = btn.dataset;
             playSFX("pop");
-            await set(ref(db, `rooms/${currentRoomCode}/roundScores/${r}/${c}/${p}`), Number(v));
+            await update(ref(db, `rooms/${currentRoomCode}`), {
+              [`roundScores/${r}/${c}/${p}`]: Number(v),
+              [`overrides/${r}/${c}/${p}`]: true
+            });
           };
         });
       }
+      box.querySelectorAll(".vote-btn[data-vv]").forEach(btn => {
+        btn.onclick = async () => {
+          playSFX("pop");
+          await set(ref(db, `rooms/${currentRoomCode}/votes/${r}/${btn.dataset.vc}/${btn.dataset.vp}/${playerId}`), Number(btn.dataset.vv));
+        };
+      });
+      box.querySelectorAll(".vote-btn[data-oc]").forEach(btn => {
+        btn.onclick = async () => {
+          playSFX("pop");
+          await update(ref(db, `rooms/${currentRoomCode}`), {
+            [`objections/${r}/${btn.dataset.oc}/${btn.dataset.op}`]: true,
+            [`votes/${r}/${btn.dataset.oc}/${btn.dataset.op}/${playerId}`]: 0
+          });
+          showToast("اعترضت على الإجابة — الشلة هتصوّت");
+        };
+      });
     }
 
     function renderPodium() {
@@ -2171,6 +2401,7 @@
       Object.keys(roomData.players || {}).forEach((pid, idx) => {
         teamUpdates[`players/${pid}/team`] = teamMode ? (idx % 2 === 0 ? "red" : "blue") : null;
       });
+      touchRoomIndex(currentRoomCode);
       await update(ref(db, `rooms/${currentRoomCode}`), {
         ...teamUpdates,
         status: "playing",
@@ -2199,7 +2430,9 @@
 
     // Stop Bus Button
     document.getElementById("stopBusBtn").onclick = async () => {
-      if (!roomData || roomData.status !== "playing") return;
+      if (!roomData || roomData.status !== "playing" || roomData.paused) return;
+      if (Date.now() > roomData.roundEndTime) return showToast("الوقت خلص!");
+      if (roomData.answers?.[roomData.currentRound]?.[playerId]) return showToast("إجاباتك اتبعتت خلاص");
       const answers = collectMyAnswers();
       const emptyCount = roomData.settings.categories.filter(c => !answers[c]).length;
       if (emptyCount > 0) {
@@ -2210,7 +2443,8 @@
       const r = roomData.currentRound;
       submittedForRound = r;
       document.getElementById("stopBusBtn").disabled = true;
-      await set(ref(db, `rooms/${currentRoomCode}/answers/${r}/${playerId}`), answers);
+      lockAnswerInputs(true);
+      await set(ref(db, `rooms/${currentRoomCode}/answers/${r}/${playerId}`), { ...answers, _ts: Date.now() });
 
       if (!roomData.stoppedByName) {
         const newEnd = Math.min(roomData.roundEndTime, Date.now() + 5500);
@@ -2238,11 +2472,11 @@
       Object.keys(players).forEach(pid => {
         let roundTotal = 0;
         roomData.settings.categories.forEach(cat => {
-          roundTotal += (scores[cat] && scores[cat][pid]) || 0;
+          roundTotal += finalScoreFor(r, cat, pid);
         });
         // Bus Bonus / Trap (+15 if all valid, -5 if rushed with wrong answer)
         if (roomData.settings.busBonus && roomData.stoppedById === pid) {
-          const allCorrect = roomData.settings.categories.every(cat => ((scores[cat] && scores[cat][pid]) || 0) >= 5);
+          const allCorrect = roomData.settings.categories.every(cat => finalScoreFor(r, cat, pid) >= 5);
           roundTotal += allCorrect ? 15 : -5;
         }
         roundTotal *= multiplier;
@@ -2270,7 +2504,7 @@
         updates.paused = false;
         updates.roundEndTime = Date.now() + roomData.settings.timer * 1000;
       }
-
+      touchRoomIndex(currentRoomCode);
       await update(ref(db, `rooms/${currentRoomCode}`), updates);
     };
 
@@ -2286,7 +2520,12 @@
         paused: false,
         loserPenalty: null,
         answers: null,
-        roundScores: null
+        roundScores: null,
+        lockedAnswers: null,
+        checks: null,
+        votes: null,
+        objections: null,
+        overrides: null
       };
       Object.keys(roomData.players || {}).forEach(pid => {
         updates[`players/${pid}/score`] = 0;
@@ -2297,8 +2536,17 @@
       await update(ref(db, `rooms/${currentRoomCode}`), updates);
     };
 
-    document.getElementById("leaveRoomBtn").onclick = () => {
+    document.getElementById("leaveRoomBtn").onclick = async () => {
+      const code = currentRoomCode;
+      const others = Object.keys(roomData?.players || {}).filter(pid => pid !== playerId);
+      localStorage.removeItem("ab_room");
       cleanupListeners();
+      if (code) {
+        try {
+          if (others.length === 0) await update(ref(db), { [`rooms/${code}`]: null, [`roomIndex/${code}`]: null });
+          else await set(ref(db, `rooms/${code}/players/${playerId}`), null);
+        } catch (e) {}
+      }
       try { window.history.replaceState({}, "", window.location.pathname); } catch (e) {}
       showScreen("screenHome");
     };
