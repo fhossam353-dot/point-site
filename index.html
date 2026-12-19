@@ -1,0 +1,2453 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>أتوبيس كومبليت - لمة الصحاب</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #fdf8ef;
+      --paper: #fffdf8;
+      --ink: #1e293b;
+      --muted: #64748b;
+      --primary: #e11d48;
+      --primary-dark: #be123c;
+      --secondary: #0284c7;
+      --accent: #f59e0b;
+      --success: #16a34a;
+      --purple: #7c3aed;
+      --line: #dbeafe;
+      --border: #cbd5e1;
+      --radius: 16px;
+      --shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; font-family: 'Cairo', sans-serif; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background-color: var(--bg);
+      background-image:
+        linear-gradient(var(--line) 1px, transparent 1px),
+        linear-gradient(90deg, transparent 38px, #fca5a5 38px, #fca5a5 40px, transparent 40px);
+      background-size: 100% 34px, 100% 100%;
+      color: var(--ink);
+      padding: 16px;
+      overflow-x: hidden;
+    }
+
+    body.shake {
+      animation: screenShake 0.4s ease-in-out;
+    }
+    @keyframes screenShake {
+      0%, 100% { transform: translate(0, 0); }
+      20% { transform: translate(-6px, 3px); }
+      40% { transform: translate(6px, -3px); }
+      60% { transform: translate(-4px, -2px); }
+      80% { transform: translate(4px, 2px); }
+    }
+
+    .app { max-width: 720px; margin: 0 auto; padding-bottom: 60px; }
+
+    .header {
+      text-align: center;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .header-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0 auto;
+    }
+    .header h1 {
+      margin: 0;
+      font-size: 1.8rem;
+      font-weight: 900;
+      color: var(--primary);
+      text-shadow: 2px 2px 0 #ffe4e6;
+    }
+    .sound-toggle {
+      background: #fff;
+      border: 2px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-weight: 800;
+      font-size: 0.9rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.06);
+      flex-shrink: 0;
+    }
+    .sound-toggle.muted { opacity: 0.6; background: #f1f5f9; }
+
+    .card {
+      background: var(--paper);
+      border: 2px solid #e2e8f0;
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+
+    .hidden { display: none !important; }
+
+    label { display: block; font-weight: 700; margin-bottom: 6px; font-size: 0.93rem; }
+
+    input[type="text"], select {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      font-size: 0.98rem;
+      background: #fff;
+      color: var(--ink);
+      outline: none;
+      transition: 0.15s;
+    }
+    input[type="text"]:focus, select:focus { border-color: var(--secondary); box-shadow: 0 0 0 3px #e0f2fe; }
+    input:disabled { background: #f1f5f9; color: #94a3b8; }
+
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 12px;
+      padding: 11px 15px;
+      font-size: 0.98rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.1s, opacity 0.15s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn:active { transform: scale(0.96); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-secondary { background: var(--secondary); color: #fff; }
+    .btn-accent { background: var(--accent); color: #1e293b; }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-purple { background: var(--purple); color: #fff; }
+    .btn-outline { background: #fff; color: var(--ink); border: 2px solid var(--border); }
+    .btn-sm { padding: 7px 11px; font-size: 0.85rem; width: auto; }
+
+    .row { display: flex; gap: 8px; align-items: center; }
+    .row > * { flex: 1; }
+    .mt-2 { margin-top: 10px; }
+    .mt-3 { margin-top: 14px; }
+    .divider { text-align: center; color: var(--muted); font-weight: 700; margin: 12px 0; font-size: 0.9rem; }
+
+    .room-code-box {
+      background: #fef3c7;
+      border: 2px dashed var(--accent);
+      border-radius: 12px;
+      padding: 10px;
+      text-align: center;
+      font-size: 1.55rem;
+      font-weight: 900;
+      letter-spacing: 3px;
+      color: #92400e;
+    }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 6px; }
+    .chip {
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 2px solid var(--border);
+      background: #fff;
+      font-weight: 700;
+      font-size: 0.84rem;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.1s;
+    }
+    .chip:active { transform: scale(0.95); }
+    .chip.locked {
+      background: #f1f5f9;
+      border-color: #94a3b8;
+      color: #334155;
+      cursor: default;
+    }
+    .chip.active { background: #e0f2fe; border-color: var(--secondary); color: #0369a1; }
+    .chip.custom { background: #fef3c7; border-color: #f59e0b; color: #92400e; }
+
+    .player-list { display: flex; flex-direction: column; gap: 8px; }
+    .player-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 9px 12px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      font-weight: 700;
+    }
+    .badge {
+      font-size: 0.74rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #fee2e2;
+      color: var(--primary-dark);
+      font-weight: 800;
+    }
+    .badge-coin { background: #fef3c7; color: #92400e; }
+
+    /* Shilla Fun Box */
+    .shilla-card {
+      background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+      border: 2px solid #f59e0b;
+      border-radius: 14px;
+      padding: 13px;
+      text-align: center;
+    }
+    .shilla-quote {
+      font-size: 1.04rem;
+      font-weight: 900;
+      color: #78350f;
+      margin: 6px 0;
+    }
+    .shilla-answer {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #92400e;
+      background: rgba(255,255,255,0.85);
+      padding: 6px 12px;
+      border-radius: 10px;
+      margin-top: 6px;
+      display: inline-block;
+    }
+
+    /* Sound Guess Card */
+    .guess-card {
+      background: linear-gradient(135deg, #f5f3ff 0%, #ede9fe 100%);
+      border: 2px solid #8b5cf6;
+      border-radius: 14px;
+      padding: 13px;
+      text-align: center;
+    }
+
+    /* Interactive Soundboard */
+    .soundboard-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+      margin-top: 8px;
+    }
+    .sb-btn {
+      background: #fff;
+      border: 2px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 8px 6px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      transition: transform 0.1s, border-color 0.15s, background 0.15s;
+    }
+    .sb-btn:active { transform: scale(0.92); background: #fef3c7; border-color: var(--accent); }
+    .sb-btn .sb-icon { font-size: 1.35rem; }
+
+    /* Quick Chat / Banter */
+    .chat-box {
+      max-height: 125px;
+      overflow-y: auto;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 8px;
+      margin-top: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .chat-msg { font-size: 0.86rem; }
+    .chat-msg strong { color: var(--secondary); }
+    .chat-msg.system { color: #7c3aed; font-weight: 800; font-size: 0.82rem; }
+    .quick-taunts { display: flex; gap: 6px; overflow-x: auto; padding: 6px 0 2px; }
+    .taunt-pill {
+      white-space: nowrap;
+      border: 1px solid var(--border);
+      background: #fff;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .round-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .letter-ball {
+      width: 68px; height: 68px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 2.25rem; font-weight: 900;
+      box-shadow: 0 6px 14px rgba(225, 29, 72, 0.35);
+      flex-shrink: 0;
+      transition: transform 0.2s;
+    }
+    .letter-ball.spin {
+      animation: popSpin 0.6s ease-out;
+    }
+    @keyframes popSpin {
+      0% { transform: scale(0.4) rotate(-180deg); opacity: 0.4; }
+      70% { transform: scale(1.15) rotate(12deg); opacity: 1; }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+
+    .timer-pill {
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: #e0f2fe;
+      color: #0369a1;
+      font-weight: 900;
+      font-size: 1.15rem;
+    }
+    .timer-pill.urgent { background: #fee2e2; color: var(--primary); animation: pulse 0.45s infinite alternate; }
+    @keyframes pulse { from { transform: scale(1); } to { transform: scale(1.08); } }
+
+    .cat-field { margin-bottom: 10px; }
+    .cat-field label { display: flex; justify-content: space-between; margin-bottom: 4px; }
+
+    .pranks-bar { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+    .emoji-bar {
+      display: flex;
+      justify-content: space-around;
+      margin-top: 12px;
+      background: #f8fafc;
+      border-radius: 999px;
+      padding: 5px;
+      border: 1px solid #e2e8f0;
+    }
+    .emoji-btn { background: transparent; border: none; font-size: 1.4rem; cursor: pointer; transition: transform 0.12s; }
+    .emoji-btn:hover { transform: scale(1.25); }
+
+    .floating-emoji {
+      position: fixed;
+      bottom: 80px;
+      font-size: 2rem;
+      pointer-events: none;
+      z-index: 9999;
+      animation: floatUp 2.2s ease-out forwards;
+    }
+    @keyframes floatUp {
+      0% { transform: translateY(0) scale(0.8); opacity: 1; }
+      100% { transform: translateY(-280px) scale(1.4); opacity: 0; }
+    }
+
+    .confetti {
+      position: fixed;
+      top: -12px;
+      width: 10px;
+      height: 14px;
+      border-radius: 2px;
+      pointer-events: none;
+      z-index: 9998;
+      animation: confettiFall 2.8s linear forwards;
+    }
+    @keyframes confettiFall {
+      0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(105vh) rotate(720deg); opacity: 0; }
+    }
+
+    /* Prank Overlays */
+    .overlay-fx {
+      position: fixed; inset: 0; z-index: 9000;
+      display: flex; align-items: center; justify-content: center; flex-direction: column;
+      pointer-events: all; text-align: center; padding: 20px;
+    }
+    #freezeOverlay { background: rgba(14, 165, 233, 0.78); backdrop-filter: blur(5px); color: #fff; }
+    #inkOverlay { background: rgba(15, 23, 42, 0.94); color: #fff; pointer-events: none; }
+
+    /* Judging Table */
+    .judge-cat {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 10px;
+      margin-bottom: 10px;
+    }
+    .judge-cat h4 { margin: 0 0 8px; color: var(--secondary); }
+    .judge-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 0;
+      border-top: 1px dashed #cbd5e1;
+      gap: 8px;
+    }
+    .score-btns { display: flex; gap: 4px; flex-shrink: 0; }
+    .score-btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-weight: 800;
+      cursor: pointer;
+      font-size: 0.8rem;
+    }
+    .score-btn.s0.active { background: #fee2e2; border-color: #ef4444; color: #b91c1c; }
+    .score-btn.s5.active { background: #fef3c7; border-color: #f59e0b; color: #92400e; }
+    .score-btn.s10.active { background: #dcfce7; border-color: #22c55e; color: #15803d; }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55);
+      display: flex; align-items: center; justify-content: center; z-index: 9500; padding: 16px;
+    }
+    .modal {
+      background: #fff; border-radius: 16px; padding: 18px;
+      width: 100%; max-width: 360px; box-shadow: var(--shadow);
+    }
+    .toast {
+      position: fixed; top: 16px; left: 50%; transform: translateX(-50%);
+      background: #0f172a; color: #fff; padding: 10px 18px; border-radius: 999px;
+      font-weight: 700; font-size: 0.9rem; z-index: 10000; box-shadow: var(--shadow);
+    }
+    .setup-warning {
+      background: #fef2f2; border: 2px solid #ef4444; color: #991b1b;
+      padding: 12px; border-radius: 12px; font-size: 0.9rem; font-weight: 700; margin-bottom: 14px;
+    }
+    .podium-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 12px; border-radius: 12px; margin-bottom: 8px; font-weight: 800; font-size: 1.05rem;
+    }
+    .podium-1 { background: #fef3c7; border: 2px solid #f59e0b; }
+    .podium-2 { background: #e2e8f0; border: 2px solid #94a3b8; }
+    .podium-3 { background: #ffedd5; border: 2px solid #f97316; }
+
+    /* Tabs for Fun Cards */
+    .tab-row {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .tab-btn {
+      flex: 1;
+      padding: 8px;
+      border-radius: 10px;
+      border: 2px solid #e2e8f0;
+      background: #fff;
+      font-weight: 800;
+      font-size: 0.86rem;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: #0f172a;
+      color: #fff;
+      border-color: #0f172a;
+    }
+
+    .avatar-picker {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+      justify-content: center;
+    }
+    .avatar-opt {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background: #fff;
+      font-size: 1.35rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.1s, border-color 0.15s, background 0.15s;
+    }
+    .avatar-opt.active {
+      border-color: var(--primary);
+      background: #ffe4e6;
+      transform: scale(1.1);
+    }
+    .x2-banner {
+      background: linear-gradient(90deg, #f59e0b, #e11d48);
+      color: #fff;
+      font-weight: 900;
+      text-align: center;
+      padding: 8px 12px;
+      border-radius: 12px;
+      margin-bottom: 10px;
+      font-size: 0.96rem;
+      box-shadow: 0 4px 12px rgba(225, 29, 72, 0.25);
+    }
+    .penalty-card {
+      background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%);
+      border: 2px dashed #ef4444;
+      border-radius: 14px;
+      padding: 12px;
+      margin-top: 14px;
+      text-align: center;
+    }
+    .penalty-title {
+      font-size: 0.86rem;
+      font-weight: 900;
+      color: #b91c1c;
+    }
+    .penalty-text {
+      font-size: 1rem;
+      font-weight: 800;
+      color: #7f1d1d;
+      margin: 6px 0;
+    }
+    .hint-note {
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-weight: 700;
+      margin-top: 6px;
+    }
+
+    /* Hub Grid (مربعات الاختيارات) */
+    .hub-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .hub-tile {
+      background: var(--paper);
+      border: 2px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 16px 10px;
+      text-align: center;
+      cursor: pointer;
+      box-shadow: 0 6px 14px rgba(15, 23, 42, 0.06);
+      transition: transform 0.12s, border-color 0.15s, background 0.15s;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      position: relative;
+    }
+    .hub-tile:active { transform: scale(0.95); }
+    .hub-tile:hover { border-color: var(--secondary); }
+    .hub-tile.active {
+      border-color: var(--primary);
+      background: #fff1f2;
+    }
+    .hub-tile .tile-icon { font-size: 2rem; line-height: 1.1; }
+    .hub-tile .tile-title { font-size: 0.96rem; font-weight: 900; color: var(--ink); }
+    .hub-tile .tile-sub { font-size: 0.74rem; font-weight: 700; color: var(--muted); }
+    .tile-badge {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+    .back-hub-btn {
+      margin-bottom: 10px;
+      background: #fff;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 14px;
+      font-weight: 800;
+      font-size: 0.88rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Flip Screen Prank */
+    body.flipped .app {
+      transform: rotate(180deg);
+      transition: transform 0.25s ease;
+    }
+    /* Pause Overlay */
+    #pauseOverlay {
+      background: rgba(15, 23, 42, 0.82);
+      color: #fff;
+    }
+    /* Shield badge */
+    .shield-active {
+      background: #dcfce7;
+      border: 1.5px solid #16a34a;
+      color: #166534;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 800;
+    }
+    /* Team badges */
+    .team-red { background: #fee2e2; color: #b91c1c; border-color: #fca5a5; }
+    .team-blue { background: #dbeafe; color: #1d4ed8; border-color: #93c5fd; }
+    .kick-btn {
+      background: #fee2e2;
+      color: #b91c1c;
+      border: 1px solid #fca5a5;
+      border-radius: 8px;
+      padding: 3px 8px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .host-ctrl-bar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .champs-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      margin-bottom: 7px;
+      font-weight: 800;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header">
+      <div class="header-title">
+        <span style="font-size:1.95rem;">🚌</span>
+        <h1>أتوبيس كومبليت</h1>
+      </div>
+      <button class="sound-toggle" id="soundToggleBtn" title="تشغيل/كتم الأصوات">🔊 شغّال</button>
+    </div>
+
+    <div id="configWarning" class="setup-warning hidden">
+      ⚠️ لسه ما ضفتش بيانات Firebase بتاعتك! افتح ملف index.html وعدّل جزء firebaseConfig عشان الغرف الأونلاين تشتغل مع أصحابك.
+    </div>
+
+    <!-- HOME SCREEN -->
+    <div id="screenHome" class="card">
+      <label>اسمك إيه؟</label>
+      <input type="text" id="playerNameInput" placeholder="مثلاً: حسام" maxlength="20" />
+
+      <div class="mt-2">
+        <label style="font-size:0.86rem;">اختار الأفاتار بتاعك:</label>
+        <div id="homeAvatarPicker" class="avatar-picker"></div>
+      </div>
+
+      <div class="mt-3">
+        <button class="btn btn-primary" id="createRoomBtn">➕ إنشاء غرفة جديدة</button>
+      </div>
+
+      <div class="divider">— أو ادخل بكود غرفة —</div>
+
+      <div class="row">
+        <input type="text" id="joinCodeInput" placeholder="كود الغرفة (مثلاً: A7K2)" maxlength="6" style="text-transform:uppercase; text-align:center; font-weight:900; letter-spacing:2px;" />
+        <button class="btn btn-secondary" id="joinRoomBtn" style="flex:0.65;">دخول</button>
+      </div>
+    </div>
+
+
+    <!-- ROOM HUB (مربعات الاختيارات المنفصلة) -->
+    <div id="roomHubNav" class="hidden">
+      <div class="hub-grid">
+        <div class="hub-tile active" data-hub="bus" id="tileBus">
+          <span class="tile-badge" id="tileBusBadge">الغرفة</span>
+          <span class="tile-icon">🚌</span>
+          <span class="tile-title">أتوبيس كومبليت</span>
+          <span class="tile-sub">اللعبة الأساسية والجولات</span>
+        </div>
+        <div class="hub-tile" data-hub="shilla" id="tileShilla">
+          <span class="tile-icon">🎬</span>
+          <span class="tile-title">إفيه ونكت</span>
+          <span class="tile-sub">فقرة القعدة ومين قالها</span>
+        </div>
+        <div class="hub-tile" data-hub="guess" id="tileGuess">
+          <span class="tile-icon">🔊</span>
+          <span class="tile-title">خمّن الصوت</span>
+          <span class="tile-sub">تحدي أصوات للكل لايف</span>
+        </div>
+        <div class="hub-tile" data-hub="soundboard" id="tileSoundboard">
+          <span class="tile-icon">🎛️</span>
+          <span class="tile-title">لوحة الأصوات</span>
+          <span class="tile-sub">كلاكس وتصفيق وقفشات</span>
+        </div>
+        <div class="hub-tile" data-hub="chat" id="tileChat">
+          <span class="tile-badge hidden" id="tileChatBadge">جديد</span>
+          <span class="tile-icon">💬</span>
+          <span class="tile-title">تريقة القعدة</span>
+          <span class="tile-sub">شات سريع وتحديات</span>
+        </div>
+        <div class="hub-tile" data-hub="champs" id="tileChamps">
+          <span class="tile-icon">🏆</span>
+          <span class="tile-title">سجل البطولات</span>
+          <span class="tile-sub">مين عميد الأتوبيس؟</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- LOBBY SCREEN -->
+    <div id="screenLobby" class="hidden">
+      <div class="card">
+        <label style="text-align:center;">كود الغرفة</label>
+        <div class="room-code-box" id="lobbyRoomCode">----</div>
+        <div class="row mt-2">
+          <button class="btn btn-outline btn-sm" id="copyLinkBtn" style="flex:1;">📋 نسخ رابط الدعوة</button>
+          <button class="btn btn-success btn-sm" id="whatsappBtn" style="flex:1;">💬 دعوة على واتساب</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+          <label style="margin:0;">اللاعبين في الغرفة (<span id="playerCount">0</span> / <span id="lobbyMaxPlayers">5</span>)</label>
+          <button class="btn btn-outline btn-sm" id="editProfileBtn">✏️ تعديل اسمي / الأفاتار</button>
+        </div>
+        <div id="lobbyPlayers" class="player-list"></div>
+      </div>
+
+      <!-- HOST SETTINGS -->
+      <div id="hostSettingsCard" class="card hidden">
+        <label>إعدادات اللعبة (المشرف)</label>
+        <div class="mt-2">
+          <label style="font-size:0.84rem;">الحد الأقصى لعدد اللاعبين (من 1 لحد 10):</label>
+          <div class="row" style="gap:6px;">
+            <select id="maxPlayersSelect" style="flex:1.2;">
+              <option value="1">1 لاعب (سولو لوحدك)</option>
+              <option value="2">2 لاعبين</option>
+              <option value="3">3 لاعبين</option>
+              <option value="4">4 لاعبين</option>
+              <option value="5" selected>5 لاعبين</option>
+              <option value="6">6 لاعبين</option>
+              <option value="7">7 لاعبين</option>
+              <option value="8">8 لاعبين</option>
+              <option value="9">9 لاعبين</option>
+              <option value="10">10 لاعبين (الحد الأقصى)</option>
+            </select>
+            <button type="button" class="btn btn-outline btn-sm" id="quickMax5Btn" style="flex:0.45;">5</button>
+            <button type="button" class="btn btn-outline btn-sm" id="quickMax10Btn" style="flex:0.45;">10</button>
+          </div>
+        </div>
+        <div class="row mt-2">
+          <div>
+            <label style="font-size:0.84rem;">وقت الجولة</label>
+            <select id="timerSelect">
+              <option value="30">30 ثانية</option>
+              <option value="45">45 ثانية</option>
+              <option value="60" selected>60 ثانية</option>
+              <option value="90">90 ثانية</option>
+            </select>
+          </div>
+          <div>
+            <label style="font-size:0.84rem;">عدد الجولات</label>
+            <select id="roundsSelect">
+              <option value="3">3 جولات</option>
+              <option value="5" selected>5 جولات</option>
+              <option value="7">7 جولات</option>
+              <option value="10">10 جولات</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="mt-2">
+          <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
+            <input type="checkbox" id="excludeHardLetters" checked style="width:18px; height:18px;" />
+            إلغاء الحروف الصعبة (ث، ذ، ض، ظ، غ، خ)
+          </label>
+          <label style="display:flex; align-items:center; gap:8px; cursor:pointer; margin-top:6px;">
+            <input type="checkbox" id="doubleLastRound" checked style="width:18px; height:18px;" />
+            ⚡ الجولة الأخيرة دبل (النقط x2)
+          </label>
+          <label style="display:flex; align-items:center; gap:8px; cursor:pointer; margin-top:6px;">
+            <input type="checkbox" id="busBonusEnabled" checked style="width:18px; height:18px;" />
+            🚌 بونص الأتوبيس (+15 لو كلّه صح / -5 لو استعجل وغلط)
+          </label>
+          <label style="display:flex; align-items:center; gap:8px; cursor:pointer; margin-top:6px;">
+            <input type="checkbox" id="blindJudgeEnabled" style="width:18px; height:18px;" />
+            🕶️ تحكيم أعمى (إخفاء الأسماء وقت المراجعة)
+          </label>
+          <label style="display:flex; align-items:center; gap:8px; cursor:pointer; margin-top:6px;">
+            <input type="checkbox" id="teamModeEnabled" style="width:18px; height:18px;" />
+            🔴🔵 نظام الفرق (لو مش متعلّم = اللعب فردي كل واحد لوحده)
+          </label>
+        </div>
+
+        <div class="mt-2">
+          <label style="font-size:0.85rem;">الفئات الأساسية (ثابتة):</label>
+          <div id="basicCategoryChips" class="chips"></div>
+        </div>
+
+        <div class="mt-2">
+          <label style="font-size:0.85rem;">فئات اختيارية (اختار اللي يعجبك للقعدة):</label>
+          <div id="optionalCategoryChips" class="chips"></div>
+        </div>
+
+        <div class="mt-2">
+          <label style="font-size:0.85rem;">أو ضيف فئة من عندك للشلة:</label>
+          <div class="row">
+            <input type="text" id="customCatInput" placeholder="مثلاً: كافيه، ماركة عربية، كلمة فلان..." maxlength="25" />
+            <button class="btn btn-accent btn-sm" id="addCustomCatBtn" style="flex:0.35;">+ ضيف</button>
+          </div>
+        </div>
+
+        <button class="btn btn-primary mt-3" id="startGameBtn">🚀 ابدأ الجولة الأولى</button>
+      </div>
+
+      <div id="waitingHostMsg" class="card hidden" style="text-align:center; font-weight:700; color:var(--muted);">
+        ⏳ مستنيين المشرف يظبط القعدة ويبدأ...
+      </div>
+
+      <button class="btn btn-outline" id="leaveRoomBtn">خروج من الغرفة</button>
+    </div>
+
+    <!-- PLAYING SCREEN -->
+    <div id="screenPlaying" class="hidden">
+      <div class="card">
+        <div class="round-top">
+          <div class="letter-ball" id="roundLetter">م</div>
+          <div style="flex:1;">
+            <div style="font-weight:900;">الجولة <span id="roundNumber">1</span> من <span id="roundTotal">5</span></div>
+            <div style="font-size:0.86rem; color:var(--muted); font-weight:700;">
+              رصيدك: <span id="myCoins" style="color:#b45309;">100</span> 🪙 | نقاطك: <span id="myScore" style="color:var(--primary);">0</span> <span id="myShieldBadge" class="shield-active hidden">🛡️ درع شغّال</span>
+            </div>
+          </div>
+          <div class="timer-pill" id="timerDisplay">60</div>
+        </div>
+
+        <div id="hostPlayControls" class="host-ctrl-bar hidden">
+          <button class="btn btn-outline btn-sm" id="togglePauseBtn" style="flex:1;">⏸️ إيقاف مؤقت</button>
+        </div>
+        <div id="doublePointsBanner" class="x2-banner hidden">⚡ الجولة الأخيرة! كل نقطة بتتحسب دبل (x2) 🔥</div>
+        <div id="stoppedBanner" class="hidden" style="background:#fee2e2; color:#991b1b; padding:8px 12px; border-radius:10px; font-weight:800; text-align:center; margin-bottom:10px;"></div>
+
+        <div id="answersForm"></div>
+
+        <button class="btn btn-primary mt-2" id="stopBusBtn" style="font-size:1.12rem; padding:13px;">
+          🚌 أتوبيس كومبليت!
+        </button>
+
+        <div class="pranks-bar">
+          <button class="btn btn-secondary btn-sm" id="prankFreezeBtn" style="flex:1;">❄️ تجميد (50 🪙)</button>
+          <button class="btn btn-outline btn-sm" id="prankInkBtn" style="flex:1;">🦑 حبر (40 🪙)</button>
+          <button class="btn btn-purple btn-sm" id="prankFlipBtn" style="flex:1;">🙃 شقلبة (45 🪙)</button>
+          <button class="btn btn-success btn-sm" id="buyShieldBtn" style="flex:1;">🛡️ درع (60 🪙)</button>
+        </div>
+
+        <div class="emoji-bar">
+          <button class="emoji-btn" data-emoji="😂">😂</button>
+          <button class="emoji-btn" data-emoji="🔥">🔥</button>
+          <button class="emoji-btn" data-emoji="😱">😱</button>
+          <button class="emoji-btn" data-emoji="👏">👏</button>
+          <button class="emoji-btn" data-emoji="🚌">🚌</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- JUDGING SCREEN -->
+    <div id="screenJudging" class="hidden">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <h3 style="margin:0;">🧑‍⚖️ نتيجة الجولة <span id="judgeRoundNum">1</span> (حرف <span id="judgeLetter">م</span>)</h3>
+          <div style="display:flex; gap:6px; align-items:center;">
+            <span id="judgeX2Badge" class="badge hidden" style="background:#f59e0b; color:#1e293b;">⚡ دبل x2</span>
+            <span class="badge">تعديل المشرف متاح</span>
+          </div>
+        </div>
+        <div id="judgingContent"></div>
+        <div id="judgeHostControls" class="mt-3 hidden">
+          <button class="btn btn-outline hidden mb-2" id="revealBlindNamesBtn" style="margin-bottom:8px;">👁️ كشف أسماء اللاعبين</button>
+          <button class="btn btn-success" id="nextRoundBtn">✅ اعتماد النقط والانتقال للتالي</button>
+        </div>
+        <div id="judgeWaitMsg" class="mt-2 hidden" style="text-align:center; color:var(--muted); font-weight:700;">
+          ⏳ المشرف بيراجع الإجابات...
+        </div>
+      </div>
+
+
+    </div>
+
+    <!-- FINISHED SCREEN -->
+    <div id="screenFinished" class="hidden">
+      <div class="card" style="text-align:center;">
+        <h2 style="margin:0 0 6px; color:var(--primary);">🏆 منصة التتويج</h2>
+        <p style="margin:0 0 14px; color:var(--muted); font-weight:700;">الترتيب النهائي للشلة</p>
+        <div id="teamResultsBox" class="hidden" style="margin-bottom:12px;"></div>
+        <div id="podiumList"></div>
+        <div id="penaltyCard" class="penalty-card hidden">
+          <div class="penalty-title">😈 عقاب الخسران — <span id="loserNameText"></span></div>
+          <div class="penalty-text" id="penaltyText"></div>
+          <button class="btn btn-outline btn-sm" id="rerollPenaltyBtn">🎲 غيّر العقاب</button>
+        </div>
+        <button class="btn btn-success mt-3" id="shareResultsWaBtn">📲 نسخ/إرسال النتيجة للواتساب</button>
+        <div class="row mt-2">
+          <button class="btn btn-primary hidden" id="playAgainBtn">🔄 جولة جديدة</button>
+          <button class="btn btn-outline" id="backHomeBtn">الرئيسية</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- STANDALONE VIEW: SHILLA QUOTES -->
+    <div id="viewShilla" class="card hidden">
+      <div class="shilla-card">
+        <div style="font-size:0.86rem; font-weight:900; color:#b45309;">🎬 فقرة القعدة (إفيه ومين قاله / نكتة)</div>
+        <div class="shilla-quote" id="shillaPromptText">اضغط الزرار عشان يطلعلك إفيه أو نكتة للقعدة!</div>
+        <div class="shilla-answer hidden" id="shillaAnswerText"></div>
+        <div class="row mt-2">
+          <button class="btn btn-accent btn-sm" id="nextShillaBtn" style="flex:1;">🎲 طلّع واحدة تانية</button>
+          <button class="btn btn-outline btn-sm" id="revealShillaBtn" style="flex:1;">👀 مين اللي قالها؟</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- STANDALONE VIEW: GUESS THE SOUND -->
+    <div id="viewGuess" class="card hidden">
+      <div class="guess-card">
+        <div style="font-size:0.86rem; font-weight:900; color:#6d28d9;">🔊 تحدي «خمّن الصوت» للكل في الغرفة!</div>
+        <div style="font-size:0.98rem; font-weight:800; color:#4c1d95; margin:10px 0;" id="guessSoundHint">اضغط "شغّل صوت جديد" والكل يسمعه ويخمّن في الشات!</div>
+        <div class="shilla-answer hidden" id="guessSoundAnswer" style="color:#5b21b6;"></div>
+        <div class="row mt-2">
+          <button class="btn btn-purple btn-sm" id="playGuessSoundBtn" style="flex:1;">▶️ شغّل صوت جديد</button>
+          <button class="btn btn-outline btn-sm" id="replayGuessSoundBtn" style="flex:0.7;">🔁 إعادة</button>
+          <button class="btn btn-outline btn-sm" id="revealGuessSoundBtn" style="flex:0.8;">👀 الإجابة</button>
+        </div>
+        <div class="hint-note">💡 لو حطيت ملفات MP3 جوه مجلد <code>sounds/</code> على جيت هاب هتشتغل تلقائي!</div>
+      </div>
+    </div>
+
+    <!-- STANDALONE VIEW: SOUNDBOARD -->
+    <div id="viewSoundboard" class="card hidden">
+      <label style="font-size:0.95rem; margin-bottom:6px;">🎛️ لوحة أصوات القعدة (بتشتغل عند الكل لايف!)</label>
+      <div class="soundboard-grid">
+        <button class="sb-btn" data-sfx="honk"><span class="sb-icon">📯</span><span>كلاكس أتوبيس</span></button>
+        <button class="sb-btn" data-sfx="applause"><span class="sb-icon">👏</span><span>تصفيق</span></button>
+        <button class="sb-btn" data-sfx="rimshot"><span class="sb-icon">🥁</span><span>با-دوم-تيس</span></button>
+        <button class="sb-btn" data-sfx="dramatic"><span class="sb-icon">😱</span><span>صدمة!</span></button>
+        <button class="sb-btn" data-sfx="siren"><span class="sb-icon">🚨</span><span>إنذار</span></button>
+        <button class="sb-btn" data-sfx="fail"><span class="sb-icon">🎺</span><span>خسارة/قفشة</span></button>
+      </div>
+    </div>
+
+    <!-- STANDALONE VIEW: QUICK CHAT -->
+    <div id="viewChat" class="card hidden">
+      <label style="font-size:0.95rem; margin-bottom:6px;">💬 تريقة القعدة (شات سريع)</label>
+      <div class="chat-box" id="chatMessages" style="max-height:240px;"></div>
+      <div class="quick-taunts">
+        <button class="taunt-pill" data-msg="العب يلا يا كابتن! 😂">العب يلا 😂</button>
+        <button class="taunt-pill" data-msg="أنت بتغش ولا إيه؟ 👀">بتغش؟ 👀</button>
+        <button class="taunt-pill" data-msg="يا عيني ع السرعة 🔥">يا عيني 🔥</button>
+        <button class="taunt-pill" data-msg="إيه الكلمة العجيبة دي! 🤦">إيه الكلمة دي 🤦</button>
+        <button class="taunt-pill" data-msg="أنا اللي هاخد الكاس 🏆">الكاس ليا 🏆</button>
+      </div>
+      <div class="row mt-2">
+        <input type="text" id="chatInput" placeholder="اكتب قفشة أو خمّن الصوت هنا..." maxlength="80" />
+        <button class="btn btn-secondary btn-sm" id="sendChatBtn" style="flex:0.35;">إرسال</button>
+      </div>
+    </div>
+
+    <!-- STANDALONE VIEW: CHAMPIONS LOG -->
+    <div id="viewChamps" class="card hidden">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <label style="font-size:0.95rem; margin:0;">🏆 سجل بطولات الشلة (عميد الأتوبيس)</label>
+        <button class="btn btn-outline btn-sm" id="clearChampsBtn">مسح السجل</button>
+      </div>
+      <div id="champsList"></div>
+    </div>
+
+  </div>
+
+  <!-- Edit Profile Modal -->
+  <div id="profileModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <h3 style="margin:0 0 10px;">تعديل الاسم والأفاتار</h3>
+      <input type="text" id="editNameInput" maxlength="20" placeholder="اسمك الجديد" />
+      <div id="modalAvatarPicker" class="avatar-picker mt-2"></div>
+      <div class="row mt-3">
+        <button class="btn btn-primary" id="saveProfileBtn">حفظ</button>
+        <button class="btn btn-outline" id="closeProfileModalBtn">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Prank Target Modal -->
+  <div id="prankModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <h3 style="margin:0 0 10px;" id="prankModalTitle">اختار الضحية</h3>
+      <div id="prankTargetList" class="player-list"></div>
+      <button class="btn btn-outline mt-3" id="closePrankModalBtn">إلغاء</button>
+    </div>
+  </div>
+
+  <!-- Prank Overlays -->
+  <div id="freezeOverlay" class="overlay-fx hidden">
+    <div style="font-size:4rem;">❄️</div>
+    <h2 style="margin:8px 0;">تم تجميدك!</h2>
+    <p id="freezeFromText" style="font-weight:700; font-size:1.1rem;"></p>
+    <div style="font-size:2rem; font-weight:900;" id="freezeCount">5</div>
+  </div>
+
+  <div id="inkOverlay" class="overlay-fx hidden">
+    <div style="font-size:3.5rem;">🦑</div>
+    <h2>رشة حبر!</h2>
+    <p id="inkFromText" style="font-weight:700;"></p>
+  </div>
+
+  <div id="pauseOverlay" class="overlay-fx hidden">
+    <div style="font-size:3.5rem;">⏸️</div>
+    <h2 style="margin:8px 0;">اللعبة متوقفة مؤقتاً</h2>
+    <p style="font-weight:700;">المشرف وقف الجولة ثواني..</p>
+    <button class="btn btn-success mt-3 hidden" id="resumeGameBtn" style="max-width:220px;">▶️ استكمال اللعب</button>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getDatabase, ref, set, get, update, push, onValue, onChildAdded } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+    // =====================================================
+    // ⚠️ حط هنا بيانات مشروع Firebase Realtime Database بتاعتك
+    // =====================================================
+    const firebaseConfig = {
+      apiKey: "YOUR_API_KEY",
+      authDomain: "YOUR_PROJECT.firebaseapp.com",
+      databaseURL: "https://YOUR_PROJECT-default-rtdb.firebaseio.com",
+      projectId: "YOUR_PROJECT",
+      storageBucket: "YOUR_PROJECT.appspot.com",
+      messagingSenderId: "000000000000",
+      appId: "YOUR_APP_ID"
+    };
+
+    const isConfigured = firebaseConfig.apiKey !== "YOUR_API_KEY" && !firebaseConfig.databaseURL.includes("YOUR_PROJECT");
+    if (!isConfigured) document.getElementById("configWarning").classList.remove("hidden");
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    // =====================================================
+    // 🔊 WEB AUDIO SYNTHESIZER (Zero external MP3 files!)
+    // =====================================================
+    let audioCtx = null;
+    let soundEnabled = localStorage.getItem("ab_sound") !== "off";
+
+    function getAudioCtx() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      return audioCtx;
+    }
+
+    function updateSoundToggleUI() {
+      const btn = document.getElementById("soundToggleBtn");
+      btn.textContent = soundEnabled ? "🔊 شغّال" : "🔇 مكتوم";
+      btn.classList.toggle("muted", !soundEnabled);
+    }
+    updateSoundToggleUI();
+    document.getElementById("soundToggleBtn").onclick = () => {
+      soundEnabled = !soundEnabled;
+      localStorage.setItem("ab_sound", soundEnabled ? "on" : "off");
+      updateSoundToggleUI();
+      if (soundEnabled) playSFX("pop");
+    };
+
+    function shakeScreen() {
+      document.body.classList.remove("shake");
+      void document.body.offsetWidth;
+      document.body.classList.add("shake");
+    }
+
+    function playTone(freq, startOffset, duration, type = "sine", vol = 0.1, endFreq = null) {
+      if (!soundEnabled) return;
+      try {
+        const ctx = getAudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        const t = ctx.currentTime + startOffset;
+        osc.frequency.setValueAtTime(freq, t);
+        if (endFreq !== null) osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), t + duration);
+        gain.gain.setValueAtTime(0.001, t);
+        gain.gain.linearRampToValueAtTime(vol, t + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + duration + 0.02);
+      } catch (e) {}
+    }
+
+    function playNoiseBurst(startOffset, duration, filterFreq = 1200, vol = 0.08) {
+      if (!soundEnabled) return;
+      try {
+        const ctx = getAudioCtx();
+        const bufferSize = Math.floor(ctx.sampleRate * duration);
+        const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+        const noise = ctx.createBufferSource();
+        noise.buffer = buffer;
+        const filter = ctx.createBiquadFilter();
+        filter.type = "bandpass";
+        filter.frequency.value = filterFreq;
+        const gain = ctx.createGain();
+        const t = ctx.currentTime + startOffset;
+        gain.gain.setValueAtTime(vol, t);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + duration);
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(ctx.destination);
+        noise.start(t);
+        noise.stop(t + duration);
+      } catch (e) {}
+    }
+
+    function playSFX(name) {
+      if (!soundEnabled) return;
+      const customMp3 = CUSTOM_MP3_SOUNDS.find(m => m.id === name);
+      if (customMp3) {
+        try {
+          const audio = new Audio(customMp3.src);
+          audio.play().catch(() => {});
+        } catch (e) {}
+        return;
+      }
+      switch (name) {
+        case "pop":
+          playTone(520, 0, 0.09, "sine", 0.08, 760);
+          break;
+        case "chat":
+          playTone(680, 0, 0.07, "sine", 0.06);
+          playTone(880, 0.06, 0.09, "sine", 0.06);
+          break;
+        case "tick":
+          playTone(900, 0, 0.04, "square", 0.035);
+          break;
+        case "tickUrgent":
+          playTone(1250, 0, 0.06, "square", 0.06);
+          break;
+        case "start":
+          playTone(392, 0, 0.12, "triangle", 0.09);
+          playTone(523, 0.11, 0.12, "triangle", 0.09);
+          playTone(659, 0.22, 0.25, "triangle", 0.11);
+          break;
+        case "honk":
+          playTone(330, 0, 0.45, "sawtooth", 0.07);
+          playTone(415, 0, 0.45, "sawtooth", 0.07);
+          playTone(330, 0.52, 0.3, "sawtooth", 0.06);
+          playTone(415, 0.52, 0.3, "sawtooth", 0.06);
+          shakeScreen();
+          break;
+        case "applause":
+          for (let i = 0; i < 12; i++) playNoiseBurst(i * 0.09, 0.08, 900 + Math.random() * 800, 0.09);
+          break;
+        case "rimshot":
+          playTone(160, 0, 0.12, "triangle", 0.12, 70);
+          playTone(180, 0.18, 0.12, "triangle", 0.12, 70);
+          playNoiseBurst(0.36, 0.45, 3200, 0.1);
+          break;
+        case "dramatic":
+          playTone(196, 0, 0.32, "sawtooth", 0.09);
+          playTone(185, 0.34, 0.32, "sawtooth", 0.09);
+          playTone(130, 0.68, 0.75, "sawtooth", 0.11, 110);
+          shakeScreen();
+          break;
+        case "siren":
+          for (let i = 0; i < 3; i++) {
+            playTone(600, i * 0.4, 0.2, "sawtooth", 0.06, 980);
+            playTone(980, i * 0.4 + 0.2, 0.2, "sawtooth", 0.06, 600);
+          }
+          shakeScreen();
+          break;
+        case "fail":
+          playTone(310, 0, 0.25, "sawtooth", 0.08, 290);
+          playTone(290, 0.26, 0.25, "sawtooth", 0.08, 270);
+          playTone(260, 0.52, 0.5, "sawtooth", 0.09, 170);
+          break;
+        case "freeze":
+          playTone(1400, 0, 0.15, "sine", 0.08, 2200);
+          playTone(1800, 0.1, 0.2, "triangle", 0.07, 900);
+          playTone(1100, 0.22, 0.3, "sine", 0.06, 600);
+          break;
+        case "ink":
+          playTone(280, 0, 0.22, "sine", 0.12, 95);
+          playNoiseBurst(0.05, 0.28, 600, 0.1);
+          break;
+        case "win":
+          [523, 659, 784, 1046].forEach((f, idx) => playTone(f, idx * 0.14, idx === 3 ? 0.55 : 0.16, "triangle", 0.11));
+          break;
+        // Guess the Sound mystery SFX
+        case "guess_phone":
+          for (let i = 0; i < 4; i++) {
+            playTone(1100, i * 0.18, 0.08, "sine", 0.08);
+            playTone(1400, i * 0.18 + 0.07, 0.08, "sine", 0.08);
+          }
+          break;
+        case "guess_doorbell":
+          playTone(659, 0, 0.45, "sine", 0.12);
+          playTone(523, 0.38, 0.65, "sine", 0.12);
+          break;
+        case "guess_coin":
+          playTone(988, 0, 0.1, "square", 0.07);
+          playTone(1319, 0.09, 0.32, "square", 0.07);
+          break;
+        case "guess_whistle":
+          playTone(1900, 0, 0.18, "sine", 0.09, 2400);
+          playTone(2400, 0.22, 0.32, "sine", 0.09, 1750);
+          break;
+        case "guess_laser":
+          playTone(1200, 0, 0.28, "sawtooth", 0.08, 160);
+          playTone(1000, 0.2, 0.22, "sawtooth", 0.06, 120);
+          break;
+        case "guess_alarm":
+          for (let i = 0; i < 6; i++) playTone(880, i * 0.14, 0.08, "square", 0.07);
+          break;
+      }
+    }
+
+    function launchConfetti() {
+      const colors = ["#e11d48", "#f59e0b", "#0284c7", "#16a34a", "#7c3aed"];
+      for (let i = 0; i < 42; i++) {
+        const el = document.createElement("div");
+        el.className = "confetti";
+        el.style.left = Math.random() * 100 + "vw";
+        el.style.background = colors[i % colors.length];
+        el.style.animationDuration = (2 + Math.random() * 1.5) + "s";
+        el.style.animationDelay = (Math.random() * 0.4) + "s";
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 3800);
+      }
+    }
+
+    // Categories
+    const BASIC_CATS = ["boy", "girl", "animal", "plant", "object", "country"];
+    const PRESET_CATEGORIES = [
+      { id: "boy", label: "ولد" },
+      { id: "girl", label: "بنت" },
+      { id: "animal", label: "حيوان" },
+      { id: "plant", label: "نبات" },
+      { id: "object", label: "جماد" },
+      { id: "country", label: "بلاد" },
+      { id: "food", label: "أكلة" },
+      { id: "job", label: "مهنة" },
+      { id: "egypt", label: "مكان في مصر" },
+      { id: "celeb", label: "شخصية مشهورة" },
+      { id: "movie", label: "فيلم / مسلسل" },
+      { id: "brand", label: "ماركة" },
+      { id: "quote", label: "إفيه / جملة من مسلسل" },
+      { id: "song", label: "أغنية / مهرجان" },
+      { id: "football", label: "لاعب / فريق كورة" },
+      { id: "meme", label: "تريند / ميم" }
+    ];
+
+    const SHILLA_ITEMS = [
+      { q: "«اللمبي 8 جيجا.. هو أنا كدة بقيت دكتور؟»", a: "محمد سعد (فيلم اللمبي 8 جيجا)" },
+      { q: "«ألو.. إنت فين؟ أنا نازل أهو» — دايماً بتتقال وإحنا فين؟", a: "لسه في البيت بنلبس 😂" },
+      { q: "«يا راجل كبر مخك!» — مين أكتر واحد في الشلة بيقولها؟", a: "صوتوا عليه في الشات دلوقتي!" },
+      { q: "«أنا اللي جبته لنفسي» — مين اللي قال الإفيه الكلاسيكي ده؟", a: "من كلاسيكيات المسرح الكوميدي المصري" },
+      { q: "«احكي موقف محرج حصلك وأنت مع الشلة!»", a: "تحدي القعدة — اللي يرفض يتجمّد الجولة الجاية!" },
+      { q: "«الدنيا دوارة.. بس إمتى هتيجي دوري؟»", a: "حكمة قعدات الفجر ☕" },
+      { q: "«إيه أكتر أكلة الشلة دايماً بتتفق عليها في آخر الليل؟»", a: "جاوبوا في الشات واللي يكتب حاجة غريبة ياخد رشة حبر 🦑" },
+      { q: "«قول نكتة سريعة دلوقتي.. ولو محدش ضحك اسمع صوت الخسارة!»", a: "اضغط زر خسارة/قفشة تحت 🎺" }
+    ];
+
+    const GUESS_SOUNDS = [
+      { id: "guess_doorbell", label: "جرس الباب (دينج دونج!)" },
+      { id: "guess_phone", label: "رنة موبايل قديم" },
+      { id: "guess_coin", label: "صوت كوين / لعبة كلاسيكية" },
+      { id: "guess_whistle", label: "صفارة / حركة" },
+      { id: "guess_laser", label: "ليزر فضائي!" },
+      { id: "guess_alarm", label: "منبّه الصبح المزعج!" },
+      { id: "siren", label: "سارينة بوليس / إنذار" },
+      { id: "honk", label: "كلاكس أتوبيس / ميكروباص" }
+    ];
+
+    const AVATARS = ["😎", "😂", "🔥", "🦁", "🐼", "🦊", "🐸", "👑", "🚀", "⚽", "🎧", "🚌"];
+    const PENALTIES = [
+      "سجّل فويس 10 ثواني وقول فيه إفيه مصري من غير ما تضحك!",
+      "اكتب رسالة فيها كلمة «أتوبيس كومبليت» في جروب الشلة أو حد من صحابك!",
+      "احكي موقف محرج حصلك قريب للصحاب في الشات!",
+      "غيّر اسمك الجولة الجاية لـ «أبطأ واحد في الأتوبيس»!",
+      "قول نكتة سريعة دلوقتي.. ولو محدش ضحك اسمع صوت الخسارة 🎺",
+      "صوّر أقرب كوباية أو حاجة جنبك وابعتها في جروب الواتساب!",
+      "ابعت 3 مدح في أكتر واحد كسبك في اللعبة دي!",
+      "اعترف في الشات: كنت بتغش من جوجل في أنهي كلمة؟ 👀"
+    ];
+    // Optional real MP3 files inside a `sounds/` folder on GitHub Pages
+    const CUSTOM_MP3_SOUNDS = [
+      // أمثلة جاهزة لو حطيت ملفات بنفس الأسماء دي جوه مجلد sounds/:
+      // { id: "mp3_el_lemby", src: "sounds/lemby.mp3", label: "إفيه اللمبي" },
+      // { id: "mp3_lion", src: "sounds/lion.mp3", label: "زئير أسد" }
+    ];
+
+    let selectedAvatar = localStorage.getItem("ab_avatar") || AVATARS[0];
+    let tempModalAvatar = selectedAvatar;
+
+    function renderAvatarPicker(containerId, currentVal, onSelect) {
+      const box = document.getElementById(containerId);
+      if (!box) return;
+      box.innerHTML = "";
+      AVATARS.forEach(av => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "avatar-opt" + (av === currentVal ? " active" : "");
+        btn.textContent = av;
+        btn.onclick = () => {
+          onSelect(av);
+          playSFX("pop");
+          renderAvatarPicker(containerId, av, onSelect);
+        };
+        box.appendChild(btn);
+      });
+    }
+    renderAvatarPicker("homeAvatarPicker", selectedAvatar, av => {
+      selectedAvatar = av;
+      localStorage.setItem("ab_avatar", av);
+    });
+
+    const EASY_LETTERS = ["أ", "ب", "ت", "ج", "ح", "د", "ر", "ز", "س", "ش", "ص", "ط", "ع", "ف", "ق", "ك", "ل", "م", "ن", "ه", "و", "ي"];
+    const ALL_LETTERS = ["أ", "ب", "ت", "ث", "ج", "ح", "خ", "د", "ذ", "ر", "ز", "س", "ش", "ص", "ض", "ط", "ظ", "ع", "غ", "ف", "ق", "ك", "ل", "م", "ن", "ه", "و", "ي"];
+
+    let playerId = localStorage.getItem("ab_pid");
+    if (!playerId) {
+      playerId = "p_" + Math.random().toString(36).slice(2, 10);
+      localStorage.setItem("ab_pid", playerId);
+    }
+
+    let currentRoomCode = null;
+    let roomData = null;
+    let roomUnsub = null;
+    let reactionsUnsub = null;
+    let pranksUnsub = null;
+    let chatUnsub = null;
+    let sfxUnsub = null;
+    let timerInterval = null;
+    let lastRenderedRound = -1;
+    let lastRenderedStatus = "";
+    let lastTickSec = -1;
+    let submittedForRound = -1;
+    let selectedCats = [...BASIC_CATS];
+    let customCats = [];
+    let lastPlayedGuessId = null;
+    const processedReactions = new Set();
+    const processedPranks = new Set();
+    const processedChat = new Set();
+    const processedSFX = new Set();
+
+    function escapeHtml(str) {
+      return String(str || "").replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    function showToast(msg) {
+      const el = document.createElement("div");
+      el.className = "toast";
+      el.textContent = msg;
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 2600);
+    }
+
+
+    // =====================================================
+    // 🧩 MODULAR HUB NAVIGATION (مربعات الاختيارات)
+    // =====================================================
+    let activeHubTab = "bus";
+
+    function switchHubTab(tabName) {
+      activeHubTab = tabName;
+      document.querySelectorAll(".hub-tile").forEach(t => {
+        t.classList.toggle("active", t.dataset.hub === tabName);
+      });
+      ["viewShilla", "viewGuess", "viewSoundboard", "viewChat", "viewChamps"].forEach(v => {
+        document.getElementById(v).classList.add("hidden");
+      });
+      if (tabName === "bus") {
+        // Show the proper game screen based on roomData.status
+        if (!roomData) return;
+        const st = roomData.status;
+        document.getElementById("screenLobby").classList.toggle("hidden", st !== "lobby");
+        document.getElementById("screenPlaying").classList.toggle("hidden", st !== "playing");
+        document.getElementById("screenJudging").classList.toggle("hidden", st !== "judging");
+        document.getElementById("screenFinished").classList.toggle("hidden", st !== "finished");
+      } else {
+        ["screenLobby", "screenPlaying", "screenJudging", "screenFinished"].forEach(s => {
+          document.getElementById(s).classList.add("hidden");
+        });
+        if (tabName === "shilla") document.getElementById("viewShilla").classList.remove("hidden");
+        if (tabName === "guess") document.getElementById("viewGuess").classList.remove("hidden");
+        if (tabName === "soundboard") document.getElementById("viewSoundboard").classList.remove("hidden");
+        if (tabName === "chat") {
+          document.getElementById("viewChat").classList.remove("hidden");
+          document.getElementById("tileChatBadge").classList.add("hidden");
+        }
+        if (tabName === "champs") {
+          document.getElementById("viewChamps").classList.remove("hidden");
+          renderChampionsLog();
+        }
+      }
+      playSFX("pop");
+    }
+
+    document.querySelectorAll(".hub-tile").forEach(tile => {
+      tile.onclick = () => switchHubTab(tile.dataset.hub);
+    });
+
+    // Champions Log (localStorage + room synced)
+    function loadChamps() {
+      try { return JSON.parse(localStorage.getItem("ab_champs") || "{}"); }
+      catch { return {}; }
+    }
+    function recordChampionWin(name, avatar) {
+      if (!name) return;
+      const champs = loadChamps();
+      if (!champs[name]) champs[name] = { wins: 0, avatar: avatar || "😎" };
+      champs[name].wins += 1;
+      champs[name].avatar = avatar || champs[name].avatar;
+      localStorage.setItem("ab_champs", JSON.stringify(champs));
+    }
+    function renderChampionsLog() {
+      const box = document.getElementById("champsList");
+      const champs = Object.entries(loadChamps()).sort((a, b) => b[1].wins - a[1].wins);
+      if (champs.length === 0) {
+        box.innerHTML = `<div style="text-align:center; color:var(--muted); font-weight:700; padding:16px;">لسه مفيش بطولات متسجلة.. العبوا أول جولة عشان يظهر عميد الأتوبيس! 🚌</div>`;
+        return;
+      }
+      box.innerHTML = "";
+      champs.forEach(([name, info], idx) => {
+        const div = document.createElement("div");
+        div.className = "champs-row";
+        div.innerHTML = `<span>${idx === 0 ? "👑" : (idx + 1) + "."} ${escapeHtml(info.avatar)} ${escapeHtml(name)}</span><span class="badge">${info.wins} فوز</span>`;
+        box.appendChild(div);
+      });
+    }
+    document.getElementById("clearChampsBtn").onclick = () => {
+      localStorage.removeItem("ab_champs");
+      renderChampionsLog();
+      showToast("تم مسح سجل البطولات");
+    };
+
+    function showScreen(id) {
+      const inRoom = id !== "screenHome";
+      document.getElementById("screenHome").classList.toggle("hidden", inRoom);
+      document.getElementById("roomHubNav").classList.toggle("hidden", !inRoom);
+      if (!inRoom) {
+        ["screenLobby", "screenPlaying", "screenJudging", "screenFinished",
+         "viewShilla", "viewGuess", "viewSoundboard", "viewChat", "viewChamps"].forEach(s => {
+          document.getElementById(s).classList.add("hidden");
+        });
+        return;
+      }
+      if (activeHubTab === "bus") {
+        ["screenLobby", "screenPlaying", "screenJudging", "screenFinished"].forEach(s => {
+          document.getElementById(s).classList.toggle("hidden", s !== id);
+        });
+        ["viewShilla", "viewGuess", "viewSoundboard", "viewChat", "viewChamps"].forEach(s => {
+          document.getElementById(s).classList.add("hidden");
+        });
+      }
+    }
+
+    function normalizeArabic(str) {
+      if (!str) return "";
+      let s = str.trim().replace(/\s+/g, " ");
+      if (s.startsWith("ال") && s.length > 2) s = s.slice(2);
+      s = s.replace(/[إأآا]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي");
+      return s;
+    }
+
+    function startsWithLetter(word, letter) {
+      if (!word) return false;
+      return normalizeArabic(word).startsWith(normalizeArabic(letter));
+    }
+
+    function genRoomCode() {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      let out = "";
+      for (let i = 0; i < 4; i++) out += chars[Math.floor(Math.random() * chars.length)];
+      return out;
+    }
+
+    function getCatLabel(catId, labelsMap) {
+      if (labelsMap && labelsMap[catId]) return labelsMap[catId];
+      const found = PRESET_CATEGORIES.find(c => c.id === catId) || customCats.find(c => c.id === catId);
+      return found ? found.label : catId;
+    }
+
+
+
+    // Saved name & URL room code
+    const savedName = localStorage.getItem("ab_name");
+    if (savedName) document.getElementById("playerNameInput").value = savedName;
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get("room")) {
+      document.getElementById("joinCodeInput").value = urlParams.get("room").toUpperCase();
+    }
+
+    // Category Chips
+    function renderCategoryChips() {
+      const basicBox = document.getElementById("basicCategoryChips");
+      const optBox = document.getElementById("optionalCategoryChips");
+      basicBox.innerHTML = "";
+      optBox.innerHTML = "";
+
+      PRESET_CATEGORIES.forEach(cat => {
+        const isBasic = BASIC_CATS.includes(cat.id);
+        const chip = document.createElement("div");
+        if (isBasic) {
+          chip.className = "chip locked";
+          chip.textContent = "🔒 " + cat.label;
+          basicBox.appendChild(chip);
+        } else {
+          const active = selectedCats.includes(cat.id);
+          chip.className = "chip" + (active ? " active" : "");
+          chip.textContent = (active ? "✓ " : "+ ") + cat.label;
+          chip.onclick = () => {
+            selectedCats = active ? selectedCats.filter(x => x !== cat.id) : [...selectedCats, cat.id];
+            playSFX("pop");
+            renderCategoryChips();
+          };
+          optBox.appendChild(chip);
+        }
+      });
+
+      customCats.forEach(cat => {
+        const active = selectedCats.includes(cat.id);
+        const chip = document.createElement("div");
+        chip.className = "chip custom" + (active ? " active" : "");
+        chip.textContent = "★ " + cat.label + " ×";
+        chip.title = "اضغط للحذف";
+        chip.onclick = () => {
+          customCats = customCats.filter(c => c.id !== cat.id);
+          selectedCats = selectedCats.filter(x => x !== cat.id);
+          renderCategoryChips();
+        };
+        optBox.appendChild(chip);
+      });
+    }
+    renderCategoryChips();
+
+    document.getElementById("addCustomCatBtn").onclick = () => {
+      const inp = document.getElementById("customCatInput");
+      const label = inp.value.trim();
+      if (!label) return showToast("اكتب اسم الفئة الأول!");
+      const id = "custom_" + Date.now().toString(36);
+      customCats.push({ id, label });
+      selectedCats.push(id);
+      inp.value = "";
+      playSFX("pop");
+      renderCategoryChips();
+      showToast(`تمت إضافة فئة "${label}"`);
+    };
+
+    // Shilla Quotes Logic
+    function pickRandomShilla() {
+      const item = SHILLA_ITEMS[Math.floor(Math.random() * SHILLA_ITEMS.length)];
+      playSFX("pop");
+      if (currentRoomCode) {
+        update(ref(db, `rooms/${currentRoomCode}`), { shillaItem: item, shillaRevealed: false });
+      }
+    }
+    function updateShillaDOM(item, revealed) {
+      if (!item) return;
+      document.getElementById("shillaPromptText").textContent = item.q;
+      const ans1 = document.getElementById("shillaAnswerText");
+      ans1.textContent = item.a;
+      ans1.classList.toggle("hidden", !revealed);
+    }
+    document.getElementById("nextShillaBtn").onclick = pickRandomShilla;
+    document.getElementById("revealShillaBtn").onclick = () => {
+      if (currentRoomCode) update(ref(db, `rooms/${currentRoomCode}`), { shillaRevealed: true });
+    };
+
+    // Guess the Sound Logic
+    function broadcastSFX(sfxName, label = "") {
+      if (!currentRoomCode) return playSFX(sfxName);
+      push(ref(db, `rooms/${currentRoomCode}/sfx`), {
+        sfx: sfxName,
+        from: roomData?.players?.[playerId]?.name || "لاعب",
+        label,
+        ts: Date.now()
+      });
+    }
+
+    document.getElementById("playGuessSoundBtn").onclick = async () => {
+      const fullGuessPool = [...GUESS_SOUNDS, ...CUSTOM_MP3_SOUNDS];
+      const item = fullGuessPool[Math.floor(Math.random() * fullGuessPool.length)];
+      lastPlayedGuessId = item.id;
+      if (currentRoomCode) {
+        await update(ref(db, `rooms/${currentRoomCode}`), {
+          guessSound: item,
+          guessRevealed: false
+        });
+        broadcastSFX(item.id);
+      }
+    };
+    document.getElementById("replayGuessSoundBtn").onclick = () => {
+      const id = roomData?.guessSound?.id || lastPlayedGuessId;
+      if (!id) return showToast("شغّل صوت جديد الأول!");
+      broadcastSFX(id);
+    };
+    document.getElementById("revealGuessSoundBtn").onclick = () => {
+      if (currentRoomCode && roomData?.guessSound) {
+        update(ref(db, `rooms/${currentRoomCode}`), { guessRevealed: true });
+      }
+    };
+
+    // Live Soundboard Buttons
+    document.querySelectorAll(".sb-btn").forEach(btn => {
+      btn.onclick = () => {
+        const sfx = btn.dataset.sfx;
+        const label = btn.querySelector("span:last-child").textContent;
+        broadcastSFX(sfx, label);
+      };
+    });
+
+    // Edit Profile Modal (inside Lobby)
+    document.getElementById("editProfileBtn").onclick = () => {
+      const me = roomData?.players?.[playerId];
+      document.getElementById("editNameInput").value = me?.name || "";
+      tempModalAvatar = me?.avatar || selectedAvatar;
+      renderAvatarPicker("modalAvatarPicker", tempModalAvatar, av => { tempModalAvatar = av; });
+      document.getElementById("profileModal").classList.remove("hidden");
+    };
+    document.getElementById("closeProfileModalBtn").onclick = () => {
+      document.getElementById("profileModal").classList.add("hidden");
+    };
+    document.getElementById("saveProfileBtn").onclick = async () => {
+      const newName = document.getElementById("editNameInput").value.trim();
+      if (!newName) return showToast("اكتب اسمك الأول!");
+      selectedAvatar = tempModalAvatar;
+      localStorage.setItem("ab_name", newName);
+      localStorage.setItem("ab_avatar", selectedAvatar);
+      if (currentRoomCode) {
+        await update(ref(db, `rooms/${currentRoomCode}/players/${playerId}`), {
+          name: newName,
+          avatar: selectedAvatar
+        });
+      }
+      document.getElementById("profileModal").classList.add("hidden");
+      showToast("تم تحديث اسمك والأفاتار!");
+    };
+
+    // Create Room
+    document.getElementById("createRoomBtn").onclick = async () => {
+      if (!isConfigured) return showToast("أضف بيانات Firebase في الكود الأول");
+      const name = document.getElementById("playerNameInput").value.trim();
+      if (!name) return showToast("اكتب اسمك الأول!");
+      localStorage.setItem("ab_name", name);
+      playSFX("pop");
+
+      const code = genRoomCode();
+      const firstShilla = SHILLA_ITEMS[Math.floor(Math.random() * SHILLA_ITEMS.length)];
+      const roomObj = {
+        hostId: playerId,
+        status: "lobby",
+        createdAt: Date.now(),
+        shillaItem: firstShilla,
+        shillaRevealed: false,
+        settings: {
+          timer: 60,
+          rounds: 5,
+          maxPlayers: 5,
+          categories: [...BASIC_CATS],
+          categoryLabels: {},
+          excludeHard: true,
+          doubleLastRound: true,
+          busBonus: true,
+          blindJudge: false,
+          teamMode: false
+        },
+        usedLetters: [],
+        currentRound: 0,
+        players: {
+          [playerId]: { name, avatar: selectedAvatar, score: 0, coins: 100, joinedAt: Date.now() }
+        }
+      };
+      try {
+        await set(ref(db, `rooms/${code}`), roomObj);
+        joinRoomListener(code);
+      } catch (err) {
+        console.error(err);
+        showToast("تعذّر إنشاء الغرفة! تأكد من صلاحيات Firebase والإنترنت.");
+      }
+    };
+
+    // Join Room
+    document.getElementById("joinRoomBtn").onclick = async () => {
+      if (!isConfigured) return showToast("أضف بيانات Firebase في الكود الأول");
+      const name = document.getElementById("playerNameInput").value.trim();
+      const code = document.getElementById("joinCodeInput").value.trim().toUpperCase();
+      if (!name) return showToast("اكتب اسمك الأول!");
+      if (!code) return showToast("اكتب كود الغرفة!");
+      localStorage.setItem("ab_name", name);
+      playSFX("pop");
+
+      let snap;
+      try {
+        snap = await get(ref(db, `rooms/${code}`));
+      } catch (err) {
+        console.error(err);
+        return showToast("تعذّر الاتصال بالغرفة! تأكد من Firebase والإنترنت.");
+      }
+      if (!snap.exists()) return showToast("الغرفة مش موجودة!");
+      const data = snap.val();
+      const existing = data.players && data.players[playerId];
+      const currentCount = Object.keys(data.players || {}).length;
+      const maxAllowed = Math.min(10, Math.max(1, Number(data.settings?.maxPlayers) || 5));
+      if (!existing && currentCount >= maxAllowed) {
+        playSFX("fail");
+        return showToast(`الغرفة ممتلئة! الحد الأقصى ${maxAllowed} لاعبين.`);
+      }
+      await update(ref(db, `rooms/${code}/players/${playerId}`), {
+        name,
+        avatar: selectedAvatar,
+        score: existing ? existing.score : 0,
+        coins: existing ? existing.coins : 100,
+        joinedAt: existing ? existing.joinedAt : Date.now()
+      });
+      joinRoomListener(code);
+    };
+
+    function joinRoomListener(code) {
+      cleanupListeners();
+      currentRoomCode = code;
+      document.getElementById("chatMessages").innerHTML = "";
+      processedChat.clear();
+      try {
+        const newUrl = `${window.location.origin}${window.location.pathname}?room=${code}`;
+        window.history.replaceState({}, "", newUrl);
+      } catch (e) {}
+
+      roomUnsub = onValue(ref(db, `rooms/${code}`), snap => {
+        if (!snap.exists()) {
+          showToast("تم إغلاق الغرفة");
+          cleanupListeners();
+          showScreen("screenHome");
+          return;
+        }
+        roomData = snap.val();
+        renderRoomState();
+      });
+
+      const joinedAt = Date.now();
+      reactionsUnsub = onChildAdded(ref(db, `rooms/${code}/reactions`), snap => {
+        const val = snap.val();
+        if (!val || val.ts < joinedAt - 1000 || processedReactions.has(snap.key)) return;
+        processedReactions.add(snap.key);
+        spawnFloatingEmoji(val.emoji);
+        playSFX("pop");
+      });
+
+      pranksUnsub = onChildAdded(ref(db, `rooms/${code}/pranks`), snap => {
+        const val = snap.val();
+        if (!val || val.ts < joinedAt - 1000 || processedPranks.has(snap.key)) return;
+        processedPranks.add(snap.key);
+        if (val.targetId === playerId) triggerPrankEffect(val.type, val.fromName);
+      });
+
+      sfxUnsub = onChildAdded(ref(db, `rooms/${code}/sfx`), snap => {
+        const val = snap.val();
+        if (!val || val.ts < joinedAt - 1000 || processedSFX.has(snap.key)) return;
+        processedSFX.add(snap.key);
+        playSFX(val.sfx);
+        if (val.label) showToast(`🔊 ${val.from}: ${val.label}`);
+      });
+
+      chatUnsub = onChildAdded(ref(db, `rooms/${code}/chat`), snap => {
+        const val = snap.val();
+        if (!val || processedChat.has(snap.key)) return;
+        processedChat.add(snap.key);
+        const box = document.getElementById("chatMessages");
+        const div = document.createElement("div");
+        div.className = "chat-msg";
+        div.innerHTML = `<strong>${escapeHtml(val.name)}:</strong> ${escapeHtml(val.text)}`;
+        box.appendChild(div);
+        box.scrollTop = box.scrollHeight;
+        if (val.ts >= joinedAt - 1000 && val.name !== (roomData?.players?.[playerId]?.name || "")) {
+          playSFX("chat");
+          if (activeHubTab !== "chat") document.getElementById("tileChatBadge").classList.remove("hidden");
+        }
+      });
+    }
+
+    function cleanupListeners() {
+      if (roomUnsub) { roomUnsub(); roomUnsub = null; }
+      if (reactionsUnsub) { reactionsUnsub(); reactionsUnsub = null; }
+      if (pranksUnsub) { pranksUnsub(); pranksUnsub = null; }
+      if (chatUnsub) { chatUnsub(); chatUnsub = null; }
+      if (sfxUnsub) { sfxUnsub(); sfxUnsub = null; }
+      if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+      lastRenderedRound = -1;
+      lastRenderedStatus = "";
+      lastTickSec = -1;
+      submittedForRound = -1;
+      currentRoomCode = null;
+      roomData = null;
+      activeHubTab = "bus";
+      document.body.classList.remove("flipped");
+      ["pauseOverlay", "freezeOverlay", "inkOverlay"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.add("hidden");
+      });
+      document.querySelectorAll(".hub-tile").forEach(t => {
+        t.classList.toggle("active", t.dataset.hub === "bus");
+      });
+      const chatBadge = document.getElementById("tileChatBadge");
+      if (chatBadge) chatBadge.classList.add("hidden");
+    }
+
+    function renderRoomState() {
+      if (!roomData) return;
+      const isHost = roomData.hostId === playerId;
+      const players = roomData.players || {};
+
+      // Kick detection
+      if (currentRoomCode && !players[playerId]) {
+        showToast("تم طردك من الغرفة بواسطة المشرف");
+        cleanupListeners();
+        showScreen("screenHome");
+        return;
+      }
+
+      // Bus tile live badge
+      const busBadge = document.getElementById("tileBusBadge");
+      const badgeMap = { lobby: "الغرفة", playing: "شغّال!", judging: "تحكيم", finished: "النتيجة" };
+      busBadge.textContent = badgeMap[roomData.status] || "الغرفة";
+
+      // Pause overlay
+      const paused = Boolean(roomData.paused && roomData.status === "playing");
+      document.getElementById("pauseOverlay").classList.toggle("hidden", !paused);
+      document.getElementById("resumeGameBtn").classList.toggle("hidden", !isHost);
+      document.getElementById("hostPlayControls").classList.toggle("hidden", !isHost);
+      updateShillaDOM(roomData.shillaItem, roomData.shillaRevealed);
+
+      // Guess Sound DOM sync
+      const gAns = document.getElementById("guessSoundAnswer");
+      const gHint = document.getElementById("guessSoundHint");
+      if (roomData.guessSound) {
+        gHint.textContent = "🔊 الصوت اتشغل عند الكل! خمّنوا في الشات ده صوت إيه؟";
+        gAns.textContent = "الإجابة: " + roomData.guessSound.label;
+        gAns.classList.toggle("hidden", !roomData.guessRevealed);
+      }
+
+      if (roomData.status === "lobby") {
+        showScreen("screenLobby");
+        document.getElementById("lobbyRoomCode").textContent = currentRoomCode;
+        const maxP = Math.min(10, Math.max(1, Number(roomData.settings?.maxPlayers) || 5));
+        document.getElementById("playerCount").textContent = Object.keys(players).length;
+        document.getElementById("lobbyMaxPlayers").textContent = maxP;
+        const maxSel = document.getElementById("maxPlayersSelect");
+        if (maxSel && document.activeElement !== maxSel) maxSel.value = String(maxP);
+        const pList = document.getElementById("lobbyPlayers");
+        pList.innerHTML = "";
+        Object.entries(players).forEach(([pid, p]) => {
+          const div = document.createElement("div");
+          div.className = "player-item";
+          const teamTag = p.team === "red" ? '<span class="badge team-red">أحمر</span>' : (p.team === "blue" ? '<span class="badge team-blue">أزرق</span>' : '');
+          const kickHtml = (isHost && pid !== playerId) ? `<button class="kick-btn" data-kick="${escapeHtml(pid)}">طرد</button>` : '';
+          const roleTag = pid === roomData.hostId ? '<span class="badge">المشرف</span>' : '<span class="badge badge-coin">جاهز</span>';
+          div.innerHTML = `<span>${escapeHtml(p.avatar || "😎")} ${escapeHtml(p.name)} ${teamTag}</span> <span style="display:flex; gap:5px; align-items:center;">${roleTag}${kickHtml}</span>`;
+          pList.appendChild(div);
+        });
+        if (isHost) {
+          pList.querySelectorAll(".kick-btn").forEach(btn => {
+            btn.onclick = () => {
+              const target = btn.dataset.kick;
+              if (target) set(ref(db, `rooms/${currentRoomCode}/players/${target}`), null);
+            };
+          });
+        }
+        document.getElementById("hostSettingsCard").classList.toggle("hidden", !isHost);
+        document.getElementById("waitingHostMsg").classList.toggle("hidden", isHost);
+      }
+
+      if (roomData.status === "playing") {
+        showScreen("screenPlaying");
+        const r = roomData.currentRound;
+        document.getElementById("roundNumber").textContent = r;
+        document.getElementById("roundTotal").textContent = roomData.settings.rounds;
+        const letterBall = document.getElementById("roundLetter");
+        letterBall.textContent = roomData.currentLetter || "";
+        document.getElementById("myCoins").textContent = players[playerId]?.coins ?? 0;
+        document.getElementById("myScore").textContent = players[playerId]?.score ?? 0;
+        document.getElementById("myShieldBadge").classList.toggle("hidden", !players[playerId]?.shield);
+        const isDouble = Boolean(roomData.settings.doubleLastRound && r === roomData.settings.rounds && roomData.settings.rounds > 1);
+        document.getElementById("doublePointsBanner").classList.toggle("hidden", !isDouble);
+
+        if (lastRenderedRound !== r || lastRenderedStatus !== "playing") {
+          lastRenderedRound = r;
+          lastRenderedStatus = "playing";
+          lastTickSec = -1;
+          letterBall.classList.remove("spin");
+          void letterBall.offsetWidth;
+          letterBall.classList.add("spin");
+          playSFX("start");
+          buildAnswersForm(roomData.settings.categories, roomData.settings.categoryLabels);
+          document.getElementById("stopBusBtn").disabled = false;
+        }
+
+        const stoppedBanner = document.getElementById("stoppedBanner");
+        if (roomData.stoppedByName) {
+          stoppedBanner.classList.remove("hidden");
+          stoppedBanner.textContent = `🚨 ${roomData.stoppedByName} ضغط أتوبيس كومبليت! باقي 5 ثواني!`;
+          if (!stoppedBanner.dataset.honked) {
+            stoppedBanner.dataset.honked = "1";
+            playSFX("honk");
+          }
+        } else {
+          stoppedBanner.classList.add("hidden");
+          stoppedBanner.dataset.honked = "";
+        }
+
+        startCountdown(roomData.roundEndTime);
+      }
+
+      if (roomData.status === "judging") {
+        if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+        showScreen("screenJudging");
+        lastRenderedStatus = "judging";
+        document.getElementById("judgeRoundNum").textContent = roomData.currentRound;
+        document.getElementById("judgeLetter").textContent = roomData.currentLetter;
+        const isJudgeDouble = Boolean(roomData.settings.doubleLastRound && roomData.currentRound === roomData.settings.rounds && roomData.settings.rounds > 1);
+        document.getElementById("judgeX2Badge").classList.toggle("hidden", !isJudgeDouble);
+        document.getElementById("judgeHostControls").classList.toggle("hidden", !isHost);
+        const showBlindBtn = Boolean(isHost && roomData.settings.blindJudge && !roomData.blindRevealed);
+        document.getElementById("revealBlindNamesBtn").classList.toggle("hidden", !showBlindBtn);
+        document.getElementById("judgeWaitMsg").classList.toggle("hidden", isHost);
+        renderJudgingContent(isHost);
+      }
+
+      if (roomData.status === "finished") {
+        if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+        showScreen("screenFinished");
+        if (lastRenderedStatus !== "finished") {
+          lastRenderedStatus = "finished";
+          playSFX("win");
+          launchConfetti();
+          const sorted = Object.values(players).sort((a, b) => b.score - a.score);
+          if (sorted.length > 0) recordChampionWin(sorted[0].name, sorted[0].avatar);
+        }
+        document.getElementById("playAgainBtn").classList.toggle("hidden", !isHost);
+        renderPodium();
+      }
+    }
+
+    function buildAnswersForm(cats, labelsMap) {
+      const form = document.getElementById("answersForm");
+      form.innerHTML = "";
+      cats.forEach(catId => {
+        const label = getCatLabel(catId, labelsMap);
+        const div = document.createElement("div");
+        div.className = "cat-field";
+        div.innerHTML = `
+          <label><span>${escapeHtml(label)}</span></label>
+          <input type="text" data-cat="${escapeHtml(catId)}" placeholder="اكتب ${escapeHtml(label)} بحرف ${escapeHtml(roomData.currentLetter)}..." autocomplete="off" />
+        `;
+        form.appendChild(div);
+      });
+    }
+
+    function collectMyAnswers() {
+      const ans = {};
+      document.querySelectorAll("#answersForm input").forEach(inp => {
+        ans[inp.dataset.cat] = inp.value.trim();
+      });
+      return ans;
+    }
+
+    function startCountdown(endTime) {
+      if (timerInterval) clearInterval(timerInterval);
+      const timerEl = document.getElementById("timerDisplay");
+      const tick = () => {
+        if (roomData && roomData.paused) return;
+        const left = Math.max(0, Math.ceil((endTime - Date.now()) / 1000));
+        timerEl.textContent = left;
+        timerEl.classList.toggle("urgent", left <= 10);
+        if (left !== lastTickSec && left > 0) {
+          lastTickSec = left;
+          if (left <= 5) playSFX("tickUrgent");
+          else if (left <= 10) playSFX("tick");
+        }
+        if (left <= 0) {
+          clearInterval(timerInterval);
+          timerInterval = null;
+          onRoundTimeUp();
+        }
+      };
+      tick();
+      timerInterval = setInterval(tick, 250);
+    }
+
+    async function onRoundTimeUp() {
+      if (!roomData || roomData.status !== "playing") return;
+      const r = roomData.currentRound;
+      if (submittedForRound !== r) {
+        submittedForRound = r;
+        await set(ref(db, `rooms/${currentRoomCode}/answers/${r}/${playerId}`), collectMyAnswers());
+      }
+      if (roomData.hostId === playerId) {
+        setTimeout(async () => {
+          const snap = await get(ref(db, `rooms/${currentRoomCode}/answers/${r}`));
+          const allAnswers = snap.val() || {};
+          const scores = computeAutoScores(allAnswers, roomData.settings.categories, roomData.currentLetter, roomData.players || {});
+          await update(ref(db, `rooms/${currentRoomCode}`), {
+            status: "judging",
+            [`roundScores/${r}`]: scores
+          });
+        }, 700);
+      }
+    }
+
+    function computeAutoScores(allAnswers, cats, letter, players) {
+      const scores = {};
+      const pids = Object.keys(players);
+      cats.forEach(cat => {
+        scores[cat] = {};
+        const counts = {};
+        pids.forEach(pid => {
+          const word = (allAnswers[pid] && allAnswers[pid][cat]) || "";
+          if (startsWithLetter(word, letter)) {
+            const norm = normalizeArabic(word);
+            counts[norm] = (counts[norm] || 0) + 1;
+          }
+        });
+        pids.forEach(pid => {
+          const word = (allAnswers[pid] && allAnswers[pid][cat]) || "";
+          if (!startsWithLetter(word, letter)) {
+            scores[cat][pid] = 0;
+          } else {
+            const norm = normalizeArabic(word);
+            scores[cat][pid] = counts[norm] > 1 ? 5 : 10;
+          }
+        });
+      });
+      return scores;
+    }
+
+    function renderJudgingContent(isHost) {
+      const r = roomData.currentRound;
+      const cats = roomData.settings.categories;
+      const labelsMap = roomData.settings.categoryLabels;
+      const players = roomData.players || {};
+      const allAnswers = (roomData.answers && roomData.answers[r]) || {};
+      const scores = (roomData.roundScores && roomData.roundScores[r]) || {};
+      const box = document.getElementById("judgingContent");
+      box.innerHTML = "";
+
+      cats.forEach(catId => {
+        const label = getCatLabel(catId, labelsMap);
+        const catDiv = document.createElement("div");
+        catDiv.className = "judge-cat";
+        catDiv.innerHTML = `<h4>${escapeHtml(label)}</h4>`;
+        Object.entries(players).forEach(([pid, p]) => {
+          const word = (allAnswers[pid] && allAnswers[pid][catId]) || "—";
+          const sc = (scores[catId] && scores[catId][pid]) ?? 0;
+          const row = document.createElement("div");
+          row.className = "judge-row";
+          const btnsHtml = isHost
+            ? `<div class="score-btns">
+                <button class="score-btn s0 ${sc === 0 ? 'active' : ''}" data-c="${escapeHtml(catId)}" data-p="${escapeHtml(pid)}" data-v="0">0</button>
+                <button class="score-btn s5 ${sc === 5 ? 'active' : ''}" data-c="${escapeHtml(catId)}" data-p="${escapeHtml(pid)}" data-v="5">5</button>
+                <button class="score-btn s10 ${sc === 10 ? 'active' : ''}" data-c="${escapeHtml(catId)}" data-p="${escapeHtml(pid)}" data-v="10">10</button>
+              </div>`
+            : `<span class="badge ${sc === 10 ? '' : 'badge-coin'}">${sc} نقط</span>`;
+          const hideNames = Boolean(roomData.settings.blindJudge && !roomData.blindRevealed);
+          const displayName = hideNames ? `لاعب ${Object.keys(players).indexOf(pid) + 1}` : `${p.avatar || "😎"} ${p.name}`;
+          row.innerHTML = `<div><strong>${escapeHtml(displayName)}:</strong> ${escapeHtml(word)}</div>${btnsHtml}`;
+          catDiv.appendChild(row);
+        });
+        box.appendChild(catDiv);
+      });
+
+      if (isHost) {
+        box.querySelectorAll(".score-btn").forEach(btn => {
+          btn.onclick = async () => {
+            const { c, p, v } = btn.dataset;
+            playSFX("pop");
+            await set(ref(db, `rooms/${currentRoomCode}/roundScores/${r}/${c}/${p}`), Number(v));
+          };
+        });
+      }
+    }
+
+    function renderPodium() {
+      const players = Object.values(roomData.players || {}).sort((a, b) => b.score - a.score);
+      const box = document.getElementById("podiumList");
+      box.innerHTML = "";
+      const medals = ["🥇", "🥈", "🥉"];
+      const teamBox = document.getElementById("teamResultsBox");
+      if (roomData.settings.teamMode) {
+        const red = players.filter(p => p.team === "red").reduce((s, p) => s + (p.score || 0), 0);
+        const blue = players.filter(p => p.team === "blue").reduce((s, p) => s + (p.score || 0), 0);
+        teamBox.classList.remove("hidden");
+        teamBox.innerHTML = `<div class="row"><div class="podium-item team-red" style="justify-content:center; gap:6px; margin:0;">🔴 الأحمر: ${red}</div><div class="podium-item team-blue" style="justify-content:center; gap:6px; margin:0;">🔵 الأزرق: ${blue}</div></div>`;
+      } else {
+        teamBox.classList.add("hidden");
+      }
+
+      players.forEach((p, idx) => {
+        const div = document.createElement("div");
+        div.className = `podium-item ${idx < 3 ? 'podium-' + (idx + 1) : ''}`;
+        div.innerHTML = `<span>${medals[idx] || (idx + 1) + '.'} ${escapeHtml(p.avatar || "😎")} ${escapeHtml(p.name)}</span><span>${p.score} نقطة</span>`;
+        box.appendChild(div);
+      });
+
+      const penaltyCard = document.getElementById("penaltyCard");
+      if (players.length >= 2) {
+        const loser = players[players.length - 1];
+        document.getElementById("loserNameText").textContent = `${loser.avatar || "😎"} ${loser.name}`;
+        document.getElementById("penaltyText").textContent = roomData.loserPenalty || PENALTIES[0];
+        penaltyCard.classList.remove("hidden");
+      } else {
+        penaltyCard.classList.add("hidden");
+      }
+    }
+
+    document.getElementById("shareResultsWaBtn").onclick = () => {
+      const players = Object.values(roomData.players || {}).sort((a, b) => b.score - a.score);
+      const medals = ["🥇", "🥈", "🥉"];
+      let txt = `🏆 نتيجة ماتش أتوبيس كومبليت (غرفة ${currentRoomCode}):\n`;
+      players.forEach((p, i) => {
+        txt += `${medals[i] || (i + 1) + "."} ${p.avatar || "😎"} ${p.name} — ${p.score} نقطة\n`;
+      });
+      if (players.length >= 2) {
+        const loser = players[players.length - 1];
+        txt += `\n😈 عقاب الخسران (${loser.name}): ${roomData.loserPenalty || PENALTIES[0]}`;
+      }
+      navigator.clipboard?.writeText(txt);
+      playSFX("pop");
+      showToast("تم نسخ النتيجة! جاري فتح واتساب...");
+      window.open(`https://wa.me/?text=${encodeURIComponent(txt)}`, "_blank");
+    };
+
+    document.getElementById("rerollPenaltyBtn").onclick = () => {
+      if (!currentRoomCode) return;
+      const next = PENALTIES[Math.floor(Math.random() * PENALTIES.length)];
+      playSFX("pop");
+      update(ref(db, `rooms/${currentRoomCode}`), { loserPenalty: next });
+    };
+
+    // Max Players live update (Host)
+    async function setRoomMaxPlayers(val) {
+      const clamped = Math.min(10, Math.max(1, Number(val) || 5));
+      document.getElementById("maxPlayersSelect").value = String(clamped);
+      if (currentRoomCode && roomData?.hostId === playerId) {
+        await update(ref(db, `rooms/${currentRoomCode}/settings`), { maxPlayers: clamped });
+        playSFX("pop");
+        showToast(`تم ضبط الحد الأقصى: ${clamped} لاعبين`);
+      }
+    }
+    document.getElementById("maxPlayersSelect").onchange = e => setRoomMaxPlayers(e.target.value);
+    document.getElementById("quickMax5Btn").onclick = () => setRoomMaxPlayers(5);
+    document.getElementById("quickMax10Btn").onclick = () => setRoomMaxPlayers(10);
+
+    // Start Game (Host)
+    document.getElementById("startGameBtn").onclick = async () => {
+      const timer = Number(document.getElementById("timerSelect").value);
+      const rounds = Number(document.getElementById("roundsSelect").value);
+      const excludeHard = document.getElementById("excludeHardLetters").checked;
+      const doubleLastRound = document.getElementById("doubleLastRound").checked;
+      const busBonus = document.getElementById("busBonusEnabled").checked;
+      const blindJudge = document.getElementById("blindJudgeEnabled").checked;
+      const teamMode = document.getElementById("teamModeEnabled").checked;
+      const maxPlayers = Math.min(10, Math.max(1, Number(document.getElementById("maxPlayersSelect").value) || 5));
+      const pool = excludeHard ? EASY_LETTERS : ALL_LETTERS;
+      const letter = pool[Math.floor(Math.random() * pool.length)];
+
+      const labelsMap = {};
+      PRESET_CATEGORIES.forEach(c => labelsMap[c.id] = c.label);
+      customCats.forEach(c => labelsMap[c.id] = c.label);
+
+      const teamUpdates = {};
+      Object.keys(roomData.players || {}).forEach((pid, idx) => {
+        teamUpdates[`players/${pid}/team`] = teamMode ? (idx % 2 === 0 ? "red" : "blue") : null;
+      });
+      await update(ref(db, `rooms/${currentRoomCode}`), {
+        ...teamUpdates,
+        status: "playing",
+        settings: { timer, rounds, maxPlayers, categories: selectedCats, categoryLabels: labelsMap, excludeHard, doubleLastRound, busBonus, blindJudge, teamMode },
+        blindRevealed: false,
+        paused: false,
+        currentRound: 1,
+        currentLetter: letter,
+        usedLetters: [letter],
+        stoppedByName: null,
+        roundEndTime: Date.now() + timer * 1000
+      });
+    };
+
+    // Host Pause / Resume
+    document.getElementById("togglePauseBtn").onclick = () => {
+      if (!roomData || roomData.status !== "playing") return;
+      const rem = Math.max(1000, roomData.roundEndTime - Date.now());
+      update(ref(db, `rooms/${currentRoomCode}`), { paused: true, pausedRemainingMs: rem });
+    };
+    document.getElementById("resumeGameBtn").onclick = () => {
+      if (!roomData) return;
+      const rem = roomData.pausedRemainingMs || 10000;
+      update(ref(db, `rooms/${currentRoomCode}`), { paused: false, roundEndTime: Date.now() + rem });
+    };
+
+    // Stop Bus Button
+    document.getElementById("stopBusBtn").onclick = async () => {
+      if (!roomData || roomData.status !== "playing") return;
+      const answers = collectMyAnswers();
+      const emptyCount = roomData.settings.categories.filter(c => !answers[c]).length;
+      if (emptyCount > 0) {
+        playSFX("fail");
+        return showToast(`كمّل باقي الخانات الأول (فاضل ${emptyCount})`);
+      }
+
+      const r = roomData.currentRound;
+      submittedForRound = r;
+      document.getElementById("stopBusBtn").disabled = true;
+      await set(ref(db, `rooms/${currentRoomCode}/answers/${r}/${playerId}`), answers);
+
+      if (!roomData.stoppedByName) {
+        const newEnd = Math.min(roomData.roundEndTime, Date.now() + 5500);
+        await update(ref(db, `rooms/${currentRoomCode}`), {
+          stoppedByName: roomData.players[playerId]?.name || "لاعب",
+          stoppedById: playerId,
+          roundEndTime: newEnd
+        });
+      }
+    };
+
+    document.getElementById("revealBlindNamesBtn").onclick = () => {
+      playSFX("pop");
+      update(ref(db, `rooms/${currentRoomCode}`), { blindRevealed: true });
+    };
+
+    // Next Round (Host)
+    document.getElementById("nextRoundBtn").onclick = async () => {
+      const r = roomData.currentRound;
+      const scores = (roomData.roundScores && roomData.roundScores[r]) || {};
+      const players = roomData.players || {};
+      const updates = {};
+
+      const multiplier = (roomData.settings.doubleLastRound && r === roomData.settings.rounds && roomData.settings.rounds > 1) ? 2 : 1;
+      Object.keys(players).forEach(pid => {
+        let roundTotal = 0;
+        roomData.settings.categories.forEach(cat => {
+          roundTotal += (scores[cat] && scores[cat][pid]) || 0;
+        });
+        // Bus Bonus / Trap (+15 if all valid, -5 if rushed with wrong answer)
+        if (roomData.settings.busBonus && roomData.stoppedById === pid) {
+          const allCorrect = roomData.settings.categories.every(cat => ((scores[cat] && scores[cat][pid]) || 0) >= 5);
+          roundTotal += allCorrect ? 15 : -5;
+        }
+        roundTotal *= multiplier;
+        updates[`players/${pid}/score`] = Math.max(0, (players[pid].score || 0) + roundTotal);
+        updates[`players/${pid}/coins`] = Math.max(0, (players[pid].coins || 0) + roundTotal);
+      });
+
+      if (r >= roomData.settings.rounds) {
+        updates.status = "finished";
+        updates.loserPenalty = PENALTIES[Math.floor(Math.random() * PENALTIES.length)];
+      } else {
+        const pool = roomData.settings.excludeHard ? EASY_LETTERS : ALL_LETTERS;
+        const used = roomData.usedLetters || [];
+        let avail = pool.filter(l => !used.includes(l));
+        if (avail.length === 0) avail = pool;
+        const nextLetter = avail[Math.floor(Math.random() * avail.length)];
+
+        updates.status = "playing";
+        updates.currentRound = r + 1;
+        updates.currentLetter = nextLetter;
+        updates.usedLetters = [...used, nextLetter];
+        updates.stoppedByName = null;
+        updates.stoppedById = null;
+        updates.blindRevealed = false;
+        updates.paused = false;
+        updates.roundEndTime = Date.now() + roomData.settings.timer * 1000;
+      }
+
+      await update(ref(db, `rooms/${currentRoomCode}`), updates);
+    };
+
+    // Play Again / Leave
+    document.getElementById("playAgainBtn").onclick = async () => {
+      const updates = {
+        status: "lobby",
+        currentRound: 0,
+        usedLetters: [],
+        stoppedByName: null,
+        stoppedById: null,
+        blindRevealed: false,
+        paused: false,
+        loserPenalty: null,
+        answers: null,
+        roundScores: null
+      };
+      Object.keys(roomData.players || {}).forEach(pid => {
+        updates[`players/${pid}/score`] = 0;
+        updates[`players/${pid}/coins`] = 100;
+        updates[`players/${pid}/shield`] = false;
+        updates[`players/${pid}/team`] = null;
+      });
+      await update(ref(db, `rooms/${currentRoomCode}`), updates);
+    };
+
+    document.getElementById("leaveRoomBtn").onclick = () => {
+      cleanupListeners();
+      try { window.history.replaceState({}, "", window.location.pathname); } catch (e) {}
+      showScreen("screenHome");
+    };
+    document.getElementById("backHomeBtn").onclick = document.getElementById("leaveRoomBtn").onclick;
+
+    // Invite Links
+    function getInviteLink() {
+      return `${window.location.origin}${window.location.pathname}?room=${currentRoomCode}`;
+    }
+    document.getElementById("copyLinkBtn").onclick = () => {
+      navigator.clipboard.writeText(getInviteLink());
+      playSFX("pop");
+      showToast("تم نسخ رابط الدعوة!");
+    };
+    document.getElementById("whatsappBtn").onclick = () => {
+      const text = `يلا بينا نلعب أتوبيس كومبليت أونلاين! 🚌🔥\nكود الغرفة: ${currentRoomCode}\nادخل من هنا:\n${getInviteLink()}`;
+      window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank");
+    };
+
+    // Chat / Banter
+    function sendChatMessage(text) {
+      const msg = (text || "").trim();
+      if (!msg || !currentRoomCode) return;
+      push(ref(db, `rooms/${currentRoomCode}/chat`), {
+        name: roomData?.players?.[playerId]?.name || "لاعب",
+        text: msg,
+        ts: Date.now()
+      });
+    }
+    document.getElementById("sendChatBtn").onclick = () => {
+      const inp = document.getElementById("chatInput");
+      sendChatMessage(inp.value);
+      inp.value = "";
+    };
+    document.getElementById("chatInput").addEventListener("keydown", e => {
+      if (e.key === "Enter") document.getElementById("sendChatBtn").click();
+    });
+    document.querySelectorAll(".taunt-pill").forEach(btn => {
+      btn.onclick = () => sendChatMessage(btn.dataset.msg);
+    });
+
+    // Emoji Reactions
+    document.querySelectorAll(".emoji-btn").forEach(btn => {
+      btn.onclick = () => {
+        if (!currentRoomCode) return;
+        push(ref(db, `rooms/${currentRoomCode}/reactions`), { emoji: btn.dataset.emoji, ts: Date.now() });
+      };
+    });
+    function spawnFloatingEmoji(emoji) {
+      const el = document.createElement("div");
+      el.className = "floating-emoji";
+      el.textContent = emoji;
+      el.style.left = (15 + Math.random() * 70) + "vw";
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 2200);
+    }
+
+    // Pranks
+    document.getElementById("prankFreezeBtn").onclick = () => openPrankModal("freeze", 50, "اختار لاعب تجمده ❄️");
+    document.getElementById("prankInkBtn").onclick = () => openPrankModal("ink", 40, "اختار لاعب ترش عليه حبر 🦑");
+    document.getElementById("prankFlipBtn").onclick = () => openPrankModal("flip", 45, "اختار لاعب تشقلب شاشته 🙃");
+    document.getElementById("buyShieldBtn").onclick = async () => {
+      const me = roomData?.players?.[playerId];
+      if (!me) return;
+      if (me.shield) return showToast("معاك درع حماية شغّال بالفعل! 🛡️");
+      if ((me.coins ?? 0) < 60) {
+        playSFX("fail");
+        return showToast("معكش 60 عملة عشان تشتري الدرع!");
+      }
+      await update(ref(db, `rooms/${currentRoomCode}/players/${playerId}`), {
+        coins: me.coins - 60,
+        shield: true
+      });
+      playSFX("applause");
+      showToast("🛡️ مبروك! درع الحماية شغّال وهيصد أول مقلب.");
+    };
+    document.getElementById("closePrankModalBtn").onclick = () => document.getElementById("prankModal").classList.add("hidden");
+
+    function openPrankModal(type, cost, title) {
+      const myCoins = roomData?.players?.[playerId]?.coins ?? 0;
+      if (myCoins < cost) {
+        playSFX("fail");
+        return showToast("معكش عملات كفاية للمقلب ده!");
+      }
+      const others = Object.entries(roomData.players || {}).filter(([pid]) => pid !== playerId);
+      if (others.length === 0) return showToast("مفيش لاعبين تانيين تعمل فيهم مقلب!");
+
+      document.getElementById("prankModalTitle").textContent = title;
+      const list = document.getElementById("prankTargetList");
+      list.innerHTML = "";
+      others.forEach(([pid, p]) => {
+        const btn = document.createElement("button");
+        btn.className = "btn btn-outline";
+        btn.textContent = `${p.avatar || "😎"} ${p.name}`;
+        btn.onclick = async () => {
+          document.getElementById("prankModal").classList.add("hidden");
+          await update(ref(db, `rooms/${currentRoomCode}/players/${playerId}`), { coins: myCoins - cost });
+          if (p.shield) {
+            await update(ref(db, `rooms/${currentRoomCode}/players/${pid}`), { shield: false });
+            await push(ref(db, `rooms/${currentRoomCode}/pranks`), {
+              type,
+              targetId: playerId,
+              fromName: `درع ${p.name} 🛡️ (عكس المقلب!)`,
+              ts: Date.now()
+            });
+            showToast(`🛡️ ${p.name} كان لابس درع.. المقلب رد فيك!`);
+          } else {
+            await push(ref(db, `rooms/${currentRoomCode}/pranks`), {
+              type,
+              targetId: pid,
+              fromName: roomData.players[playerId]?.name || "لاعب",
+              ts: Date.now()
+            });
+            playSFX("pop");
+            showToast(`تم تنفيذ المقلب في ${p.name}!`);
+          }
+        };
+        list.appendChild(btn);
+      });
+      document.getElementById("prankModal").classList.remove("hidden");
+    }
+
+    function triggerPrankEffect(type, fromName) {
+      if (type === "freeze") {
+        playSFX("freeze");
+        const ov = document.getElementById("freezeOverlay");
+        document.getElementById("freezeFromText").textContent = `من: ${fromName}`;
+        ov.classList.remove("hidden");
+        let left = 5;
+        document.getElementById("freezeCount").textContent = left;
+        const iv = setInterval(() => {
+          left--;
+          document.getElementById("freezeCount").textContent = left;
+          if (left <= 0) { clearInterval(iv); ov.classList.add("hidden"); }
+        }, 1000);
+      } else if (type === "ink") {
+        playSFX("ink");
+        shakeScreen();
+        const ov = document.getElementById("inkOverlay");
+        document.getElementById("inkFromText").textContent = `من: ${fromName}`;
+        ov.classList.remove("hidden");
+        setTimeout(() => ov.classList.add("hidden"), 4500);
+      } else if (type === "flip") {
+        playSFX("dramatic");
+        document.body.classList.add("flipped");
+        showToast(`🙃 ${fromName} شقلب شاشتك 5 ثواني!`);
+        setTimeout(() => document.body.classList.remove("flipped"), 5000);
+      }
+    }
+  </script>
+</body>
+</html>
