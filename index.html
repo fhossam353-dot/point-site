@@ -765,6 +765,7 @@
             <button type="button" class="btn btn-outline btn-sm" id="quickMax10Btn" style="flex:0.45;">10</button>
           </div>
         </div>
+        <button type="button" class="btn btn-outline btn-sm mt-2" id="quickModeBtn" style="width:100%;">⚡ وضع سريع: 3 جولات × 30 ثانية</button>
         <div class="row mt-2">
           <div>
             <label style="font-size:0.84rem;">وقت الجولة</label>
@@ -929,6 +930,7 @@
         <div id="winnerBanner" class="hidden" style="background:linear-gradient(135deg,#fde68a,#f59e0b); color:#1e293b; border-radius:14px; padding:12px; font-weight:900; font-size:1.1rem; margin-bottom:12px;"></div>
         <div id="teamResultsBox" class="hidden" style="margin-bottom:12px;"></div>
         <div id="podiumList"></div>
+        <div id="matchStatsBox" class="hidden" style="text-align:right; margin-top:12px;"></div>
         <div style="text-align:right; margin-top:12px;">
           <div class="sb-title">📊 تفاصيل نقط كل لاعب في كل جولة</div>
           <div id="scoreboardFinished"></div>
@@ -1080,6 +1082,7 @@
 
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
+    get(ref(db, "learnedWords")).then(snap => addLearned(snap.val())).catch(() => {});
 
     // =====================================================
     // 🔊 WEB AUDIO SYNTHESIZER (Zero external MP3 files!)
@@ -1390,6 +1393,19 @@
       });
       Object.keys(HINT_WORDS).forEach(c => { HINT_WORDS[c] = [...new Set(HINT_WORDS[c])]; });
     }).catch(() => {});
+    // الكلمات اللي اتقبلت بالتصويت أو المشرف بتتضاف للقاموس للكل
+    function addLearned(data) {
+      Object.entries(data || {}).forEach(([cat, words]) => {
+        if (!WORD_DICT[cat]) WORD_DICT[cat] = new Set();
+        if (!HINT_WORDS[cat]) HINT_WORDS[cat] = [];
+        Object.values(words || {}).forEach(w => {
+          if (typeof w !== "string" || !w) return;
+          const n = normalizeArabic(w);
+          if (!WORD_DICT[cat].has(n)) { WORD_DICT[cat].add(n); HINT_WORDS[cat].push(w); }
+        });
+      });
+    }
+    function learnKey(w) { return normalizeArabic(w).replace(/[.#$\[\]\/\s]/g, "_").slice(0, 60); }
     function dictCheck(cat, word) {
       // "ok" = موجودة في القاموس، "vote" = مش معروفة → تصويت
       const d = WORD_DICT[cat];
@@ -2147,18 +2163,21 @@
     }
 
     // مساعدة: مرة واحدة في كل جولة، اللاعب بيختار الخانة
+    const EXTRA_HELP_COST = 30;
     function helpKey() { return `ab_help_${currentRoomCode}_${roomData ? roomData.currentRound : 0}`; }
     function updateHelpUI() {
       const btn = document.getElementById("helpBtn");
       const used = Boolean(localStorage.getItem(helpKey()));
       const sent = Boolean(roomData?.answers?.[roomData.currentRound]?.[playerId]);
-      btn.disabled = used || sent;
-      btn.textContent = used ? "💡 استخدمت المساعدة في الجولة دي" : "💡 مساعدة (مرة واحدة في الجولة)";
-      if (used || sent) document.getElementById("helpPicker").classList.add("hidden");
+      const coins = roomData?.players?.[playerId]?.coins ?? 0;
+      const canBuy = used && coins >= EXTRA_HELP_COST;
+      btn.disabled = sent || (used && !canBuy);
+      btn.textContent = !used ? "💡 مساعدة (مرة واحدة في الجولة)" : (canBuy ? `💡 مساعدة إضافية (${EXTRA_HELP_COST} عملة)` : `💡 خلصت المساعدة (الإضافية بـ ${EXTRA_HELP_COST} عملة)`);
+      if (sent || (used && !canBuy)) document.getElementById("helpPicker").classList.add("hidden");
     }
     function openHelpPicker() {
       if (!roomData || roomData.status !== "playing" || roomData.paused) return;
-      if (localStorage.getItem(helpKey())) return showToast("استخدمت المساعدة خلاص في الجولة دي");
+      if (localStorage.getItem(helpKey()) && (roomData.players?.[playerId]?.coins ?? 0) < EXTRA_HELP_COST) return showToast(`محتاج ${EXTRA_HELP_COST} عملة للمساعدة الإضافية`);
       const box = document.getElementById("helpChoices");
       box.innerHTML = "";
       roomData.settings.categories.forEach(cat => {
@@ -2171,9 +2190,11 @@
       });
       document.getElementById("helpPicker").classList.toggle("hidden");
     }
-    function useHelp(cat) {
+    async function useHelp(cat) {
       if (!roomData || roomData.status !== "playing") return;
-      if (localStorage.getItem(helpKey())) return;
+      const paid = Boolean(localStorage.getItem(helpKey()));
+      const myCoins = roomData.players?.[playerId]?.coins ?? 0;
+      if (paid && myCoins < EXTRA_HELP_COST) return showToast(`محتاج ${EXTRA_HELP_COST} عملة للمساعدة الإضافية`);
       if (roomData.answers?.[roomData.currentRound]?.[playerId]) return showToast("إجاباتك اتبعتت خلاص");
       if (Date.now() > roomData.roundEndTime) return showToast("الوقت خلص!");
       const letter = roomData.currentLetter;
@@ -2182,11 +2203,17 @@
       const pool = (HINT_WORDS[cat] || []).filter(w => startsWithLetter(w, letter) && normalizeArabic(w) !== normalizeArabic(inp.value));
       if (!pool.length) { playSFX("fail"); return showToast("مفيش كلمة عندي للخانة دي بالحرف ده، جرّب خانة تانية"); }
       const word = pool[Math.floor(Math.random() * pool.length)];
+      if (paid) {
+        try { await update(ref(db, `rooms/${currentRoomCode}/players/${playerId}`), { coins: myCoins - EXTRA_HELP_COST }); }
+        catch (e) { return showToast("حصلت مشكلة، جرّب تاني"); }
+      }
       inp.value = word;
       inp.dispatchEvent(new Event("input"));
-      localStorage.setItem(helpKey(), cat);
+      if (!paid) localStorage.setItem(helpKey(), cat);
+      update(ref(db, `rooms/${currentRoomCode}/stats/${playerId}`), { helps: (roomData.stats?.[playerId]?.helps || 0) + 1 }).catch(() => {});
       playSFX("pop");
-      showToast(`💡 حطّينالك «${word}» في خانة ${getCatLabel(cat, roomData.settings.categoryLabels)}`);
+      showToast(`💡 حطّينالك «${word}» في خانة ${getCatLabel(cat, roomData.settings.categoryLabels)}${paid ? ` (-${EXTRA_HELP_COST} عملة)` : ""}`);
+      document.getElementById("helpPicker").classList.add("hidden");
       updateHelpUI();
     }
     document.getElementById("helpBtn").onclick = openHelpPicker;
@@ -2477,6 +2504,35 @@
       box.innerHTML = html;
     }
 
+    function renderMatchStats() {
+      const box = document.getElementById("matchStatsBox");
+      const stats = roomData.stats || {};
+      const ps = roomData.players || {};
+      const ids = Object.keys(ps).filter(pid => stats[pid]);
+      if (!ids.length) { box.classList.add("hidden"); return; }
+      const nm = pid => `${escapeHtml(ps[pid].avatar || "😎")} ${escapeHtml(ps[pid].name)}`;
+      const top = (key, label, unit) => {
+        const max = Math.max(...ids.map(pid => stats[pid][key] || 0));
+        if (max <= 0) return "";
+        const who = ids.filter(pid => (stats[pid][key] || 0) === max).map(nm).join(" و ");
+        return `<div class="podium-item" style="margin:4px 0;"><span>${label}</span><span>${who} (${max} ${unit})</span></div>`;
+      };
+      let html = '<div class="sb-title">📈 إحصائيات الماتش</div>';
+      html += top("ok", "✅ أكتر إجابات صح", "إجابة");
+      html += top("uniq", "💎 ملك الإجابات النادرة", "إجابة");
+      html += top("best", "🔥 أعلى نقط في جولة واحدة", "نقطة");
+      html += top("stops", "🚌 أكتر واحد وقّف الأتوبيس", "مرة");
+      html += top("helps", "💡 أكتر واحد استخدم المساعدة", "مرة");
+      html += '<table class="sb-table" style="width:100%; margin-top:6px;"><thead><tr><th>اللاعب</th><th>✅ صح</th><th>💎 نادرة</th><th>🚌 وقّف</th><th>💡 مساعدة</th></tr></thead><tbody>';
+      ids.sort((a, b) => (ps[b].score || 0) - (ps[a].score || 0)).forEach(pid => {
+        const s = stats[pid];
+        html += `<tr><td>${nm(pid)}</td><td>${s.ok || 0}</td><td>${s.uniq || 0}</td><td>${s.stops || 0}</td><td>${s.helps || 0}</td></tr>`;
+      });
+      html += '</tbody></table>';
+      box.innerHTML = html;
+      box.classList.remove("hidden");
+    }
+
     function renderPodium() {
       const players = Object.values(roomData.players || {}).sort((a, b) => b.score - a.score);
       const box = document.getElementById("podiumList");
@@ -2506,6 +2562,7 @@
         box.appendChild(div);
       });
 
+      renderMatchStats();
       const penaltyCard = document.getElementById("penaltyCard");
       if (players.length >= 2) {
         const loser = players[players.length - 1];
@@ -2555,6 +2612,13 @@
     document.getElementById("quickMax5Btn").onclick = () => setRoomMaxPlayers(5);
     document.getElementById("quickMax10Btn").onclick = () => setRoomMaxPlayers(10);
 
+    document.getElementById("quickModeBtn").onclick = () => {
+      document.getElementById("roundsSelect").value = "3";
+      document.getElementById("timerSelect").value = "30";
+      playSFX("pop");
+      showToast("⚡ اتظبط الوضع السريع: 3 جولات × 30 ثانية. دوس ابدأ!");
+    };
+
     // Start Game (Host)
     document.getElementById("startGameBtn").onclick = async () => {
       const timer = Number(document.getElementById("timerSelect").value);
@@ -2583,6 +2647,8 @@
         settings: { timer, rounds, maxPlayers, categories: selectedCats, categoryLabels: labelsMap, excludeHard, doubleLastRound, busBonus, blindJudge, teamMode },
         blindRevealed: false,
         paused: false,
+        stats: null,
+        roundTotals: null,
         currentRound: 1,
         currentLetter: letter,
         usedLetters: [letter],
@@ -2659,6 +2725,15 @@
         const newScore = Math.max(0, prevScore + roundTotal);
         const okCount = roomData.settings.categories.filter(cat => finalScoreFor(r, cat, pid) > 0).length;
         updates[`roundTotals/${r}/${pid}`] = { pts: newScore - prevScore, ok: okCount };
+        const st = roomData.stats?.[pid] || {};
+        const uniq = roomData.settings.categories.filter(cat => finalScoreFor(r, cat, pid) >= 10).length;
+        updates[`stats/${pid}`] = {
+          ok: (st.ok || 0) + okCount,
+          uniq: (st.uniq || 0) + uniq,
+          stops: (st.stops || 0) + (roomData.stoppedById === pid ? 1 : 0),
+          best: Math.max(st.best || 0, newScore - prevScore),
+          helps: st.helps || 0
+        };
         updates[`players/${pid}/score`] = Math.max(0, (players[pid].score || 0) + roundTotal);
         updates[`players/${pid}/coins`] = Math.max(0, (players[pid].coins || 0) + roundTotal);
       });
@@ -2683,6 +2758,27 @@
         updates.paused = false;
         updates.roundEndTime = Date.now() + roomData.settings.timer * 1000;
       }
+      // الكلمات المش معروفة اللي اتقبلت (بالتصويت أو المشرف) تتضاف للقاموس
+      const learnUpdates = {};
+      const roundAns = (roomData.lockedAnswers && roomData.lockedAnswers[r]) || (roomData.answers && roomData.answers[r]) || {};
+      roomData.settings.categories.forEach(cat => {
+        if (String(cat).startsWith("custom")) return;
+        Object.keys(players).forEach(pid => {
+          const w = (roundAns[pid]?.[cat] || "").trim();
+          if (!w || w.length > 40 || roomData.checks?.[r]?.[cat]?.[pid] !== "vote") return;
+          if (finalScoreFor(r, cat, pid) <= 0) return;
+          const accepted = roomData.overrides?.[r]?.[cat]?.[pid] || getVoteResult(r, cat, pid).state === "accepted";
+          if (accepted && dictCheck(cat, w) === "vote") learnUpdates[`${cat}/${learnKey(w)}`] = w;
+        });
+      });
+      if (Object.keys(learnUpdates).length) {
+        update(ref(db, "learnedWords"), learnUpdates).then(() => {
+          const add = {};
+          Object.entries(learnUpdates).forEach(([k, w]) => { const c = k.split("/")[0]; (add[c] = add[c] || {})[k] = w; });
+          addLearned(add);
+          showToast(`📚 اتعلمت ${Object.keys(learnUpdates).length} كلمة جديدة للقاموس`);
+        }).catch(() => {});
+      }
       // مسح سجل الكلمات بتاعة الجولة اللي خلصت (النقط بتفضل محفوظة في الجدول)
       ["answers", "lockedAnswers", "checks", "votes", "objections", "overrides", "roundScores"].forEach(k => { updates[`${k}/${r}`] = null; });
       touchRoomIndex(currentRoomCode);
@@ -2703,6 +2799,7 @@
         answers: null,
         roundScores: null,
         roundTotals: null,
+        stats: null,
         lockedAnswers: null,
         checks: null,
         votes: null,
