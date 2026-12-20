@@ -859,6 +859,13 @@
         <div id="doublePointsBanner" class="x2-banner hidden">⚡ الجولة الأخيرة! كل نقطة بتتحسب دبل (x2) 🔥</div>
         <div id="stoppedBanner" class="hidden" style="background:#fee2e2; color:#991b1b; padding:8px 12px; border-radius:10px; font-weight:800; text-align:center; margin-bottom:10px;"></div>
 
+        <div class="help-bar" style="margin-bottom:10px;">
+          <button class="btn btn-secondary" id="helpBtn" type="button" style="padding:9px;">💡 مساعدة (مرة واحدة في الجولة)</button>
+          <div id="helpPicker" class="hidden" style="margin-top:8px; background:#fff7ed; border:2px dashed var(--border); border-radius:12px; padding:10px;">
+            <div style="font-weight:800; margin-bottom:6px;">عايز تتساعد في أنهي خانة؟</div>
+            <div id="helpChoices" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
+          </div>
+        </div>
         <div id="answersForm"></div>
 
         <button class="btn btn-primary mt-2" id="stopBusBtn" style="font-size:1.12rem; padding:13px;">
@@ -1367,9 +1374,22 @@
       egypt: "قاهرة،إسكندرية،جيزة،أسوان،أقصر،بورسعيد،سويس،إسماعيلية،دمياط،منصورة،طنطا،زقازيق،بنها،شبين الكوم،منيا،أسيوط،سوهاج،قنا،فيوم،بني سويف،غردقة،شرم الشيخ،دهب،مرسى مطروح،عريش،سيوة،عين السخنة,حلوان،معادي،زمالك،مدينة نصر،مصر الجديدة،شبرا،هرم،دقي،مهندسين،تجمع،شيخ زايد،أكتوبر،رأس البر،كفر الشيخ،دمنهور،أهرامات،خان الخليلي،حسين،سيدة زينب،عتبة،رشيد،نويبع،طابا،إمبابة،مقطم"
     };
     const WORD_DICT = {};
+    const HINT_WORDS = {};
     Object.entries(WORD_DICT_RAW).forEach(([cat, list]) => {
-      WORD_DICT[cat] = new Set(list.split(/[،,]/).map(w => normalizeArabic(w)).filter(Boolean));
+      const words = list.split(/[،,]/).map(w => w.trim()).filter(Boolean);
+      HINT_WORDS[cat] = words;
+      WORD_DICT[cat] = new Set(words.map(w => normalizeArabic(w)).filter(Boolean));
     });
+    // القاموس الكبير (مصري + كلمات العالم) بيتحمّل من ملف لوحده
+    fetch("dict.json?v=2").then(r => r.json()).then(big => {
+      Object.entries(big).forEach(([cat, d]) => {
+        if (!WORD_DICT[cat]) WORD_DICT[cat] = new Set();
+        if (!HINT_WORDS[cat]) HINT_WORDS[cat] = [];
+        (d.h || []).forEach(w => { WORD_DICT[cat].add(normalizeArabic(w)); HINT_WORDS[cat].push(w); });
+        (d.a || []).forEach(w => WORD_DICT[cat].add(normalizeArabic(w)));
+      });
+      Object.keys(HINT_WORDS).forEach(c => { HINT_WORDS[c] = [...new Set(HINT_WORDS[c])]; });
+    }).catch(() => {});
     function dictCheck(cat, word) {
       // "ok" = موجودة في القاموس، "vote" = مش معروفة → تصويت
       const d = WORD_DICT[cat];
@@ -1523,7 +1543,7 @@
 
     function normalizeArabic(str) {
       if (!str) return "";
-      let s = str.trim().replace(/\s+/g, " ");
+      let s = str.trim().replace(/[\u064B-\u0652\u0640\u0670]/g, "").replace(/\s+/g, " ");
       if (s.startsWith("ال") && s.length > 2) s = s.slice(2);
       s = s.replace(/[إأآا]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي");
       return s;
@@ -1986,6 +2006,7 @@
       if (roomData.status === "lobby") {
         if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
         lastRenderedRound = -1; lastRenderedStatus = "lobby"; submittedForRound = -1;
+        try { Object.keys(localStorage).forEach(k => { if (k.startsWith("ab_help_")) localStorage.removeItem(k); }); } catch (e) {}
         showScreen("screenLobby");
         document.getElementById("lobbyRoomCode").textContent = currentRoomCode;
         const maxP = Math.min(10, Math.max(1, Number(roomData.settings?.maxPlayers) || 5));
@@ -2057,8 +2078,11 @@
         }
 
         startCountdown(roomData.roundEndTime);
+        updateHelpUI();
         renderScoreboard("scoreboardPlaying", false);
       }
+
+      if (roomData.status !== "playing" && lastRenderedStatus === "playing") clearAnswerInputs();
 
       if (roomData.status === "judging") {
         if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
@@ -2101,12 +2125,13 @@
         div.className = "cat-field";
         div.innerHTML = `
           <label><span>${escapeHtml(label)}</span></label>
-          <input type="text" data-cat="${escapeHtml(catId)}" placeholder="اكتب ${escapeHtml(label)} بحرف ${escapeHtml(roomData.currentLetter)}..." autocomplete="off" maxlength="40" />
+          <input type="text" data-cat="${escapeHtml(catId)}" placeholder="اكتب ${escapeHtml(label)} بحرف ${escapeHtml(roomData.currentLetter)}..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-form-type="other" maxlength="40" />
         `;
         form.appendChild(div);
       });
       // إعادة الدخول: رجّع اللي كنت كاتبه لو الصفحة اتقفلت أو النت فصل
       const draftKey = `ab_draft_${currentRoomCode}_${roomData.currentRound}`;
+      clearOldDrafts(draftKey);
       let draft = {};
       try { draft = JSON.parse(sessionStorage.getItem(draftKey) || "{}"); } catch (e) {}
       const sent = roomData.answers?.[roomData.currentRound]?.[playerId];
@@ -2119,6 +2144,63 @@
         });
       });
       if (sent) lockAnswerInputs(true);
+    }
+
+    // مساعدة: مرة واحدة في كل جولة، اللاعب بيختار الخانة
+    function helpKey() { return `ab_help_${currentRoomCode}_${roomData ? roomData.currentRound : 0}`; }
+    function updateHelpUI() {
+      const btn = document.getElementById("helpBtn");
+      const used = Boolean(localStorage.getItem(helpKey()));
+      const sent = Boolean(roomData?.answers?.[roomData.currentRound]?.[playerId]);
+      btn.disabled = used || sent;
+      btn.textContent = used ? "💡 استخدمت المساعدة في الجولة دي" : "💡 مساعدة (مرة واحدة في الجولة)";
+      if (used || sent) document.getElementById("helpPicker").classList.add("hidden");
+    }
+    function openHelpPicker() {
+      if (!roomData || roomData.status !== "playing" || roomData.paused) return;
+      if (localStorage.getItem(helpKey())) return showToast("استخدمت المساعدة خلاص في الجولة دي");
+      const box = document.getElementById("helpChoices");
+      box.innerHTML = "";
+      roomData.settings.categories.forEach(cat => {
+        const b = document.createElement("button");
+        b.type = "button"; b.className = "chip";
+        b.style.cssText = "padding:6px 12px; border-radius:999px; border:2px solid var(--border); background:#fff; color:var(--ink); font-weight:700; cursor:pointer;";
+        b.textContent = getCatLabel(cat, roomData.settings.categoryLabels);
+        b.onclick = () => useHelp(cat);
+        box.appendChild(b);
+      });
+      document.getElementById("helpPicker").classList.toggle("hidden");
+    }
+    function useHelp(cat) {
+      if (!roomData || roomData.status !== "playing") return;
+      if (localStorage.getItem(helpKey())) return;
+      if (roomData.answers?.[roomData.currentRound]?.[playerId]) return showToast("إجاباتك اتبعتت خلاص");
+      if (Date.now() > roomData.roundEndTime) return showToast("الوقت خلص!");
+      const letter = roomData.currentLetter;
+      const inp = document.querySelector(`#answersForm input[data-cat="${CSS.escape(cat)}"]`);
+      if (!inp || inp.disabled) return;
+      const pool = (HINT_WORDS[cat] || []).filter(w => startsWithLetter(w, letter) && normalizeArabic(w) !== normalizeArabic(inp.value));
+      if (!pool.length) { playSFX("fail"); return showToast("مفيش كلمة عندي للخانة دي بالحرف ده، جرّب خانة تانية"); }
+      const word = pool[Math.floor(Math.random() * pool.length)];
+      inp.value = word;
+      inp.dispatchEvent(new Event("input"));
+      localStorage.setItem(helpKey(), cat);
+      playSFX("pop");
+      showToast(`💡 حطّينالك «${word}» في خانة ${getCatLabel(cat, roomData.settings.categoryLabels)}`);
+      updateHelpUI();
+    }
+    document.getElementById("helpBtn").onclick = openHelpPicker;
+
+    function clearOldDrafts(keepKey) {
+      try {
+        Object.keys(sessionStorage).forEach(k => { if (k.startsWith("ab_draft_") && k !== keepKey) sessionStorage.removeItem(k); });
+        Object.keys(localStorage).forEach(k => { if (k.startsWith("ab_help_") && k !== helpKey()) localStorage.removeItem(k); });
+      } catch (e) {}
+    }
+
+    function clearAnswerInputs() {
+      document.querySelectorAll("#answersForm input").forEach(inp => { inp.value = ""; });
+      clearOldDrafts(null);
     }
 
     function collectMyAnswers() {
@@ -2601,6 +2683,8 @@
         updates.paused = false;
         updates.roundEndTime = Date.now() + roomData.settings.timer * 1000;
       }
+      // مسح سجل الكلمات بتاعة الجولة اللي خلصت (النقط بتفضل محفوظة في الجدول)
+      ["answers", "lockedAnswers", "checks", "votes", "objections", "overrides", "roundScores"].forEach(k => { updates[`${k}/${r}`] = null; });
       touchRoomIndex(currentRoomCode);
       await update(ref(db, `rooms/${currentRoomCode}`), updates);
     };
