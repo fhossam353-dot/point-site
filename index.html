@@ -439,6 +439,17 @@
       background: #fef2f2; border: 2px solid #ef4444; color: #991b1b;
       padding: 12px; border-radius: 12px; font-size: 0.9rem; font-weight: 700; margin-bottom: 14px;
     }
+    .sb-wrap { overflow-x:auto; margin-top:10px; }
+    .sb-table { width:100%; border-collapse:collapse; font-size:0.86rem; font-weight:700; }
+    .sb-table th, .sb-table td { padding:6px 5px; text-align:center; border-bottom:1px solid rgba(0,0,0,0.08); white-space:nowrap; }
+    .sb-table th { color:var(--muted); font-size:0.78rem; }
+    .sb-table td.sb-name { text-align:right; }
+    .sb-table tr.sb-me td { background:rgba(59,130,246,0.10); }
+    .sb-table td.sb-total { font-weight:900; color:var(--primary); font-size:0.95rem; }
+    .sb-table td.sb-pending { color:#b45309; }
+    .sb-neg { color:#dc2626; }
+    .sb-title { font-weight:900; margin:0 0 4px; }
+    details.sb-details summary { cursor:pointer; font-weight:900; padding:6px 0; }
     .podium-item {
       display: flex; justify-content: space-between; align-items: center;
       padding: 12px; border-radius: 12px; margin-bottom: 8px; font-weight: 800; font-size: 1.05rem;
@@ -838,10 +849,12 @@
             </div>
           </div>
           <div class="timer-pill" id="timerDisplay">60</div>
+          <button class="btn btn-outline btn-sm home-mid-btn" style="width:auto; margin-inline-start:6px;" title="الشاشة الرئيسية">🏠</button>
         </div>
 
         <div id="hostPlayControls" class="host-ctrl-bar hidden">
           <button class="btn btn-outline btn-sm" id="togglePauseBtn" style="flex:1;">⏸️ إيقاف مؤقت</button>
+          <button class="btn btn-outline btn-sm reset-all-btn" style="flex:1;">🔁 إعادة كل شيء من الأول</button>
         </div>
         <div id="doublePointsBanner" class="x2-banner hidden">⚡ الجولة الأخيرة! كل نقطة بتتحسب دبل (x2) 🔥</div>
         <div id="stoppedBanner" class="hidden" style="background:#fee2e2; color:#991b1b; padding:8px 12px; border-radius:10px; font-weight:800; text-align:center; margin-bottom:10px;"></div>
@@ -867,6 +880,9 @@
           <button class="emoji-btn" data-emoji="🚌">🚌</button>
         </div>
       </div>
+      <div class="card">
+        <details class="sb-details"><summary>📊 جدول النقط (اضغط للعرض)</summary><div id="scoreboardPlaying"></div></details>
+      </div>
     </div>
 
     <!-- JUDGING SCREEN -->
@@ -877,16 +893,22 @@
           <div style="display:flex; gap:6px; align-items:center;">
             <span id="judgeX2Badge" class="badge hidden" style="background:#f59e0b; color:#1e293b;">⚡ دبل x2</span>
             <span class="badge">تعديل المشرف متاح</span>
+            <button class="btn btn-outline btn-sm home-mid-btn" style="width:auto;" title="الشاشة الرئيسية">🏠</button>
           </div>
         </div>
         <div id="judgingContent"></div>
         <div id="judgeHostControls" class="mt-3 hidden">
           <button class="btn btn-outline hidden mb-2" id="revealBlindNamesBtn" style="margin-bottom:8px;">👁️ كشف أسماء اللاعبين</button>
           <button class="btn btn-success" id="nextRoundBtn">✅ اعتماد النقط والانتقال للتالي</button>
+          <button class="btn btn-outline btn-sm reset-all-btn mt-2">🔁 إعادة كل شيء من الأول</button>
         </div>
         <div id="judgeWaitMsg" class="mt-2 hidden" style="text-align:center; color:var(--muted); font-weight:700;">
           ⏳ المشرف بيراجع الإجابات...
         </div>
+      </div>
+      <div class="card">
+        <div class="sb-title">📊 تجميع النقط لكل لاعب</div>
+        <div id="scoreboardJudging"></div>
       </div>
 
 
@@ -895,10 +917,15 @@
     <!-- FINISHED SCREEN -->
     <div id="screenFinished" class="hidden">
       <div class="card" style="text-align:center;">
-        <h2 style="margin:0 0 6px; color:var(--primary);">🏆 منصة التتويج</h2>
-        <p style="margin:0 0 14px; color:var(--muted); font-weight:700;">الترتيب النهائي للشلة</p>
+        <h2 style="margin:0 0 6px; color:var(--primary);">🏆 النتائج النهائية</h2>
+        <p style="margin:0 0 10px; color:var(--muted); font-weight:700;">ترتيب اللاعبين حسب مجموع النقط</p>
+        <div id="winnerBanner" class="hidden" style="background:linear-gradient(135deg,#fde68a,#f59e0b); color:#1e293b; border-radius:14px; padding:12px; font-weight:900; font-size:1.1rem; margin-bottom:12px;"></div>
         <div id="teamResultsBox" class="hidden" style="margin-bottom:12px;"></div>
         <div id="podiumList"></div>
+        <div style="text-align:right; margin-top:12px;">
+          <div class="sb-title">📊 تفاصيل نقط كل لاعب في كل جولة</div>
+          <div id="scoreboardFinished"></div>
+        </div>
         <div id="penaltyCard" class="penalty-card hidden">
           <div class="penalty-title">😈 عقاب الخسران — <span id="loserNameText"></span></div>
           <div class="penalty-text" id="penaltyText"></div>
@@ -906,8 +933,8 @@
         </div>
         <button class="btn btn-success mt-3" id="shareResultsWaBtn">📲 نسخ/إرسال النتيجة للواتساب</button>
         <div class="row mt-2">
-          <button class="btn btn-primary hidden" id="playAgainBtn">🔄 جولة جديدة</button>
-          <button class="btn btn-outline" id="backHomeBtn">الرئيسية</button>
+          <button class="btn btn-primary hidden" id="playAgainBtn">🔁 إعادة كل شيء من الأول</button>
+          <button class="btn btn-outline" id="backHomeBtn">🏠 الشاشة الرئيسية</button>
         </div>
       </div>
     </div>
@@ -1957,6 +1984,8 @@
       }
 
       if (roomData.status === "lobby") {
+        if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+        lastRenderedRound = -1; lastRenderedStatus = "lobby"; submittedForRound = -1;
         showScreen("screenLobby");
         document.getElementById("lobbyRoomCode").textContent = currentRoomCode;
         const maxP = Math.min(10, Math.max(1, Number(roomData.settings?.maxPlayers) || 5));
@@ -2028,6 +2057,7 @@
         }
 
         startCountdown(roomData.roundEndTime);
+        renderScoreboard("scoreboardPlaying", false);
       }
 
       if (roomData.status === "judging") {
@@ -2043,6 +2073,7 @@
         document.getElementById("revealBlindNamesBtn").classList.toggle("hidden", !showBlindBtn);
         document.getElementById("judgeWaitMsg").classList.toggle("hidden", isHost);
         renderJudgingContent(isHost);
+        renderScoreboard("scoreboardJudging", !(roomData.settings.blindJudge && !roomData.blindRevealed));
       }
 
       if (roomData.status === "finished") {
@@ -2057,6 +2088,7 @@
         }
         document.getElementById("playAgainBtn").classList.toggle("hidden", !isHost);
         renderPodium();
+        renderScoreboard("scoreboardFinished", false);
       }
     }
 
@@ -2315,6 +2347,54 @@
       });
     }
 
+    function pendingRoundTotal(r, pid) {
+      let t = 0;
+      roomData.settings.categories.forEach(cat => { t += finalScoreFor(r, cat, pid); });
+      if (roomData.settings.busBonus && roomData.stoppedById === pid) {
+        const allCorrect = roomData.settings.categories.every(cat => finalScoreFor(r, cat, pid) >= 5);
+        t += allCorrect ? 15 : -5;
+      }
+      const mult = (roomData.settings.doubleLastRound && r === roomData.settings.rounds && roomData.settings.rounds > 1) ? 2 : 1;
+      return t * mult;
+    }
+
+    function renderScoreboard(containerId, showPending) {
+      const box = document.getElementById(containerId);
+      if (!box || !roomData) return;
+      const players = roomData.players || {};
+      const totals = roomData.roundTotals || {};
+      const cur = roomData.currentRound || 0;
+      const done = [];
+      for (let i = 1; i <= (roomData.settings.rounds || 0); i++) if (totals[i]) done.push(i);
+      const pendingR = (showPending && roomData.status === "judging" && !totals[cur]) ? cur : null;
+      const ids = Object.keys(players).sort((a, b) => (players[b].score || 0) - (players[a].score || 0));
+      if (!ids.length) { box.innerHTML = ""; return; }
+      const medals = ["🥇", "🥈", "🥉"];
+      let html = '<div class="sb-wrap"><table class="sb-table"><thead><tr><th>#</th><th style="text-align:right;">اللاعب</th>';
+      done.forEach(i => html += `<th>ج${i}</th>`);
+      if (pendingR) html += `<th>ج${pendingR}<br><small>(لسه)</small></th>`;
+      html += '<th>✅ صح</th><th>المجموع</th></tr></thead><tbody>';
+      ids.forEach((pid, idx) => {
+        const p = players[pid];
+        let okSum = 0;
+        html += `<tr class="${pid === playerId ? 'sb-me' : ''}"><td>${medals[idx] || (idx + 1)}</td><td class="sb-name">${escapeHtml(p.avatar || "😎")} ${escapeHtml(p.name)}${p.online === false ? ' 💤' : ''}</td>`;
+        done.forEach(i => {
+          const cell = totals[i][pid];
+          if (!cell) { html += '<td>—</td>'; return; }
+          okSum += cell.ok || 0;
+          html += `<td class="${cell.pts < 0 ? 'sb-neg' : ''}">${cell.pts > 0 ? '+' : ''}${cell.pts}</td>`;
+        });
+        if (pendingR) {
+          const pt = pendingRoundTotal(pendingR, pid);
+          html += `<td class="sb-pending">${pt > 0 ? '+' : ''}${pt}</td>`;
+        }
+        html += `<td>${okSum}</td><td class="sb-total">${p.score || 0}</td></tr>`;
+      });
+      html += '</tbody></table></div>';
+      if (!done.length && !pendingR) html = '<div style="color:var(--muted); font-weight:700; padding:6px 0;">لسه مفيش جولات اتحسبت.</div>' + html;
+      box.innerHTML = html;
+    }
+
     function renderPodium() {
       const players = Object.values(roomData.players || {}).sort((a, b) => b.score - a.score);
       const box = document.getElementById("podiumList");
@@ -2330,6 +2410,13 @@
         teamBox.classList.add("hidden");
       }
 
+      const wb = document.getElementById("winnerBanner");
+      if (players.length) {
+        const top = players[0].score || 0;
+        const winners = players.filter(p => (p.score || 0) === top);
+        wb.textContent = winners.length > 1 ? `🤝 تعادل على المركز الأول بـ ${top} نقطة: ${winners.map(w => w.name).join(" و ")}` : `👑 الفايز: ${players[0].avatar || "😎"} ${players[0].name} بـ ${top} نقطة`;
+        wb.classList.remove("hidden");
+      } else wb.classList.add("hidden");
       players.forEach((p, idx) => {
         const div = document.createElement("div");
         div.className = `podium-item ${idx < 3 ? 'podium-' + (idx + 1) : ''}`;
@@ -2486,6 +2573,10 @@
           roundTotal += allCorrect ? 15 : -5;
         }
         roundTotal *= multiplier;
+        const prevScore = players[pid].score || 0;
+        const newScore = Math.max(0, prevScore + roundTotal);
+        const okCount = roomData.settings.categories.filter(cat => finalScoreFor(r, cat, pid) > 0).length;
+        updates[`roundTotals/${r}/${pid}`] = { pts: newScore - prevScore, ok: okCount };
         updates[`players/${pid}/score`] = Math.max(0, (players[pid].score || 0) + roundTotal);
         updates[`players/${pid}/coins`] = Math.max(0, (players[pid].coins || 0) + roundTotal);
       });
@@ -2527,6 +2618,7 @@
         loserPenalty: null,
         answers: null,
         roundScores: null,
+        roundTotals: null,
         lockedAnswers: null,
         checks: null,
         votes: null,
@@ -2541,6 +2633,11 @@
       });
       await update(ref(db, `rooms/${currentRoomCode}`), updates);
     };
+
+    document.querySelectorAll(".reset-all-btn").forEach(b => b.onclick = () => {
+      if (!roomData || roomData.hostId !== playerId) return;
+      if (confirm("متأكد؟ كل النقط والجولات هتتمسح واللعبة هترجع للبداية.")) document.getElementById("playAgainBtn").onclick();
+    });
 
     document.getElementById("leaveRoomBtn").onclick = async () => {
       const code = currentRoomCode;
@@ -2557,6 +2654,9 @@
       showScreen("screenHome");
     };
     document.getElementById("backHomeBtn").onclick = document.getElementById("leaveRoomBtn").onclick;
+    document.querySelectorAll(".home-mid-btn").forEach(b => b.onclick = () => {
+      if (confirm("عايز تخرج من اللعبة وترجع للشاشة الرئيسية؟ نقطك في الغرفة دي هتضيع.")) document.getElementById("leaveRoomBtn").onclick();
+    });
 
     // Invite Links
     function getInviteLink() {
