@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>بنك الحظ - لمة الصحاب</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #fff7d6;
+      --paper: #fffdf8;
+      --ink: #1e293b;
+      --muted: #64748b;
+      --primary: #e11d48;
+      --secondary: #0284c7;
+      --accent: #f59e0b;
+      --success: #16a34a;
+      --purple: #7c3aed;
+      --border: #cbd5e1;
+      --radius: 16px;
+      --shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+    }
+    * { box-sizing: border-box; font-family: 'Cairo', sans-serif; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--ink);
+      padding: 12px;
+    }
+    .app { max-width: 980px; margin: 0 auto; padding-bottom: 40px; }
+    .header {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; margin-bottom: 12px; flex-wrap: wrap;
+    }
+    .header h1 {
+      margin: 0; font-size: 1.6rem; font-weight: 900; color: #b91c1c;
+      text-shadow: 2px 2px 0 #fef3c7;
+    }
+    .btn {
+      border: none; border-radius: 12px; padding: 10px 14px;
+      font-size: 0.92rem; font-weight: 800; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      transition: transform 0.1s, opacity 0.15s;
+    }
+    .btn:active { transform: scale(0.96); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-secondary { background: var(--secondary); color: #fff; }
+    .btn-accent { background: var(--accent); color: #1e293b; }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-purple { background: var(--purple); color: #fff; }
+    .btn-outline { background: #fff; color: var(--ink); border: 2px solid var(--border); }
+    .btn-sm { padding: 6px 10px; font-size: 0.82rem; }
+    .card {
+      background: var(--paper); border: 2px solid #e2e8f0;
+      border-radius: var(--radius); padding: 14px; box-shadow: var(--shadow);
+      margin-bottom: 12px;
+    }
+    .hidden { display: none !important; }
+    .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+    /* Banknotes styling (1, 5, 20, 50, 100, 200 NEW, 500) */
+    .notes-strip {
+      display: flex; flex-wrap: wrap; gap: 12px 8px; justify-content: center; margin-top: 8px;
+    }
+    .banknote {
+      --c: #f1f5f9; --d: #475569; --o: #ffffff;
+      position: relative; display: inline-grid; grid-template-columns: 22px 1fr 22px;
+      align-items: center; width: 118px; height: 58px; padding: 4px;
+      background:
+        repeating-radial-gradient(circle at 20% 50%, transparent 0 2px, rgba(0,0,0,.09) 2px 3px),
+        repeating-radial-gradient(circle at 80% 50%, transparent 0 2px, rgba(0,0,0,.09) 2px 3px),
+        var(--c);
+      border: 2px solid var(--d); outline: 1px solid var(--d); outline-offset: -6px;
+      border-radius: 3px; box-shadow: 0 3px 8px rgba(0,0,0,.18);
+      color: #111; font-family: Georgia, 'Times New Roman', serif; font-weight: 900;
+    }
+    .banknote .bn-c { font-size: .62rem; background: var(--o); border: 1px solid var(--d); text-align: center; line-height: 1.25; padding: 0 1px; }
+    .banknote .bn-side { display: flex; flex-direction: column; gap: 10px; align-items: center; }
+    .banknote .bn-oval {
+      margin: 0 3px; height: 44px; border-radius: 50%; background: var(--o);
+      border: 1.5px solid var(--d); display: flex; flex-direction: column;
+      align-items: center; justify-content: center; line-height: 1;
+    }
+    .banknote .bn-brand { font-family: 'Cairo', sans-serif; font-size: .45rem; letter-spacing: .5px; color: #222; }
+    .banknote .bn-val { font-size: 1.35rem; }
+    .banknote .bn-count {
+      position: absolute; top: -9px; left: -7px; background: #b91c1c; color: #fff;
+      font-family: 'Cairo', sans-serif; font-size: .7rem; border-radius: 999px; padding: 0 7px;
+      border: 2px solid #fff;
+    }
+    .banknote .new-tag { position: absolute; top: -9px; right: -6px; border: 2px solid #fff; }
+    .n-1 { --c: #e5e7eb; --d: #4b5563; --o: #ffffff; }
+    .n-5 { --c: #f2c6d6; --d: #6b4a57; --o: #fbdbe6; }
+    .n-20 { --c: #b9d3bf; --d: #3f5a46; --o: #d4e6d8; }
+    .n-50 { --c: #b4cbd9; --d: #3c5463; --o: #cfe1ec; }
+    .n-100 { --c: #d3b58f; --d: #5c4426; --o: #f4cf9d; }
+    .n-200 { --c: #cdb4e6; --d: #4c2c6e; --o: #e6d6f5; }
+    .n-500 { --c: #e2b23c; --d: #6b4c05; --o: #fcd34d; }
+    .new-tag {
+      background: #e11d48; color: #fff; font-size: 0.62rem;
+      padding: 1px 5px; border-radius: 999px; font-weight: 900;
+    }
+
+    /* Setup Screen */
+    .player-setup-row {
+      display: flex; gap: 8px; align-items: center; margin-bottom: 8px;
+    }
+    .player-setup-row input {
+      flex: 1; padding: 9px 12px; border-radius: 10px;
+      border: 2px solid var(--border); font-size: 0.94rem; outline: none;
+    }
+
+    /* Board Grid (10x7 Perimeter Classic Bank El-Haz = 30 squares) */
+    .board-wrap {
+      overflow-x: auto; padding-bottom: 6px;
+    }
+    .board {
+      display: grid;
+      grid-template-columns: repeat(9, minmax(76px, 1fr));
+      grid-template-rows: repeat(7, minmax(78px, 1fr));
+      gap: 4px;
+      min-width: 720px;
+      background: #f5d90a;
+      border: 6px solid #1f2937;
+      box-shadow: inset 0 0 0 3px #f5d90a, inset 0 0 0 5px #b91c1c, 0 10px 24px rgba(0,0,0,.25);
+      border-radius: 14px;
+      padding: 6px;
+      position: relative;
+    }
+    .tile {
+      background: #fff;
+      border: 2px solid #1f2937;
+      border-radius: 3px;
+      padding: 3px;
+      display: flex; flex-direction: column; justify-content: space-between;
+      text-align: center; cursor: pointer; position: relative;
+      font-size: 0.68rem; font-weight: 800; line-height: 1.15;
+      transition: transform 0.1s, box-shadow 0.1s;
+      overflow: hidden;
+    }
+    .tile:hover { transform: scale(1.03); z-index: 5; box-shadow: 0 4px 12px rgba(0,0,0,0.18); }
+    .tile .t-bar {
+      height: 14px; margin: -3px -3px 2px; border-bottom: 2px solid #1f2937;
+    }
+    .tile .t-price { background: #dc2626; color: #fff !important; border-radius: 2px; margin: 0 -3px -3px; padding: 1px 0; }
+    .tile .t-name { font-weight: 900; font-size: 0.72rem; }
+    .tile .t-price { color: #64748b; font-size: 0.65rem; font-weight: 700; }
+    .tile .t-owner {
+      height: 5px; border-radius: 999px; margin-top: 2px;
+    }
+    .tile .t-bld { font-size: 0.72rem; min-height: 12px; }
+    .tile .t-tokens {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 1px;
+      font-size: 0.9rem; line-height: 1;
+    }
+    .t-corner { background: #fde047; }
+    .t-court { background: #dbeafe; color: #1e3a8a; }
+    .t-luck { background: #fee2e2; color: #991b1b; }
+    .t-special { background: #dcfce7; color: #14532d; }
+
+    .board-center {
+      grid-column: 2 / 9;
+      grid-row: 2 / 7;
+      background:
+        repeating-linear-gradient(0deg, transparent 0 38px, rgba(180,120,0,.35) 38px 40px),
+        repeating-linear-gradient(90deg, transparent 0 38px, rgba(180,120,0,.35) 38px 40px),
+        #fde047;
+      border: 3px solid #1f2937;
+      border-radius: 12px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 12px; text-align: center; gap: 8px;
+    }
+    .center-title {
+      font-size: 2.6rem; font-weight: 900; color: #dc2626;
+      -webkit-text-stroke: 1.5px #fff; text-shadow: 3px 3px 0 #7f1d1d, 0 0 12px rgba(255,255,255,.6);
+    }
+    .dice-box {
+      display: flex; gap: 10px; align-items: center; justify-content: center;
+    }
+    .die {
+      width: 48px; height: 48px; border-radius: 10px;
+      background: #fff; border: 3px solid #1e293b;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.55rem; font-weight: 900;
+      box-shadow: 0 4px 0 #1e293b;
+    }
+    .die.roll { animation: shakeDie 0.35s ease; }
+    @keyframes shakeDie {
+      0%,100% { transform: rotate(0deg); }
+      25% { transform: rotate(-16deg) scale(1.1); }
+      75% { transform: rotate(16deg) scale(1.1); }
+    }
+    .event-log {
+      max-height: 110px; overflow-y: auto; width: 100%;
+      background: rgba(255,255,255,0.85); border: 1px solid #e2e8f0;
+      border-radius: 10px; padding: 6px 10px; text-align: right;
+      font-size: 0.78rem; font-weight: 700;
+    }
+
+    /* Players HUD */
+    .players-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 8px;
+    }
+    .p-card {
+      background: #fff; border: 2px solid #e2e8f0; border-radius: 12px; padding: 10px;
+    }
+    .p-card.active { border-color: #e11d48; background: #fff1f2; box-shadow: 0 0 0 3px #ffe4e6; }
+    .p-card.bankrupt { opacity: 0.5; filter: grayscale(1); }
+    .p-name { font-weight: 900; font-size: 0.96rem; display: flex; justify-content: space-between; align-items: center; }
+    .p-money { font-size: 1.1rem; font-weight: 900; color: #15803d; margin: 4px 0; }
+    .p-props { font-size: 0.75rem; color: var(--muted); font-weight: 700; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15,23,42,0.58);
+      display: flex; align-items: center; justify-content: center;
+      z-index: 9000; padding: 16px;
+    }
+    .modal {
+      background: #fff; border-radius: 18px; padding: 18px;
+      width: 100%; max-width: 390px; box-shadow: var(--shadow);
+      text-align: center;
+    }
+    .deed-header {
+      padding: 10px; border-radius: 10px; color: #fff;
+      font-size: 1.25rem; font-weight: 900; margin-bottom: 10px;
+    }
+    .deed-table {
+      width: 100%; border-collapse: collapse; margin: 8px 0; font-size: 0.88rem;
+    }
+    .deed-table td {
+      padding: 5px 8px; border-bottom: 1px dashed #cbd5e1; font-weight: 700;
+    }
+    .deed-table td:last-child { text-align: left; color: #0f172a; font-weight: 900; }
+    .card-drawn {
+      padding: 14px; border-radius: 14px; font-weight: 800; font-size: 1rem; margin: 10px 0;
+    }
+    .card-court { background: #eff6ff; border: 3px solid #2563eb; color: #1e3a8a; }
+    .card-luck { background: #fef2f2; border: 3px solid #dc2626; color: #991b1b; }
+    .toast {
+      position: fixed; top: 14px; left: 50%; transform: translateX(-50%);
+      background: #0f172a; color: #fff; padding: 9px 18px; border-radius: 999px;
+      font-weight: 800; font-size: 0.88rem; z-index: 10000;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header">
+      <h1>🎲 بنك الحظ — لمة الصحاب</h1>
+      <div class="row">
+        <button class="btn btn-outline btn-sm" id="soundBtn">🔊 صوت</button>
+        <a href="./" class="btn btn-outline btn-sm" style="text-decoration:none;">🏠 الألعاب</a>
+      </div>
+    </div>
+
+    <!-- Money Denominations Banner (with NEW 200 EGP) -->
+    <div class="card" style="padding:10px; text-align:center;">
+      <div style="font-size:0.84rem; font-weight:900; color:#475569;">💵 فئات فلوس البنك (رصيد البداية لكل لاعب: 1500 جنيه)</div>
+      <div class="notes-strip" id="notesBanner"></div>
+    </div>
+
+    <!-- SETUP SCREEN -->
+    <div id="setupScreen" class="card">
+      <h3 style="margin:0 0 10px;">إعداد اللاعبين (من 2 إلى 4 لاعبين على نفس الجهاز)</h3>
+      <div id="setupPlayersList"></div>
+      <div class="row" style="margin-top:8px;">
+        <button class="btn btn-outline btn-sm" id="addPlayerBtn">➕ إضافة لاعب</button>
+        <button class="btn btn-outline btn-sm" id="removePlayerBtn">➖ حذف لاعب</button>
+      </div>
+      <div class="row" style="margin-top:12px;">
+        <button class="btn btn-primary" id="startBankBtn" style="width:100%; font-size:1.05rem;">🚀 ابدأ لعبة بنك الحظ</button>
+      </div>
+    </div>
+
+    <!-- GAME SCREEN -->
+    <div id="gameScreen" class="hidden">
+      <div class="card" style="padding:10px;">
+        <div class="players-grid" id="playersHud"></div>
+      </div>
+
+      <div class="board-wrap">
+        <div class="board" id="board">
+          <div class="board-center">
+            <div class="center-title">🏦 بنك الحظ</div>
+            <div style="font-weight:900; font-size:0.95rem;" id="turnIndicator">دور: ---</div>
+            <div class="dice-box">
+              <div class="die" id="die1">🎲</div>
+              <div class="die" id="die2">🎲</div>
+            </div>
+            <div class="row" style="justify-content:center;">
+              <button class="btn btn-primary" id="rollDiceBtn">🎲 ارمي النرد</button>
+              <button class="btn btn-success hidden" id="endTurnBtn">⏭️ انهي الدور</button>
+              <button class="btn btn-outline btn-sm" id="managePropsBtn">🏗️ ممتلكاتي</button>
+              <button class="btn btn-outline btn-sm" id="showWalletBtn">💵 فكة محفظتي</button>
+            </div>
+            <div class="event-log" id="eventLog"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL -->
+  <div id="modalBackdrop" class="modal-backdrop hidden">
+    <div class="modal" id="modalBody"></div>
+  </div>
+
+  <script>
+    // =====================================================
+    // 🔊 SOUND SYNTH
+    // =====================================================
+    let soundOn = true;
+    let audioCtx = null;
+    document.getElementById("soundBtn").onclick = () => {
+      soundOn = !soundOn;
+      document.getElementById("soundBtn").textContent = soundOn ? "🔊 صوت" : "🔇 صامت";
+    };
+    function beep(freq, dur = 0.08, type = "sine", vol = 0.07) {
+      if (!soundOn) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const o = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        o.type = type; o.frequency.value = freq;
+        g.gain.setValueAtTime(vol, audioCtx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+        o.connect(g); g.connect(audioCtx.destination);
+        o.start(); o.stop(audioCtx.currentTime + dur + 0.02);
+      } catch(e){}
+    }
+    function toast(msg) {
+      const t = document.createElement("div");
+      t.className = "toast"; t.textContent = msg;
+      document.body.appendChild(t);
+      setTimeout(() => t.remove(), 2500);
+    }
+
+    // =====================================================
+    // 💵 BANKNOTES (including NEW 200 EGP!)
+    // =====================================================
+    const DENOMS = [500, 200, 100, 50, 20, 5, 1];
+    function breakdownMoney(amount) {
+      let rem = Math.max(0, Math.floor(amount));
+      const res = {};
+      DENOMS.forEach(d => {
+        res[d] = Math.floor(rem / d);
+        rem %= d;
+      });
+      return res;
+    }
+    // Classic 1500 EGP starter wallet using the new 200 EGP note:
+    // 1x500 + 2x200 + 4x100 + 2x50 + 4x20 + 3x5 + 5x1 = 500+400+400+100+80+15+5 = 1500!
+    function noteHtml(d, count) {
+      return `<span class="banknote n-${d}">${count ? `<span class="bn-count">×${count}</span>` : ""}${d===200?'<span class="new-tag">جديد</span>':''}
+        <span class="bn-side"><span class="bn-c">${d}</span><span class="bn-c">🏦</span></span>
+        <span class="bn-oval"><span class="bn-brand">بنك الحظ</span><span class="bn-val">${d}</span></span>
+        <span class="bn-side"><span class="bn-c">🚂</span><span class="bn-c">${d}</span></span></span>`;
+    }
+    function starterWalletHtml(amount) {
+      const b = breakdownMoney(amount);
+      return `<div class="notes-strip">` +
+        DENOMS.filter(d => b[d] > 0).map(d =>
+          noteHtml(d, b[d])
+        ).join("") + `</div>`;
+    }
+
+    // =====================================================
+    // 🗺️ BOARD DATA (30 classic tiles matching the uploaded board & deeds)
+    // =====================================================
+    const TILES = [
+      // Bottom row (right -> left): row 7, cols 9..1
+      { id:0, name:"البداية", type:"go", row:7, col:9, icon:"🚩", desc:"قبض 200 جنيه كل مرور" },
+      { id:1, name:"قطر", type:"city", group:"#1d4ed8", price:150, rent:15, garage:75, rest:375, market:600, buildCost:100, row:7, col:8 },
+      { id:2, name:"الكويت", type:"city", group:"#1d4ed8", price:250, rent:20, garage:125, rest:620, market:925, buildCost:120, row:7, col:7 },
+      { id:3, name:"محكمة", type:"court", icon:"⚖️", row:7, col:6 },
+      { id:4, name:"صنعاء", type:"city", group:"#1d4ed8", price:250, rent:28, garage:125, rest:600, market:900, buildCost:120, row:7, col:5 },
+      { id:5, name:"حظك", type:"luck", icon:"🎲", row:7, col:4 },
+      { id:6, name:"بورسعيد", type:"city", group:"#ca8a04", price:250, rent:20, garage:140, rest:700, market:900, buildCost:120, row:7, col:3 },
+      { id:7, name:"الأقصر", type:"city", group:"#ca8a04", price:200, rent:20, garage:75, rest:400, market:550, buildCost:100, row:7, col:2 },
+      { id:8, name:"سجن الحظ", type:"jail", icon:"🚔", row:7, col:1 },
+
+      // Left col (bottom -> top): rows 6..2, col 1
+      { id:9, name:"الخرطوم", type:"city", group:"#ca8a04", price:200, rent:27, garage:120, rest:620, market:850, buildCost:100, row:6, col:1 },
+      { id:10, name:"عمان", type:"city", group:"#ca8a04", price:250, rent:20, garage:120, rest:600, market:850, buildCost:120, row:5, col:1 },
+      { id:11, name:"عدن", type:"city", group:"#1d4ed8", price:180, rent:17, garage:72, rest:380, market:600, buildCost:100, row:4, col:1 },
+      { id:12, name:"محطة بنزين", type:"station", group:"#475569", price:200, rent:40, row:3, col:1, icon:"⛽" },
+      { id:13, name:"الجزائر", type:"city", group:"#1d4ed8", price:300, rent:25, garage:185, rest:850, market:1000, buildCost:150, row:2, col:1 },
+
+      // Top row (left -> right): row 1, cols 1..9
+      { id:14, name:"نادي الحظ", type:"club", group:"#15803d", price:150, rent:0, row:1, col:1, icon:"🎟️" },
+      { id:15, name:"الرياض", type:"city", group:"#16a34a", price:260, rent:29, garage:130, rest:650, market:800, buildCost:130, row:1, col:2 },
+      { id:16, name:"بيروت", type:"city", group:"#16a34a", price:320, rent:33, garage:180, rest:850, market:1500, buildCost:150, row:1, col:3 },
+      { id:17, name:"بغداد", type:"city", group:"#16a34a", price:240, rent:18, garage:120, rest:600, market:850, buildCost:120, row:1, col:4 },
+      { id:18, name:"حظك", type:"luck", icon:"🎲", row:1, col:5 },
+      { id:19, name:"البحرين", type:"city", group:"#dc2626", price:160, rent:15, garage:60, rest:300, market:480, buildCost:90, row:1, col:6 },
+      { id:20, name:"بني غازي", type:"city", group:"#dc2626", price:180, rent:22, garage:75, rest:375, market:650, buildCost:100, row:1, col:7 },
+      { id:21, name:"الدار البيضاء", type:"city", group:"#dc2626", price:220, rent:20, garage:120, rest:600, market:850, buildCost:110, row:1, col:8 },
+      { id:22, name:"القطار", type:"station", group:"#475569", price:200, rent:40, row:1, col:9, icon:"🚂" },
+
+      // Right col (top -> bottom): rows 2..6, col 9
+      { id:23, name:"تونس", type:"city", group:"#dc2626", price:250, rent:25, garage:120, rest:600, market:800, buildCost:120, row:2, col:9 },
+      { id:24, name:"الإسكندرية", type:"city", group:"#be185d", price:325, rent:25, garage:220, rest:1000, market:1700, buildCost:160, row:3, col:9 },
+      { id:25, name:"حلب", type:"city", group:"#be185d", price:300, rent:25, garage:185, rest:850, market:1500, buildCost:150, row:4, col:9 },
+      { id:26, name:"محكمة", type:"court", icon:"⚖️", row:5, col:9 },
+      { id:27, name:"أسوان", type:"city", group:"#be185d", price:200, rent:27, garage:120, rest:700, market:900, buildCost:120, row:6, col:9 }
+    ];
+    // Add 3 extra iconic cities (القاهرة، دمشق، غزة، القدس) by inserting clean corners/edges -> let's use 32 tiles? Keep 28? Wait: 9+5+9+5 = 28 slots (rows 1..7, cols 1..9)!
+    // Let's include القاهرة, دمشق, غزة, القدس in place of duplicates so all big Egyptian/Arab capitals are present!
+    TILES[4].name = "غزة";
+    TILES[10].name = "القدس";
+    TILES[11].name = "دمشق";
+    TILES[25].name = "القاهرة"; TILES[25].price = 400; TILES[25].rent = 45; TILES[25].garage = 330; TILES[25].rest = 1500; TILES[25].market = 2400; TILES[25].buildCost = 200;
+
+    // Court Cards (محكمة - extracted from uploaded sheet)
+    const COURT_CARDS = [
+      { text: "اتهمت غدراً وظهرت براءتك — خذ 200 جنيه تعويض.", money: 200 },
+      { text: "ربحت سحب الادخار — خذ 100 جنيه من البنك.", money: 100 },
+      { text: "خسرت قضيتك — ادفع 15 جنيه أتعاب محاماة.", money: -15 },
+      { text: "كسرت عمود النور بسيارتك — ادفع 40 جنيه مخالفة.", money: -40 },
+      { text: "ألقيت زبالة في الشارع — ادفع 50 جنيه غرامة.", money: -50 },
+      { text: "شاهد زور — ادفع 100 جنيه أو اذهب للسجن!", money: -100 },
+      { text: "ربحت قضيتك ضد زملائك — خذ 25 جنيه من كل لاعب.", fromAll: 25 },
+      { text: "ضارب في العسكرية — اذهب للسجن فوراً!", goToJail: true },
+      { text: "أنت موقوف بتهمة إقلاق الراحة — ادفع 50 جنيه.", money: -50 },
+      { text: "بطاقة خروج أمان من السجن — احتفظ بها لوقت الحاجة.", jailFree: true },
+      { text: "تذكرة أمان للخروج من السجن — اذهب للسكن حالاً.", jailFree: true },
+      { text: "ادفع تصليحات: 100 جنيه عن كل سوق و50 عن كل استراحة و25 عن كل جراج.", repair: { g:25, r:50, m:100 } }
+    ];
+
+    // Luck Cards (حظك - extracted from uploaded sheet)
+    const LUCK_CARDS = [
+      { text: "أنت محظوظ! ربحت جائزة اليانصيب — خذ 250 جنيه.", money: 250 },
+      { text: "حظك من السماء! رزقت بطفل جميل — خذ 50 جنيه من كل لاعب.", fromAll: 50 },
+      { text: "عيد الميلاد — خذ من كل لاعب 20 جنيه.", fromAll: 20 },
+      { text: "أنت مخلص ووطني — كشفك لقيام المستغل كسبك 50 جنيه.", money: 50 },
+      { text: "ربحت سحب الادخار من البنك — خذ 150 جنيه.", money: 150 },
+      { text: "حبسك الحبيب — اقبض 400 جنيه حوالة لتكمل تعليمك.", money: 400 },
+      { text: "حصلت على إجازة مع عائلتك — ادفع 200 جنيه مصاريف السفر.", money: -200 },
+      { text: "تستحق أربع أطفال — ادفع 25 جنيه عن كل عقار/مبنى.", repair: { g:25, r:25, m:25 } },
+      { text: "انتبه! سافرت إلى أوروبا — ادفع 150 جنيه.", money: -150 },
+      { text: "تبرع للأعمال الخيرية — ادفع 50 جنيه.", money: -50 },
+      { text: "تقدّم إلى «البداية» واقبض 200 جنيه.", goTo: 0, bonus: 200 },
+      { text: "حظك سيئ — ادفع 100 جنيه رسوم.", money: -100 }
+    ];
+
+    const PLAYER_COLORS = ["#e11d48", "#0284c7", "#16a34a", "#9333ea", "#ea580c", "#0f172a"];
+    const PLAYER_EMOJIS = ["🚗", "🚌", "🚕", "🏎️", "🚀", "🛵"];
+
+    let setupNames = ["حسام", "كرولس"];
+    let state = {
+      players: [],
+      owners: {},     // tileId -> playerIndex
+      buildings: {},  // tileId -> 0(none), 1(جراج), 2(استراحة), 3(سوق)
+      turn: 0,
+      hasRolled: false,
+      doublesCount: 0
+    };
+
+    // =====================================================
+    // SETUP UI
+    // =====================================================
+    function renderSetup() {
+      const list = document.getElementById("setupPlayersList");
+      list.innerHTML = "";
+      setupNames.forEach((n, i) => {
+        const div = document.createElement("div");
+        div.className = "player-setup-row";
+        div.innerHTML = `<span style="font-size:1.3rem;">${PLAYER_EMOJIS[i]}</span>
+          <input type="text" value="${n}" data-i="${i}" placeholder="اسم اللاعب ${i+1}" maxlength="18" />`;
+        div.querySelector("input").oninput = e => setupNames[i] = e.target.value;
+        list.appendChild(div);
+      });
+    }
+    renderSetup();
+    document.getElementById("notesBanner").innerHTML = DENOMS.slice().reverse().map(d => noteHtml(d)).join("");
+    document.getElementById("addPlayerBtn").onclick = () => {
+      if (setupNames.length >= 4) return toast("الحد الأقصى 4 لاعبين");
+      setupNames.push(`لاعب ${setupNames.length + 1}`);
+      renderSetup();
+    };
+    document.getElementById("removePlayerBtn").onclick = () => {
+      if (setupNames.length <= 2) return toast("أقل عدد لاعبين هو 2");
+      setupNames.pop();
+      renderSetup();
+    };
+
+    document.getElementById("startBankBtn").onclick = () => {
+      state.players = setupNames.map((n, i) => ({
+        id: i,
+        name: (n || `لاعب ${i+1}`).trim(),
+        emoji: PLAYER_EMOJIS[i],
+        color: PLAYER_COLORS[i],
+        money: 1500,
+        pos: 0,
+        inJail: false,
+        jailFree: 0,
+        bankrupt: false
+      }));
+      state.owners = {};
+      state.buildings = {};
+      state.turn = 0;
+      state.hasRolled = false;
+      state.doublesCount = 0;
+      document.getElementById("setupScreen").classList.add("hidden");
+      document.getElementById("gameScreen").classList.remove("hidden");
+      document.getElementById("eventLog").innerHTML = "";
+      logEvent("🎮 بدأت اللعبة! كل لاعب معاه 1500 جنيه (شاملة فئة 200 جنيه الجديدة).");
+      renderAll();
+      beep(523, 0.14); setTimeout(() => beep(659, 0.18), 110);
+    };
+
+    // =====================================================
+    // RENDERING
+    // =====================================================
+    function logEvent(msg) {
+      const box = document.getElementById("eventLog");
+      const d = document.createElement("div");
+      d.textContent = msg;
+      box.prepend(d);
+    }
+
+    function renderAll() {
+      // HUD
+      const hud = document.getElementById("playersHud");
+      hud.innerHTML = "";
+      state.players.forEach((p, idx) => {
+        const myProps = Object.entries(state.owners).filter(([,o]) => o === idx).map(([tid]) => TILES[tid].name);
+        const card = document.createElement("div");
+        card.className = "p-card" + (idx === state.turn ? " active" : "") + (p.bankrupt ? " bankrupt" : "");
+        card.innerHTML = `
+          <div class="p-name">
+            <span><span style="color:${p.color};">●</span> ${p.emoji} ${p.name}</span>
+            <span style="font-size:0.75rem;">${p.inJail ? "🔒 سجن" : ""} ${p.jailFree ? "🎫×"+p.jailFree : ""}</span>
+          </div>
+          <div class="p-money">${p.money} جنيه</div>
+          <div class="p-props">${p.bankrupt ? "مفلس" : (myProps.length ? "أراضي: " + myProps.join("، ") : "لا يملك أراضي")}</div>
+        `;
+        hud.appendChild(card);
+      });
+
+      const cur = state.players[state.turn];
+      document.getElementById("turnIndicator").textContent = `دور: ${cur.emoji} ${cur.name}`;
+      document.getElementById("rollDiceBtn").classList.toggle("hidden", state.hasRolled);
+      document.getElementById("endTurnBtn").classList.toggle("hidden", !state.hasRolled);
+
+      // Board tiles
+      const board = document.getElementById("board");
+      board.querySelectorAll(".tile").forEach(el => el.remove());
+
+      TILES.forEach(t => {
+        const el = document.createElement("div");
+        let cls = "tile";
+        if (t.type === "go" || t.type === "jail" || t.type === "club") cls += " t-corner";
+        if (t.type === "court") cls += " t-court";
+        if (t.type === "luck") cls += " t-luck";
+        if (t.type === "station") cls += " t-special";
+        el.className = cls;
+        el.style.gridRow = t.row;
+        el.style.gridColumn = t.col;
+
+        const bar = t.group ? `<div class="t-bar" style="background:${t.group};"></div>` : "";
+        const ownerIdx = state.owners[t.id];
+        const ownerBar = ownerIdx !== undefined ? `<div class="t-owner" style="background:${state.players[ownerIdx].color};"></div>` : "";
+        const bldLvl = state.buildings[t.id] || 0;
+        const bldIcons = bldLvl === 1 ? "🏠" : (bldLvl === 2 ? "🏡" : (bldLvl === 3 ? "🏬" : ""));
+        const tokensHere = state.players.filter(p => !p.bankrupt && p.pos === t.id).map(p => `<span title="${p.name}">${p.emoji}</span>`).join("");
+
+        el.innerHTML = `
+          ${bar}
+          <div class="t-name">${t.icon ? t.icon + " " : ""}${t.name}</div>
+          <div class="t-bld">${bldIcons}</div>
+          <div class="t-tokens">${tokensHere}</div>
+          <div class="t-price">${t.price ? t.price + " ج" : ""}</div>
+          ${ownerBar}
+        `;
+        el.onclick = () => showTileInfo(t);
+        board.appendChild(el);
+      });
+    }
+
+    function openModal(html) {
+      document.getElementById("modalBody").innerHTML = html;
+      document.getElementById("modalBackdrop").classList.remove("hidden");
+    }
+    function closeModal() {
+      document.getElementById("modalBackdrop").classList.add("hidden");
+    }
+
+    function showTileInfo(t) {
+      if (t.type === "city") {
+        const owner = state.owners[t.id] !== undefined ? state.players[state.owners[t.id]].name : "البنك (متاحة للشراء)";
+        const lvl = state.buildings[t.id] || 0;
+        openModal(`
+          <div class="deed-header" style="background:${t.group};">${t.name}</div>
+          <table class="deed-table">
+            <tr><td>سعر الأرض</td><td>${t.price} جنيه</td></tr>
+            <tr><td>إيجار المرور</td><td>${t.rent} جنيه</td></tr>
+            <tr><td>مع جراج (🏠)</td><td>${t.garage} جنيه</td></tr>
+            <tr><td>مع استراحة (🏡)</td><td>${t.rest} جنيه</td></tr>
+            <tr><td>مع سوق (🏬)</td><td>${t.market} جنيه</td></tr>
+            <tr><td>تكلفة البناء</td><td>${t.buildCost} جنيه</td></tr>
+            <tr><td>المالك</td><td>${owner}</td></tr>
+            <tr><td>المبنى الحالي</td><td>${["لا يوجد","جراج","استراحة","سوق"][lvl]}</td></tr>
+          </table>
+          <button class="btn btn-outline" onclick="closeModal()">إغلاق</button>
+        `);
+      } else {
+        openModal(`
+          <h3>${t.icon || ""} ${t.name}</h3>
+          <p style="font-weight:700; color:#475569;">${t.price ? "سعرها: " + t.price + " جنيه" : (t.desc || "خانة خاصة")}</p>
+          <button class="btn btn-outline" onclick="closeModal()">إغلاق</button>
+        `);
+      }
+    }
+
+    // =====================================================
+    // GAME LOGIC
+    // =====================================================
+    function addMoney(player, delta) {
+      player.money += delta;
+      if (player.money < 0 && !player.bankrupt) {
+        player.bankrupt = true;
+        Object.keys(state.owners).forEach(tid => {
+          if (state.owners[tid] === player.id) {
+            delete state.owners[tid];
+            delete state.buildings[tid];
+          }
+        });
+        logEvent(`💥 ${player.name} أعلن إفلاسه وخسر كل أملاكه!`);
+        checkWinner();
+      }
+    }
+
+    function checkWinner() {
+      const alive = state.players.filter(p => !p.bankrupt);
+      if (alive.length === 1) {
+        const w = alive[0];
+        beep(784, 0.25); setTimeout(() => beep(1046, 0.4), 180);
+        openModal(`
+          <h2 style="color:#16a34a;">🏆 مبروك للفائز!</h2>
+          <div style="font-size:2.5rem;">${w.emoji}</div>
+          <h3>${w.name}</h3>
+          <p style="font-weight:900;">الرصيد النهائي: ${w.money} جنيه</p>
+          <button class="btn btn-primary" onclick="location.reload()">🔄 لعبة جديدة</button>
+        `);
+      }
+    }
+
+    document.getElementById("rollDiceBtn").onclick = () => {
+      const p = state.players[state.turn];
+      if (p.bankrupt) return nextTurn();
+
+      const d1 = 1 + Math.floor(Math.random() * 6);
+      const d2 = 1 + Math.floor(Math.random() * 6);
+      const sum = d1 + d2;
+      const isDouble = d1 === d2;
+
+      const el1 = document.getElementById("die1");
+      const el2 = document.getElementById("die2");
+      el1.textContent = d1; el2.textContent = d2;
+      el1.classList.remove("roll"); el2.classList.remove("roll");
+      void el1.offsetWidth;
+      el1.classList.add("roll"); el2.classList.add("roll");
+      beep(420, 0.08, "square");
+
+      if (p.inJail) {
+        if (isDouble) {
+          p.inJail = false;
+          logEvent(`🔓 ${p.name} جاب دبل (${d1}+${d2}) وخرج من السجن!`);
+        } else if (p.jailFree > 0) {
+          p.jailFree--;
+          p.inJail = false;
+          logEvent(`🎫 ${p.name} استخدم بطاقة الخروج من السجن!`);
+        } else {
+          state.hasRolled = true;
+          logEvent(`🔒 ${p.name} محبوس وجاب (${d1}+${d2}) — يستنى الدور الجاي.`);
+          renderAll();
+          return;
+        }
+      }
+
+      if (isDouble) {
+        state.doublesCount++;
+        if (state.doublesCount >= 3) {
+          p.pos = 8; // Jail
+          p.inJail = true;
+          state.doublesCount = 0;
+          state.hasRolled = true;
+          logEvent(`🚨 ${p.name} جاب 3 دبل ورا بعض ودخل سجن الحظ!`);
+          renderAll();
+          return;
+        }
+      } else {
+        state.doublesCount = 0;
+        state.hasRolled = true;
+      }
+
+      const oldPos = p.pos;
+      p.pos = (p.pos + sum) % TILES.length;
+      if (p.pos < oldPos) {
+        addMoney(p, 200);
+        logEvent(`💵 ${p.name} مر على البداية وقبض 200 جنيه (ورقة 200ج جديدة)!`);
+        beep(660, 0.14);
+      }
+
+      logEvent(`🎲 ${p.name} رمى ${d1}+${d2} (${sum}) ووقف على «${TILES[p.pos].name}»`);
+      renderAll();
+      handleLanding(p, TILES[p.pos]);
+    };
+
+    function handleLanding(p, t) {
+      if (t.type === "city" || t.type === "station" || t.type === "club") {
+        const ownerIdx = state.owners[t.id];
+        if (ownerIdx === undefined) {
+          if (p.money >= t.price) {
+            openModal(`
+              <div class="deed-header" style="background:${t.group || '#15803d'};">${t.icon || ""} ${t.name}</div>
+              <p style="font-weight:800;">متاحة للشراء بمبلغ <strong>${t.price} جنيه</strong></p>
+              <p style="font-size:0.85rem; color:#64748b;">رصيدك الحالي: ${p.money} جنيه</p>
+              <div class="row" style="justify-content:center;">
+                <button class="btn btn-success" id="buyTileBtn">✅ اشتري</button>
+                <button class="btn btn-outline" onclick="closeModal()">سيبها</button>
+              </div>
+            `);
+            document.getElementById("buyTileBtn").onclick = () => {
+              addMoney(p, -t.price);
+              state.owners[t.id] = p.id;
+              state.buildings[t.id] = 0;
+              logEvent(`🏡 ${p.name} اشترى «${t.name}» بـ ${t.price} جنيه.`);
+              beep(580, 0.12);
+              closeModal();
+              renderAll();
+            };
+          } else {
+            toast(`رصيدك مش كافي لشراء ${t.name}`);
+          }
+        } else if (ownerIdx !== p.id) {
+          const owner = state.players[ownerIdx];
+          const lvl = state.buildings[t.id] || 0;
+          let rent = t.rent || 0;
+          if (t.type === "city") rent = [t.rent, t.garage, t.rest, t.market][lvl];
+          if (rent > 0) {
+            addMoney(p, -rent);
+            addMoney(owner, rent);
+            logEvent(`💸 ${p.name} دفع إيجار ${rent} جنيه لـ ${owner.name} (${t.name}).`);
+            toast(`دفعت ${rent}ج إيجار لـ ${owner.name}`);
+            beep(260, 0.15, "sawtooth");
+            renderAll();
+          }
+        }
+      } else if (t.type === "court" || t.type === "luck") {
+        const pool = t.type === "court" ? COURT_CARDS : LUCK_CARDS;
+        const card = pool[Math.floor(Math.random() * pool.length)];
+        const cls = t.type === "court" ? "card-court" : "card-luck";
+        const title = t.type === "court" ? "⚖️ بطاقة محكمة" : "🎲 بطاقة حظك";
+        openModal(`
+          <h3>${title}</h3>
+          <div class="card-drawn ${cls}">${card.text}</div>
+          <button class="btn btn-primary" id="applyCardBtn">تنفيذ</button>
+        `);
+        document.getElementById("applyCardBtn").onclick = () => {
+          if (card.money) addMoney(p, card.money);
+          if (card.fromAll) {
+            state.players.forEach(o => {
+              if (!o.bankrupt && o.id !== p.id) {
+                addMoney(o, -card.fromAll);
+                addMoney(p, card.fromAll);
+              }
+            });
+          }
+          if (card.jailFree) p.jailFree++;
+          if (card.goToJail) { p.pos = 8; p.inJail = true; state.hasRolled = true; }
+          if (card.goTo !== undefined) { p.pos = card.goTo; if (card.bonus) addMoney(p, card.bonus); }
+          if (card.repair) {
+            let cost = 0;
+            Object.entries(state.owners).forEach(([tid, oid]) => {
+              if (oid === p.id) {
+                const lvl = state.buildings[tid] || 0;
+                if (lvl === 1) cost += card.repair.g;
+                if (lvl === 2) cost += card.repair.r;
+                if (lvl === 3) cost += card.repair.m;
+              }
+            });
+            if (cost > 0) addMoney(p, -cost);
+          }
+          logEvent(`${title}: ${p.name} — ${card.text}`);
+          closeModal();
+          renderAll();
+        };
+      }
+    }
+
+    function nextTurn() {
+      state.hasRolled = false;
+      state.doublesCount = 0;
+      let tries = 0;
+      do {
+        state.turn = (state.turn + 1) % state.players.length;
+        tries++;
+      } while (state.players[state.turn].bankrupt && tries <= state.players.length);
+      renderAll();
+    }
+    document.getElementById("endTurnBtn").onclick = nextTurn;
+
+    document.getElementById("managePropsBtn").onclick = () => {
+      const p = state.players[state.turn];
+      const mine = Object.entries(state.owners).filter(([,o]) => o === p.id).map(([tid]) => TILES[Number(tid)]);
+      if (mine.length === 0) return toast("لسه معندكش أراضي");
+      const rows = mine.map(t => {
+        const lvl = state.buildings[t.id] || 0;
+        const canBuild = t.type === "city" && lvl < 3 && p.money >= t.buildCost;
+        const nextName = ["جراج", "استراحة", "سوق"][lvl] || "مكتمل";
+        return `<div style="display:flex; justify-content:space-between; align-items:center; padding:8px; border-bottom:1px solid #e2e8f0;">
+          <div style="text-align:right;">
+            <strong>${t.name}</strong><br><span style="font-size:0.75rem; color:#64748b;">المبنى: ${["لا يوجد","جراج","استراحة","سوق"][lvl]}</span>
+          </div>
+          ${canBuild ? `<button class="btn btn-success btn-sm" onclick="buildOn(${t.id})">بناء ${nextName} (${t.buildCost}ج)</button>` : `<span style="font-size:0.75rem; color:#64748b;">${lvl>=3?"مكتمل":"-"}</span>`}
+        </div>`;
+      }).join("");
+      openModal(`<h3>🏗️ ممتلكات ${p.name}</h3><div>${rows}</div><button class="btn btn-outline" style="margin-top:10px;" onclick="closeModal()">إغلاق</button>`);
+    };
+
+    window.buildOn = function(tileId) {
+      const p = state.players[state.turn];
+      const t = TILES[tileId];
+      const lvl = state.buildings[tileId] || 0;
+      if (lvl >= 3 || p.money < t.buildCost) return;
+      addMoney(p, -t.buildCost);
+      state.buildings[tileId] = lvl + 1;
+      const bName = ["", "جراج", "استراحة", "سوق"][lvl + 1];
+      logEvent(`🏗️ ${p.name} بنى ${bName} في «${t.name}» بـ ${t.buildCost} جنيه.`);
+      beep(680, 0.14);
+      closeModal();
+      renderAll();
+    };
+
+    document.getElementById("showWalletBtn").onclick = () => {
+      const p = state.players[state.turn];
+      openModal(`
+        <h3>💵 محفظة ${p.emoji} ${p.name}</h3>
+        <div style="font-size:1.5rem; font-weight:900; color:#15803d; margin:8px 0;">${p.money} جنيه</div>
+        ${starterWalletHtml(p.money)}
+        <button class="btn btn-outline" style="margin-top:12px;" onclick="closeModal()">إغلاق</button>
+      `);
+    };
+  </script>
+</body>
+</html>
