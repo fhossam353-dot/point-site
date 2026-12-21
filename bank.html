@@ -265,7 +265,7 @@
     .rank-row { display: flex; justify-content: space-between; padding: 8px 10px; border-radius: 10px; margin: 4px 0; background: #f8fafc; font-weight: 800; }
     .rank-row.first { background: #fef9c3; border: 2px solid #eab308; }
     .rank-row.last { background: #fee2e2; }
-    .token-pop { animation: pop .25s ease; display: inline-block; }
+    .token-pop { animation: pop .35s ease; display: inline-block; }
     @keyframes pop { from { transform: scale(1.6); } to { transform: scale(1); } }
 
     /* ===================== تصميم جديد: موبايل بالطول وبالعرض ===================== */
@@ -375,6 +375,7 @@
       <div class="row">
         <button class="btn btn-outline btn-sm" id="rulesBtn">📜 القواعد</button>
         <button class="btn btn-outline btn-sm" id="soundBtn">🔊 صوت</button>
+        <button class="btn btn-outline btn-sm" id="speedBtn">🐢 بطيء</button>
         <a href="./" class="btn btn-outline btn-sm" style="text-decoration:none;">🏠 الألعاب</a>
       </div>
     </div>
@@ -473,6 +474,13 @@
   const soundBtn = document.getElementById("soundBtn");
   function paintSound() { soundBtn.textContent = soundOn ? "🔊 صوت" : "🔇 صامت"; }
   paintSound();
+  // سرعة حركة العربية (بتتحفظ على كل جهاز)
+  let fastMove = localStorage.getItem("bank_speed") === "fast";
+  const speedBtn = document.getElementById("speedBtn");
+  function paintSpeed() { speedBtn.textContent = fastMove ? "⚡ سريع" : "🐢 بطيء"; }
+  paintSpeed();
+  speedBtn.onclick = () => { fastMove = !fastMove; localStorage.setItem("bank_speed", fastMove ? "fast" : "slow"); paintSpeed(); toast(fastMove ? "العربية هتمشي بسرعة" : "العربية هتمشي على مهلها"); };
+  const stepDelay = () => fastMove ? 140 : 480;
   soundBtn.onclick = () => { soundOn = !soundOn; localStorage.setItem("bank_sound", soundOn ? "on" : "off"); paintSound(); };
 
   function toast(msg) {
@@ -758,7 +766,7 @@
       p.pos = (p.pos + 1) % N;
       if (p.pos === 0) passStart(p);
       renderBoard(p.pos); save(); beep(300 + (k % 5) * 40, 0.03, "square", 0.03);
-      await sleep(steps > 14 ? 90 : 150);
+      await sleep(stepDelay());
     }
   }
   async function moveTo(p, target) { // لقدّام لحد الخانة
@@ -766,7 +774,7 @@
     await stepForward(p, steps);
   }
   async function stepBack(p, steps) {
-    for (let k = 0; k < steps; k++) { p.pos = (p.pos - 1 + N) % N; renderBoard(p.pos); save(); await sleep(150); }
+    for (let k = 0; k < steps; k++) { p.pos = (p.pos - 1 + N) % N; renderBoard(p.pos); save(); await sleep(stepDelay()); }
   }
   async function goJail(p) {
     if (p.jailFree > 0) {
