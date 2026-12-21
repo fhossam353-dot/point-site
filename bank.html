@@ -245,57 +245,91 @@
       background: #0f172a; color: #fff; padding: 9px 18px; border-radius: 999px;
       font-weight: 800; font-size: 0.88rem; z-index: 10000;
     }
+      .board { direction: ltr; grid-template-columns: repeat(11, minmax(64px, 1fr)); grid-template-rows: repeat(8, minmax(74px, 1fr)); min-width: 760px; }
+    .board-center { grid-column: 2 / 11; grid-row: 2 / 8; direction: rtl; }
+    .tile { direction: rtl; }
+    .tile.mort { filter: grayscale(.85); }
+    .tile.mort::after { content: "مرهونة"; position: absolute; inset: auto 0 18px 0; font-size: .6rem; color: #b91c1c; font-weight: 900; }
+    .tile.hl { outline: 3px solid #e11d48; z-index: 4; }
+    .t-either { background: linear-gradient(135deg, #fee2e2 50%, #dbeafe 50%); color: #1e293b; }
+    .t-bus { background: #e0f2fe; }
+    .decks { display: flex; gap: 10px; justify-content: center; }
+    .deck { width: 74px; height: 50px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: .8rem; box-shadow: 3px 3px 0 rgba(0,0,0,.25), 6px 6px 0 rgba(0,0,0,.12); border: 2px solid #1f2937; }
+    .deck.luck { background: #fecaca; color: #991b1b; }
+    .deck.court { background: #bfdbfe; color: #1e3a8a; }
+    .p-card .p-tags { font-size: .72rem; font-weight: 800; color: #7c3aed; min-height: 1em; }
+    .prop-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; padding: 8px 4px; border-bottom: 1px solid #e2e8f0; text-align: right; }
+    .prop-row .acts { display: flex; flex-wrap: wrap; gap: 4px; justify-content: flex-end; }
+    .modal { max-height: 88vh; overflow-y: auto; }
+    .modal select, .modal input[type=number] { padding: 8px; border-radius: 10px; border: 2px solid #cbd5e1; font-weight: 800; font-size: .95rem; }
+    .rank-row { display: flex; justify-content: space-between; padding: 8px 10px; border-radius: 10px; margin: 4px 0; background: #f8fafc; font-weight: 800; }
+    .rank-row.first { background: #fef9c3; border: 2px solid #eab308; }
+    .rank-row.last { background: #fee2e2; }
+    .token-pop { animation: pop .25s ease; display: inline-block; }
+    @keyframes pop { from { transform: scale(1.6); } to { transform: scale(1); } }
   </style>
 </head>
 <body>
   <div class="app">
     <div class="header">
-      <h1>🎲 بنك الحظ — لمة الصحاب</h1>
+      <h1>🏦 بنك الحظ — لمة الصحاب</h1>
       <div class="row">
+        <button class="btn btn-outline btn-sm" id="rulesBtn">📜 القواعد</button>
         <button class="btn btn-outline btn-sm" id="soundBtn">🔊 صوت</button>
         <a href="./" class="btn btn-outline btn-sm" style="text-decoration:none;">🏠 الألعاب</a>
       </div>
     </div>
 
-    <!-- Money Denominations Banner (with NEW 200 EGP) -->
     <div class="card" style="padding:10px; text-align:center;">
-      <div style="font-size:0.84rem; font-weight:900; color:#475569;">💵 فئات فلوس البنك (رصيد البداية لكل لاعب: 1500 جنيه)</div>
+      <div style="font-size:0.84rem; font-weight:900; color:#475569;">💵 فلوس البنك — كل لاعب بياخد 1200 جنيه، وكل ما يعدّي على البداية بياخد 250</div>
       <div class="notes-strip" id="notesBanner"></div>
     </div>
 
-    <!-- SETUP SCREEN -->
     <div id="setupScreen" class="card">
-      <h3 style="margin:0 0 10px;">إعداد اللاعبين (من 2 إلى 4 لاعبين على نفس الجهاز)</h3>
-      <div id="setupPlayersList"></div>
-      <div class="row" style="margin-top:8px;">
-        <button class="btn btn-outline btn-sm" id="addPlayerBtn">➕ إضافة لاعب</button>
-        <button class="btn btn-outline btn-sm" id="removePlayerBtn">➖ حذف لاعب</button>
-      </div>
-      <div class="row" style="margin-top:12px;">
-        <button class="btn btn-primary" id="startBankBtn" style="width:100%; font-size:1.05rem;">🚀 ابدأ لعبة بنك الحظ</button>
+      <h3 style="margin:0 0 10px;">🌐 العب أونلاين مع صحابك (من 2 لـ 4)</h3>
+      <div class="row"><input id="myName" type="text" maxlength="18" placeholder="اسمك" style="flex:1; padding:10px; border-radius:10px; border:2px solid #cbd5e1; font-weight:800;" /></div>
+      <div class="row" style="margin-top:10px;"><button class="btn btn-primary" id="createRoomBtn" style="flex:1;">➕ اعمل غرفة جديدة</button></div>
+      <div class="row" style="margin-top:10px;">
+        <input id="joinCode" type="text" maxlength="4" placeholder="كود الغرفة" style="flex:1; padding:10px; border-radius:10px; border:2px solid #cbd5e1; font-weight:900; text-transform:uppercase; letter-spacing:3px; text-align:center;" />
+        <button class="btn btn-success" id="joinRoomBtn">🚪 ادخل</button>
       </div>
     </div>
 
-    <!-- GAME SCREEN -->
+    <div id="lobbyScreen" class="card hidden" style="text-align:center;">
+      <div style="font-weight:800; color:#475569;">كود الغرفة</div>
+      <div id="roomCodeBig" style="font-size:2.4rem; font-weight:900; letter-spacing:6px; color:#7c3aed;">----</div>
+      <button class="btn btn-outline btn-sm" id="copyLinkBtn">🔗 انسخ لينك الغرفة</button>
+      <div id="lobbyPlayers" style="margin:12px 0; text-align:right;"></div>
+      <div id="lobbyNote" style="font-weight:800; color:#64748b; margin-bottom:10px;"></div>
+      <div class="row" style="justify-content:center;">
+        <button class="btn btn-primary hidden" id="startBankBtn" style="font-size:1.05rem;">💵 وزّع الفلوس وابدأ</button>
+        <button class="btn btn-outline" id="leaveRoomBtn">🚪 اخرج</button>
+      </div>
+    </div>
+
     <div id="gameScreen" class="hidden">
       <div class="card" style="padding:10px;">
         <div class="players-grid" id="playersHud"></div>
       </div>
-
       <div class="board-wrap">
         <div class="board" id="board">
           <div class="board-center">
             <div class="center-title">🏦 بنك الحظ</div>
+            <div class="decks"><div class="deck luck">🎲 حظك</div><div class="deck court">⚖️ محاكمة</div></div>
+            <div style="font-size:.75rem; font-weight:800; color:#64748b;">غرفة <span id="gameRoomCode"></span></div>
             <div style="font-weight:900; font-size:0.95rem;" id="turnIndicator">دور: ---</div>
+            <div style="font-size:.8rem; font-weight:800; color:#7c3aed;" id="waitNote"></div>
             <div class="dice-box">
               <div class="die" id="die1">🎲</div>
               <div class="die" id="die2">🎲</div>
             </div>
             <div class="row" style="justify-content:center;">
-              <button class="btn btn-primary" id="rollDiceBtn">🎲 ارمي النرد</button>
-              <button class="btn btn-success hidden" id="endTurnBtn">⏭️ انهي الدور</button>
-              <button class="btn btn-outline btn-sm" id="managePropsBtn">🏗️ ممتلكاتي</button>
-              <button class="btn btn-outline btn-sm" id="showWalletBtn">💵 فكة محفظتي</button>
+              <button class="btn btn-primary" id="rollDiceBtn">🎲 ارمي الزهر</button>
+              <button class="btn btn-success hidden" id="endTurnBtn">⏭️ خلّص دورك</button>
+              <button class="btn btn-outline btn-sm" id="managePropsBtn">🏗️ مدني</button>
+              <button class="btn btn-outline btn-sm" id="showWalletBtn">💵 فلوسي</button>
+              <button class="btn btn-outline btn-sm" id="endGameBtn">🏁 خلّص الجيم</button>
+              <button class="btn btn-outline btn-sm hidden" id="skipTurnBtn">⏭️ عدّي دوره</button>
             </div>
             <div class="event-log" id="eventLog"></div>
           </div>
@@ -304,549 +338,910 @@
     </div>
   </div>
 
-  <!-- MODAL -->
   <div id="modalBackdrop" class="modal-backdrop hidden">
     <div class="modal" id="modalBody"></div>
   </div>
+  <script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getDatabase, ref, set, get, update, onValue, runTransaction, onDisconnect } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+  const firebaseConfig = {
+    apiKey: "AIzaSyDtNPRK7WpYzPthSYyefpLg6XkXWvVYokA",
+    authDomain: "otobis-complete.firebaseapp.com",
+    databaseURL: "https://otobis-complete-default-rtdb.firebaseio.com",
+    projectId: "otobis-complete",
+    storageBucket: "otobis-complete.firebasestorage.app",
+    messagingSenderId: "949424601746",
+    appId: "1:949424601746:web:388075bd5eb6f27ff3444b"
+  };
+  const db = getDatabase(initializeApp(firebaseConfig));
+  // ===================== صوت =====================
+  let soundOn = localStorage.getItem("bank_sound") !== "off";
+  let audioCtx = null;
+  function beep(freq, dur = 0.08, type = "sine", vol = 0.07) {
+    if (!soundOn) return;
+    try {
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = type; o.frequency.value = freq; g.gain.value = vol;
+      o.connect(g); g.connect(audioCtx.destination); o.start();
+      g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
+      o.stop(audioCtx.currentTime + dur + 0.02);
+    } catch (e) {}
+  }
+  const soundBtn = document.getElementById("soundBtn");
+  function paintSound() { soundBtn.textContent = soundOn ? "🔊 صوت" : "🔇 صامت"; }
+  paintSound();
+  soundBtn.onclick = () => { soundOn = !soundOn; localStorage.setItem("bank_sound", soundOn ? "on" : "off"); paintSound(); };
 
-  <script>
-    // =====================================================
-    // 🔊 SOUND SYNTH
-    // =====================================================
-    let soundOn = true;
-    let audioCtx = null;
-    document.getElementById("soundBtn").onclick = () => {
-      soundOn = !soundOn;
-      document.getElementById("soundBtn").textContent = soundOn ? "🔊 صوت" : "🔇 صامت";
-    };
-    function beep(freq, dur = 0.08, type = "sine", vol = 0.07) {
-      if (!soundOn) return;
-      try {
-        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        const o = audioCtx.createOscillator();
-        const g = audioCtx.createGain();
-        o.type = type; o.frequency.value = freq;
-        g.gain.setValueAtTime(vol, audioCtx.currentTime);
-        g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
-        o.connect(g); g.connect(audioCtx.destination);
-        o.start(); o.stop(audioCtx.currentTime + dur + 0.02);
-      } catch(e){}
-    }
-    function toast(msg) {
-      const t = document.createElement("div");
-      t.className = "toast"; t.textContent = msg;
-      document.body.appendChild(t);
-      setTimeout(() => t.remove(), 2500);
-    }
+  function toast(msg) {
+    const t = document.createElement("div"); t.className = "toast"; t.textContent = msg;
+    document.body.appendChild(t); setTimeout(() => t.remove(), 2200);
+  }
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const fmt = n => Math.round(n).toLocaleString("en-US");
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const r5 = x => Math.ceil(x / 5) * 5;
 
-    // =====================================================
-    // 💵 BANKNOTES (including NEW 200 EGP!)
-    // =====================================================
-    const DENOMS = [500, 200, 100, 50, 20, 5, 1];
-    function breakdownMoney(amount) {
-      let rem = Math.max(0, Math.floor(amount));
-      const res = {};
-      DENOMS.forEach(d => {
-        res[d] = Math.floor(rem / d);
-        rem %= d;
-      });
-      return res;
-    }
-    // Classic 1500 EGP starter wallet using the new 200 EGP note:
-    // 1x500 + 2x200 + 4x100 + 2x50 + 4x20 + 3x5 + 5x1 = 500+400+400+100+80+15+5 = 1500!
-    function noteHtml(d, count) {
-      return `<span class="banknote n-${d}">${count ? `<span class="bn-count">×${count}</span>` : ""}${d===200?'<span class="new-tag">جديد</span>':''}
-        <span class="bn-side"><span class="bn-c">${d}</span><span class="bn-c">🏦</span></span>
-        <span class="bn-oval"><span class="bn-brand">بنك الحظ</span><span class="bn-val">${d}</span></span>
-        <span class="bn-side"><span class="bn-c">🚂</span><span class="bn-c">${d}</span></span></span>`;
-    }
-    function starterWalletHtml(amount) {
-      const b = breakdownMoney(amount);
-      return `<div class="notes-strip">` +
-        DENOMS.filter(d => b[d] > 0).map(d =>
-          noteHtml(d, b[d])
-        ).join("") + `</div>`;
-    }
+  // ===================== الفلوس =====================
+  const DENOMS = [500, 200, 100, 50, 20, 5, 1];
+  function breakdownMoney(amount) {
+    let rem = Math.max(0, Math.floor(amount)); const res = {};
+    DENOMS.forEach(d => { res[d] = Math.floor(rem / d); rem %= d; });
+    return res;
+  }
+  function noteHtml(d, count) {
+    return `<span class="banknote n-${d}">${count ? `<span class="bn-count">×${count}</span>` : ""}
+      <span class="bn-side"><span class="bn-c">${d}</span><span class="bn-c">🏦</span></span>
+      <span class="bn-oval"><span class="bn-brand">بنك الحظ</span><span class="bn-val">${d}</span></span>
+      <span class="bn-side"><span class="bn-c">🚂</span><span class="bn-c">${d}</span></span></span>`;
+  }
+  function walletHtml(amount) {
+    const b = breakdownMoney(amount);
+    return `<div class="notes-strip">` + DENOMS.filter(d => b[d] > 0).map(d => noteHtml(d, b[d])).join("") + `</div>`;
+  }
+  document.getElementById("notesBanner").innerHTML = DENOMS.slice().reverse().map(d => noteHtml(d)).join("");
 
-    // =====================================================
-    // 🗺️ BOARD DATA (30 classic tiles matching the uploaded board & deeds)
-    // =====================================================
-    const TILES = [
-      // Bottom row (right -> left): row 7, cols 9..1
-      { id:0, name:"البداية", type:"go", row:7, col:9, icon:"🚩", desc:"قبض 200 جنيه كل مرور" },
-      { id:1, name:"قطر", type:"city", group:"#1d4ed8", price:150, rent:15, garage:75, rest:375, market:600, buildCost:100, row:7, col:8 },
-      { id:2, name:"الكويت", type:"city", group:"#1d4ed8", price:250, rent:20, garage:125, rest:620, market:925, buildCost:120, row:7, col:7 },
-      { id:3, name:"محكمة", type:"court", icon:"⚖️", row:7, col:6 },
-      { id:4, name:"صنعاء", type:"city", group:"#1d4ed8", price:250, rent:28, garage:125, rest:600, market:900, buildCost:120, row:7, col:5 },
-      { id:5, name:"حظك", type:"luck", icon:"🎲", row:7, col:4 },
-      { id:6, name:"بورسعيد", type:"city", group:"#ca8a04", price:250, rent:20, garage:140, rest:700, market:900, buildCost:120, row:7, col:3 },
-      { id:7, name:"الأقصر", type:"city", group:"#ca8a04", price:200, rent:20, garage:75, rest:400, market:550, buildCost:100, row:7, col:2 },
-      { id:8, name:"سجن الحظ", type:"jail", icon:"🚔", row:7, col:1 },
+  // ===================== القواعد =====================
+  const RULES = {
+    startCash: 1200, passStart: 250,
+    mortgage: 0.5, mortgagedRent: 0.25, unmortgageFee: price => price <= 250 ? 35 : 50,
+    buildingRefund: 0.75, cityToBank: 0.8,
+    clubFee: 150, clubSlots: 2, clubVisit: 20,
+    petrolPrice: 300, petrolRent: 40
+  };
+  const LEVEL_NAMES = ["لا يوجد", "جراج", "استراحة", "سوق"];
+  const LEVEL_ICONS = ["", "🏠", "🏡", "🏬"];
 
-      // Left col (bottom -> top): rows 6..2, col 1
-      { id:9, name:"الخرطوم", type:"city", group:"#ca8a04", price:200, rent:27, garage:120, rest:620, market:850, buildCost:100, row:6, col:1 },
-      { id:10, name:"عمان", type:"city", group:"#ca8a04", price:250, rent:20, garage:120, rest:600, market:850, buildCost:120, row:5, col:1 },
-      { id:11, name:"عدن", type:"city", group:"#1d4ed8", price:180, rent:17, garage:72, rest:380, market:600, buildCost:100, row:4, col:1 },
-      { id:12, name:"محطة بنزين", type:"station", group:"#475569", price:200, rent:40, row:3, col:1, icon:"⛽" },
-      { id:13, name:"الجزائر", type:"city", group:"#1d4ed8", price:300, rent:25, garage:185, rest:850, market:1000, buildCost:150, row:2, col:1 },
+  // ===================== اللوحة (34 خانة بترتيب اللوحة الأصلية) =====================
+  // rent = [مرور، جراج، استراحة، سوق]  cost = [جراج، استراحة، سوق]
+  const C = (n, price, rent, cost) => ({ n, t: "city", price, rent, cost });
+  const TILES = [
+    { n: "البداية", t: "start", icon: "🏁" },
+    C("القدس", 300, [35, 190, 900, 1550], [250, 750, 1000]),
+    C("غزة", 250, [30, 130, 650, 910], [200, 600, 800]),
+    { n: "حظك أو محاكمة", t: "either", icon: "🎲⚖️" },
+    C("بيروت", 300, [32, 180, 850, 1500], [200, 750, 1000]),
+    C("الرياض", 250, [29, 130, 650, 900], [200, 600, 800]),
+    C("بغداد", 250, [28, 120, 600, 850], [200, 600, 800]),
+    { n: "نادي الحظ", t: "club", icon: "⚽" },
+    C("بني غازي", 150, [22, 75, 375, 650], [120, 440, 550]),
+    C("عدن", 100, [17, 77, 280, 600], [100, 310, 450]),
+    { n: "محاكمة", t: "court", icon: "⚖️" },
+    C("البحرين", 90, [15, 60, 200, 480], [80, 150, 250]),
+    { n: "حظك", t: "luck", icon: "🎲" },
+    C("الدار البيضاء", 250, [30, 130, 600, 850], [200, 550, 750]),
+    { n: "محطة بنزين", t: "petrol", icon: "⛽", price: 300 },
+    C("تونس", 200, [25, 120, 600, 800], [165, 260, 490]),
+    C("الجزائر", 300, [35, 185, 850, 1000], [520, 750, 1000]),
+    { n: "الأتوبيس السريع", t: "bus", icon: "🚌" },
+    C("الإسكندرية", 325, [45, 220, 1000, 1700], [300, 850, 1200]),
+    C("حلب", 300, [35, 185, 850, 1500], [250, 750, 1000]),
+    { n: "محاكمة", t: "court", icon: "⚖️" },
+    C("أسوان", 200, [27, 120, 700, 900], [165, 260, 490]),
+    C("دمشق", 350, [50, 250, 1200, 1850], [320, 900, 1250]),
+    C("القاهرة", 450, [55, 320, 1500, 2400], [400, 1200, 1600]),
+    { n: "سجن الحظ", t: "jail", icon: "🚔" },
+    C("الخرطوم", 200, [27, 130, 630, 850], [170, 370, 500]),
+    C("عمان", 250, [30, 120, 600, 850], [200, 550, 750]),
+    C("الأقصر", 200, [30, 75, 100, 150], [150, 550, 750]),
+    C("بورسعيد", 250, [30, 140, 700, 900], [210, 550, 800]),
+    { n: "حظك", t: "luck", icon: "🎲" },
+    C("صنعاء", 250, [28, 125, 600, 900], [200, 550, 750]),
+    { n: "محاكمة", t: "court", icon: "⚖️" },
+    C("الكويت", 250, [30, 125, 620, 925], [230, 600, 820]),
+    C("قطر", 150, [20, 75, 275, 600], [120, 260, 480])
+  ];
+  const N = TILES.length, JAIL = 24;
+  const GROUPS = [
+    { c: "#33406a", n: "الكحلي", t: [1, 2] },
+    { c: "#d7262d", n: "الأحمر", t: [4, 5, 6] },
+    { c: "#1f8fe0", n: "الأزرق", t: [8, 9, 11] },
+    { c: "#1f9d4a", n: "الأخضر", t: [13, 15, 16] },
+    { c: "#e0567a", n: "الوردي", t: [18, 19] },
+    { c: "#0f6b3a", n: "الزيتي", t: [21, 22, 23] },
+    { c: "#7a1f2b", n: "النبيتي", t: [25, 26, 28] },
+    { c: "#bfb59c", n: "الأبيض", t: [27] },
+    { c: "#e2bb12", n: "الأصفر", t: [30, 32, 33] }
+  ];
+  const GROUP_OF = {}; GROUPS.forEach(g => g.t.forEach(i => GROUP_OF[i] = g));
+  // مكان كل خانة على الجريد (11 عمود × 8 صفوف) — البداية تحت شمال والسهم طالع لفوق
+  function gridPos(i) {
+    if (i === 0) return [8, 1];
+    if (i <= 6) return [8 - i, 1];
+    if (i === 7) return [1, 1];
+    if (i <= 16) return [1, i - 6];
+    if (i === 17) return [1, 11];
+    if (i <= 23) return [i - 16, 11];
+    if (i === 24) return [8, 11];
+    return [8, 35 - i];
+  }
 
-      // Top row (left -> right): row 1, cols 1..9
-      { id:14, name:"نادي الحظ", type:"club", group:"#15803d", price:150, rent:0, row:1, col:1, icon:"🎟️" },
-      { id:15, name:"الرياض", type:"city", group:"#16a34a", price:260, rent:29, garage:130, rest:650, market:800, buildCost:130, row:1, col:2 },
-      { id:16, name:"بيروت", type:"city", group:"#16a34a", price:320, rent:33, garage:180, rest:850, market:1500, buildCost:150, row:1, col:3 },
-      { id:17, name:"بغداد", type:"city", group:"#16a34a", price:240, rent:18, garage:120, rest:600, market:850, buildCost:120, row:1, col:4 },
-      { id:18, name:"حظك", type:"luck", icon:"🎲", row:1, col:5 },
-      { id:19, name:"البحرين", type:"city", group:"#dc2626", price:160, rent:15, garage:60, rest:300, market:480, buildCost:90, row:1, col:6 },
-      { id:20, name:"بني غازي", type:"city", group:"#dc2626", price:180, rent:22, garage:75, rest:375, market:650, buildCost:100, row:1, col:7 },
-      { id:21, name:"الدار البيضاء", type:"city", group:"#dc2626", price:220, rent:20, garage:120, rest:600, market:850, buildCost:110, row:1, col:8 },
-      { id:22, name:"القطار", type:"station", group:"#475569", price:200, rent:40, row:1, col:9, icon:"🚂" },
+  // ===================== الكروت =====================
+  const CARDS = {
+    luck: [
+      { text: "حظك من السما — رُزقت بمولود جديد", sub: "خد 50 جنيه من كل لاعب", fx: { k: "eachPays", v: 50 } },
+      { text: "ربحت جائزة الإذاعة", sub: "اختار تروح عمان أو دمشق، وخد 100 جنيه من البنك", fx: { k: "radio", v: 100, to: [26, 22] } },
+      { text: "ربحت سحب الادخار", sub: "خد 150 جنيه، أو خد مدينة فاضية تمنها مش أكتر من 150 جنيه", fx: { k: "saving", v: 150, max: 150 } },
+      { text: "عيد ميلادك", sub: "خد 30 جنيه من كل لاعب", fx: { k: "eachPays", v: 30 } },
+      { text: "إنت وطني مخلص — ربحت جائزة «كيف تخدم أمتك»", sub: "خد 50 جنيه من البنك", fx: { k: "money", v: 50 } },
+      { text: "إنت داهية — عرفت تقنع حماتك بالسفر", sub: "خد 100 جنيه مصاريف السفر", fx: { k: "money", v: 100 } },
+      { text: "البنك هيدفع عنك الدفعة الجاية", sub: "الكارت معاك للدفعة الجاية بس", fx: { k: "shield" } },
+      { text: "حماتك بتحبك — بعتتلك 100 جنيه حوالة", sub: "روح البحرين عشان تقبضها", fx: { k: "goGet", to: 11, v: 100 } },
+      { text: "إنت بتحب الحاجات الحلوة", sub: "ادفع 50 جنيه تمن لبس جديد و50 جنيه كمان لأسرتك", fx: { k: "money", v: -100 } },
+      { text: "إنت هادي وبتحب أسرتك", sub: "ادفع 150 جنيه فواتير خياطة لمراتك", fx: { k: "money", v: -150 } },
+      { text: "إنت كتير الهزار", sub: "ادفع 100 جنيه عن اللي عملته بهزارك", fx: { k: "money", v: -100 } },
+      { text: "عندك 4 أطفال", sub: "ادفع 25 جنيه عن كل طفل مصاريف مدرسة", fx: { k: "money", v: -100 } },
+      { text: "حصل تصادم بعربيتك", sub: "ادفع 100 جنيه تعويض", fx: { k: "money", v: -100 } },
+      { text: "حصل تصادم بعربيتك المؤمَّن عليها", sub: "التأمين بيدفعلك 200 جنيه، وارجع 5 خانات لورا", fx: { k: "insured", v: 200, back: 5 } },
+      { text: "اتقدّم 4 خانات", sub: "ومتدفعش غير نص الإيجار لصاحب المدينة", fx: { k: "halfAhead", v: 4 } }
+    ],
+    court: [
+      { text: "اتّهموك غدر وظهرت براءتك", sub: "خد 200 جنيه تعويض", fx: { k: "money", v: 200 } },
+      { text: "بطاقة أمان للخروج من السجن", sub: "معاك لحد ما تحتاجها", fx: { k: "jailFree" } },
+      { text: "ربحت سحب الادخار", sub: "خد 100 جنيه من البنك", fx: { k: "money", v: 100 } },
+      { text: "روح السجن حالًا!", sub: "على سجن الحظ على طول", fx: { k: "jail" } },
+      { text: "البنك بيدفعلك 20 جنيه", sub: "عن كل جراج أو استراحة أو سوق عندك", fx: { k: "perBuild", v: 20 } },
+      { text: "خسرت قضيتك", sub: "ادفع 50 جنيه أتعاب محاماة", fx: { k: "money", v: -50 } },
+      { text: "ادفع تصليحات", sub: "50 جنيه عن كل سوق، و100 عن كل استراحة، و25 عن كل جراج", fx: { k: "repairs", v: [25, 100, 50] } },
+      { text: "خد 50 جنيه من أصحاب المدن دي", sub: "بيروت — الكويت — صنعاء", fx: { k: "ownersPay", v: 50, of: [4, 32, 30] } },
+      { text: "ربحت قضية ضد زمايلك", sub: "خد 25 جنيه من كل لاعب", fx: { k: "eachPays", v: 25 } },
+      { text: "شاهد زور", sub: "ادفع 100 جنيه، أو روح السجن", fx: { k: "payOrJail", v: 100 } },
+      { text: "ربحت قضية ضد البنك", sub: "خد 100 جنيه، أو أي مدينة فاضية تمنها مش أكتر من 150 جنيه", fx: { k: "saving", v: 100, max: 150 } },
+      { text: "هربان من العسكرية", sub: "ادفع 100 جنيه غرامة وروح السجن", fx: { k: "fineJail", v: 100 } },
+      { text: "كسرت عمود نور بعربيتك", sub: "ادفع 50 جنيه إصلاحات", fx: { k: "money", v: -50 } },
+      { text: "إنت موقوف بتهمة إقلاق الراحة", sub: "هتخسر دورك الجاي وتدفع 50 جنيه", fx: { k: "skipPay", v: 50 } }
+    ]
+  };
 
-      // Right col (top -> bottom): rows 2..6, col 9
-      { id:23, name:"تونس", type:"city", group:"#dc2626", price:250, rent:25, garage:120, rest:600, market:800, buildCost:120, row:2, col:9 },
-      { id:24, name:"الإسكندرية", type:"city", group:"#be185d", price:325, rent:25, garage:220, rest:1000, market:1700, buildCost:160, row:3, col:9 },
-      { id:25, name:"حلب", type:"city", group:"#be185d", price:300, rent:25, garage:185, rest:850, market:1500, buildCost:150, row:4, col:9 },
-      { id:26, name:"محكمة", type:"court", icon:"⚖️", row:5, col:9 },
-      { id:27, name:"أسوان", type:"city", group:"#be185d", price:200, rent:27, garage:120, rest:700, market:900, buildCost:120, row:6, col:9 }
-    ];
-    // Add 3 extra iconic cities (القاهرة، دمشق، غزة، القدس) by inserting clean corners/edges -> let's use 32 tiles? Keep 28? Wait: 9+5+9+5 = 28 slots (rows 1..7, cols 1..9)!
-    // Let's include القاهرة, دمشق, غزة, القدس in place of duplicates so all big Egyptian/Arab capitals are present!
-    TILES[4].name = "غزة";
-    TILES[10].name = "القدس";
-    TILES[11].name = "دمشق";
-    TILES[25].name = "القاهرة"; TILES[25].price = 400; TILES[25].rent = 45; TILES[25].garage = 330; TILES[25].rest = 1500; TILES[25].market = 2400; TILES[25].buildCost = 200;
+  const PLAYER_COLORS = ["#e11d48", "#0284c7", "#16a34a", "#f59e0b"];
+  const PLAYER_EMOJIS = ["🚗", "🚕", "🚙", "🛻"];
+  const ROOM_TTL = 12 * 60 * 60 * 1000;
+  let myKey = localStorage.getItem("bank_my_key");
+  if (!myKey) { myKey = "k" + Math.random().toString(36).slice(2, 10); localStorage.setItem("bank_my_key", myKey); }
+  let roomCode = null, room = null, myPid = -1, lastLogSeen = null, rankingShown = false, offerWaiter = null, answeredOffer = null;
 
-    // Court Cards (محكمة - extracted from uploaded sheet)
-    const COURT_CARDS = [
-      { text: "اتهمت غدراً وظهرت براءتك — خذ 200 جنيه تعويض.", money: 200 },
-      { text: "ربحت سحب الادخار — خذ 100 جنيه من البنك.", money: 100 },
-      { text: "خسرت قضيتك — ادفع 15 جنيه أتعاب محاماة.", money: -15 },
-      { text: "كسرت عمود النور بسيارتك — ادفع 40 جنيه مخالفة.", money: -40 },
-      { text: "ألقيت زبالة في الشارع — ادفع 50 جنيه غرامة.", money: -50 },
-      { text: "شاهد زور — ادفع 100 جنيه أو اذهب للسجن!", money: -100 },
-      { text: "ربحت قضيتك ضد زملائك — خذ 25 جنيه من كل لاعب.", fromAll: 25 },
-      { text: "ضارب في العسكرية — اذهب للسجن فوراً!", goToJail: true },
-      { text: "أنت موقوف بتهمة إقلاق الراحة — ادفع 50 جنيه.", money: -50 },
-      { text: "بطاقة خروج أمان من السجن — احتفظ بها لوقت الحاجة.", jailFree: true },
-      { text: "تذكرة أمان للخروج من السجن — اذهب للسكن حالاً.", jailFree: true },
-      { text: "ادفع تصليحات: 100 جنيه عن كل سوق و50 عن كل استراحة و25 عن كل جراج.", repair: { g:25, r:50, m:100 } }
-    ];
+  let S = null;      // حالة اللعبة
+  let busy = false;  // فيه حركة أو كارت شغال
 
-    // Luck Cards (حظك - extracted from uploaded sheet)
-    const LUCK_CARDS = [
-      { text: "أنت محظوظ! ربحت جائزة اليانصيب — خذ 250 جنيه.", money: 250 },
-      { text: "حظك من السماء! رزقت بطفل جميل — خذ 50 جنيه من كل لاعب.", fromAll: 50 },
-      { text: "عيد الميلاد — خذ من كل لاعب 20 جنيه.", fromAll: 20 },
-      { text: "أنت مخلص ووطني — كشفك لقيام المستغل كسبك 50 جنيه.", money: 50 },
-      { text: "ربحت سحب الادخار من البنك — خذ 150 جنيه.", money: 150 },
-      { text: "حبسك الحبيب — اقبض 400 جنيه حوالة لتكمل تعليمك.", money: 400 },
-      { text: "حصلت على إجازة مع عائلتك — ادفع 200 جنيه مصاريف السفر.", money: -200 },
-      { text: "تستحق أربع أطفال — ادفع 25 جنيه عن كل عقار/مبنى.", repair: { g:25, r:25, m:25 } },
-      { text: "انتبه! سافرت إلى أوروبا — ادفع 150 جنيه.", money: -150 },
-      { text: "تبرع للأعمال الخيرية — ادفع 50 جنيه.", money: -50 },
-      { text: "تقدّم إلى «البداية» واقبض 200 جنيه.", goTo: 0, bonus: 200 },
-      { text: "حظك سيئ — ادفع 100 جنيه رسوم.", money: -100 }
-    ];
+  // ===================== حسابات =====================
+  const isProp = i => TILES[i].t === "city" || TILES[i].t === "petrol";
+  const isCity = i => TILES[i].t === "city";
+  const lvl = i => S.lvl[i] || 0;
+  const isMort = i => !!S.mort[i];
+  const priceOf = i => TILES[i].t === "petrol" ? RULES.petrolPrice : TILES[i].price;
+  const levelCost = (i, L) => L ? TILES[i].cost[L - 1] : 0;
+  function rentOf(i) {
+    const r = TILES[i].t === "petrol" ? RULES.petrolRent : TILES[i].rent[lvl(i)];
+    return isMort(i) ? r5(r * RULES.mortgagedRent) : r;
+  }
+  const ownsGroup = (pid, i) => GROUP_OF[i].t.every(x => S.owner[x] === pid);
+  function buildBlock(p, i) {
+    if (!isCity(i)) return "محطة البنزين مبتتبنيش";
+    if (S.owner[i] !== p.id) return "مش بتاعتك";
+    const g = GROUP_OF[i];
+    if (!ownsGroup(p.id, i)) return `لازم تملك كل مدن اللون ${g.n} (${g.t.map(x => TILES[x].n).join("، ")})`;
+    if (g.t.some(isMort)) return "فيه مدينة مرهونة في اللون ده";
+    if (lvl(i) >= 3) return "وصلت للسوق، ده آخر مستوى";
+    return null;
+  }
+  const upgradeCost = i => levelCost(i, lvl(i) + 1) - levelCost(i, lvl(i));
+  const buildingRefund = i => Math.round(levelCost(i, lvl(i)) * RULES.buildingRefund);
+  const mortgageValue = i => Math.round(priceOf(i) * RULES.mortgage);
+  const unmortgageCost = i => mortgageValue(i) + RULES.unmortgageFee(priceOf(i));
+  const propsOf = pid => Object.keys(S.owner).map(Number).filter(i => S.owner[i] === pid).sort((a, b) => a - b);
+  const alive = () => S.players.filter(p => !p.bankrupt);
+  const cur = () => S.players[S.turn];
+  function netWorth(p) {
+    let w = p.money;
+    propsOf(p.id).forEach(i => { w += isMort(i) ? priceOf(i) - mortgageValue(i) : priceOf(i); w += levelCost(i, lvl(i)); });
+    return w;
+  }
+  function save() {
+    if (!S || !roomCode) return Promise.resolve();
+    S.rev = (S.rev || 0) + 1;
+    return set(ref(db, `bankRooms/${roomCode}/state`), JSON.stringify(S)).catch(e => toast("مشكلة في الاتصال: " + e.message));
+  }
 
-    const PLAYER_COLORS = ["#e11d48", "#0284c7", "#16a34a", "#9333ea", "#ea580c", "#0f172a"];
-    const PLAYER_EMOJIS = ["🚗", "🚌", "🚕", "🏎️", "🚀", "🛵"];
-
-    let setupNames = ["حسام", "كرولس"];
-    let state = {
-      players: [],
-      owners: {},     // tileId -> playerIndex
-      buildings: {},  // tileId -> 0(none), 1(جراج), 2(استراحة), 3(سوق)
-      turn: 0,
-      hasRolled: false,
-      doublesCount: 0
-    };
-
-    // =====================================================
-    // SETUP UI
-    // =====================================================
-    function renderSetup() {
-      const list = document.getElementById("setupPlayersList");
-      list.innerHTML = "";
-      setupNames.forEach((n, i) => {
-        const div = document.createElement("div");
-        div.className = "player-setup-row";
-        div.innerHTML = `<span style="font-size:1.3rem;">${PLAYER_EMOJIS[i]}</span>
-          <input type="text" value="${n}" data-i="${i}" placeholder="اسم اللاعب ${i+1}" maxlength="18" />`;
-        div.querySelector("input").oninput = e => setupNames[i] = e.target.value;
-        list.appendChild(div);
-      });
-    }
-    renderSetup();
-    document.getElementById("notesBanner").innerHTML = DENOMS.slice().reverse().map(d => noteHtml(d)).join("");
-    document.getElementById("addPlayerBtn").onclick = () => {
-      if (setupNames.length >= 4) return toast("الحد الأقصى 4 لاعبين");
-      setupNames.push(`لاعب ${setupNames.length + 1}`);
-      renderSetup();
-    };
-    document.getElementById("removePlayerBtn").onclick = () => {
-      if (setupNames.length <= 2) return toast("أقل عدد لاعبين هو 2");
-      setupNames.pop();
-      renderSetup();
-    };
-
-    document.getElementById("startBankBtn").onclick = () => {
-      state.players = setupNames.map((n, i) => ({
-        id: i,
-        name: (n || `لاعب ${i+1}`).trim(),
-        emoji: PLAYER_EMOJIS[i],
-        color: PLAYER_COLORS[i],
-        money: 1500,
-        pos: 0,
-        inJail: false,
-        jailFree: 0,
-        bankrupt: false
-      }));
-      state.owners = {};
-      state.buildings = {};
-      state.turn = 0;
-      state.hasRolled = false;
-      state.doublesCount = 0;
-      document.getElementById("setupScreen").classList.add("hidden");
-      document.getElementById("gameScreen").classList.remove("hidden");
-      document.getElementById("eventLog").innerHTML = "";
-      logEvent("🎮 بدأت اللعبة! كل لاعب معاه 1500 جنيه (شاملة فئة 200 جنيه الجديدة).");
-      renderAll();
-      beep(523, 0.14); setTimeout(() => beep(659, 0.18), 110);
-    };
-
-    // =====================================================
-    // RENDERING
-    // =====================================================
-    function logEvent(msg) {
-      const box = document.getElementById("eventLog");
-      const d = document.createElement("div");
-      d.textContent = msg;
-      box.prepend(d);
-    }
-
-    function renderAll() {
-      // HUD
-      const hud = document.getElementById("playersHud");
-      hud.innerHTML = "";
-      state.players.forEach((p, idx) => {
-        const myProps = Object.entries(state.owners).filter(([,o]) => o === idx).map(([tid]) => TILES[tid].name);
-        const card = document.createElement("div");
-        card.className = "p-card" + (idx === state.turn ? " active" : "") + (p.bankrupt ? " bankrupt" : "");
-        card.innerHTML = `
-          <div class="p-name">
-            <span><span style="color:${p.color};">●</span> ${p.emoji} ${p.name}</span>
-            <span style="font-size:0.75rem;">${p.inJail ? "🔒 سجن" : ""} ${p.jailFree ? "🎫×"+p.jailFree : ""}</span>
-          </div>
-          <div class="p-money">${p.money} جنيه</div>
-          <div class="p-props">${p.bankrupt ? "مفلس" : (myProps.length ? "أراضي: " + myProps.join("، ") : "لا يملك أراضي")}</div>
-        `;
-        hud.appendChild(card);
-      });
-
-      const cur = state.players[state.turn];
-      document.getElementById("turnIndicator").textContent = `دور: ${cur.emoji} ${cur.name}`;
-      document.getElementById("rollDiceBtn").classList.toggle("hidden", state.hasRolled);
-      document.getElementById("endTurnBtn").classList.toggle("hidden", !state.hasRolled);
-
-      // Board tiles
-      const board = document.getElementById("board");
-      board.querySelectorAll(".tile").forEach(el => el.remove());
-
-      TILES.forEach(t => {
-        const el = document.createElement("div");
-        let cls = "tile";
-        if (t.type === "go" || t.type === "jail" || t.type === "club") cls += " t-corner";
-        if (t.type === "court") cls += " t-court";
-        if (t.type === "luck") cls += " t-luck";
-        if (t.type === "station") cls += " t-special";
-        el.className = cls;
-        el.style.gridRow = t.row;
-        el.style.gridColumn = t.col;
-
-        const bar = t.group ? `<div class="t-bar" style="background:${t.group};"></div>` : "";
-        const ownerIdx = state.owners[t.id];
-        const ownerBar = ownerIdx !== undefined ? `<div class="t-owner" style="background:${state.players[ownerIdx].color};"></div>` : "";
-        const bldLvl = state.buildings[t.id] || 0;
-        const bldIcons = bldLvl === 1 ? "🏠" : (bldLvl === 2 ? "🏡" : (bldLvl === 3 ? "🏬" : ""));
-        const tokensHere = state.players.filter(p => !p.bankrupt && p.pos === t.id).map(p => `<span title="${p.name}">${p.emoji}</span>`).join("");
-
-        el.innerHTML = `
-          ${bar}
-          <div class="t-name">${t.icon ? t.icon + " " : ""}${t.name}</div>
-          <div class="t-bld">${bldIcons}</div>
-          <div class="t-tokens">${tokensHere}</div>
-          <div class="t-price">${t.price ? t.price + " ج" : ""}</div>
-          ${ownerBar}
-        `;
-        el.onclick = () => showTileInfo(t);
-        board.appendChild(el);
-      });
-    }
-
-    function openModal(html) {
-      document.getElementById("modalBody").innerHTML = html;
-      document.getElementById("modalBackdrop").classList.remove("hidden");
-    }
-    function closeModal() {
-      document.getElementById("modalBackdrop").classList.add("hidden");
-    }
-
-    function showTileInfo(t) {
-      if (t.type === "city") {
-        const owner = state.owners[t.id] !== undefined ? state.players[state.owners[t.id]].name : "البنك (متاحة للشراء)";
-        const lvl = state.buildings[t.id] || 0;
-        openModal(`
-          <div class="deed-header" style="background:${t.group};">${t.name}</div>
-          <table class="deed-table">
-            <tr><td>سعر الأرض</td><td>${t.price} جنيه</td></tr>
-            <tr><td>إيجار المرور</td><td>${t.rent} جنيه</td></tr>
-            <tr><td>مع جراج (🏠)</td><td>${t.garage} جنيه</td></tr>
-            <tr><td>مع استراحة (🏡)</td><td>${t.rest} جنيه</td></tr>
-            <tr><td>مع سوق (🏬)</td><td>${t.market} جنيه</td></tr>
-            <tr><td>تكلفة البناء</td><td>${t.buildCost} جنيه</td></tr>
-            <tr><td>المالك</td><td>${owner}</td></tr>
-            <tr><td>المبنى الحالي</td><td>${["لا يوجد","جراج","استراحة","سوق"][lvl]}</td></tr>
-          </table>
-          <button class="btn btn-outline" onclick="closeModal()">إغلاق</button>
-        `);
-      } else {
-        openModal(`
-          <h3>${t.icon || ""} ${t.name}</h3>
-          <p style="font-weight:700; color:#475569;">${t.price ? "سعرها: " + t.price + " جنيه" : (t.desc || "خانة خاصة")}</p>
-          <button class="btn btn-outline" onclick="closeModal()">إغلاق</button>
-        `);
-      }
-    }
-
-    // =====================================================
-    // GAME LOGIC
-    // =====================================================
-    function addMoney(player, delta) {
-      player.money += delta;
-      if (player.money < 0 && !player.bankrupt) {
-        player.bankrupt = true;
-        Object.keys(state.owners).forEach(tid => {
-          if (state.owners[tid] === player.id) {
-            delete state.owners[tid];
-            delete state.buildings[tid];
-          }
-        });
-        logEvent(`💥 ${player.name} أعلن إفلاسه وخسر كل أملاكه!`);
-        checkWinner();
-      }
-    }
-
-    function checkWinner() {
-      const alive = state.players.filter(p => !p.bankrupt);
-      if (alive.length === 1) {
-        const w = alive[0];
-        beep(784, 0.25); setTimeout(() => beep(1046, 0.4), 180);
-        openModal(`
-          <h2 style="color:#16a34a;">🏆 مبروك للفائز!</h2>
-          <div style="font-size:2.5rem;">${w.emoji}</div>
-          <h3>${w.name}</h3>
-          <p style="font-weight:900;">الرصيد النهائي: ${w.money} جنيه</p>
-          <button class="btn btn-primary" onclick="location.reload()">🔄 لعبة جديدة</button>
-        `);
-      }
-    }
-
-    document.getElementById("rollDiceBtn").onclick = () => {
-      const p = state.players[state.turn];
-      if (p.bankrupt) return nextTurn();
-
-      const d1 = 1 + Math.floor(Math.random() * 6);
-      const d2 = 1 + Math.floor(Math.random() * 6);
-      const sum = d1 + d2;
-      const isDouble = d1 === d2;
-
-      const el1 = document.getElementById("die1");
-      const el2 = document.getElementById("die2");
-      el1.textContent = d1; el2.textContent = d2;
-      el1.classList.remove("roll"); el2.classList.remove("roll");
-      void el1.offsetWidth;
-      el1.classList.add("roll"); el2.classList.add("roll");
-      beep(420, 0.08, "square");
-
-      if (p.inJail) {
-        if (isDouble) {
-          p.inJail = false;
-          logEvent(`🔓 ${p.name} جاب دبل (${d1}+${d2}) وخرج من السجن!`);
-        } else if (p.jailFree > 0) {
-          p.jailFree--;
-          p.inJail = false;
-          logEvent(`🎫 ${p.name} استخدم بطاقة الخروج من السجن!`);
-        } else {
-          state.hasRolled = true;
-          logEvent(`🔒 ${p.name} محبوس وجاب (${d1}+${d2}) — يستنى الدور الجاي.`);
-          renderAll();
-          return;
-        }
-      }
-
-      if (isDouble) {
-        state.doublesCount++;
-        if (state.doublesCount >= 3) {
-          p.pos = 8; // Jail
-          p.inJail = true;
-          state.doublesCount = 0;
-          state.hasRolled = true;
-          logEvent(`🚨 ${p.name} جاب 3 دبل ورا بعض ودخل سجن الحظ!`);
-          renderAll();
-          return;
-        }
-      } else {
-        state.doublesCount = 0;
-        state.hasRolled = true;
-      }
-
-      const oldPos = p.pos;
-      p.pos = (p.pos + sum) % TILES.length;
-      if (p.pos < oldPos) {
-        addMoney(p, 200);
-        logEvent(`💵 ${p.name} مر على البداية وقبض 200 جنيه (ورقة 200ج جديدة)!`);
-        beep(660, 0.14);
-      }
-
-      logEvent(`🎲 ${p.name} رمى ${d1}+${d2} (${sum}) ووقف على «${TILES[p.pos].name}»`);
-      renderAll();
-      handleLanding(p, TILES[p.pos]);
-    };
-
-    function handleLanding(p, t) {
-      if (t.type === "city" || t.type === "station" || t.type === "club") {
-        const ownerIdx = state.owners[t.id];
-        if (ownerIdx === undefined) {
-          if (p.money >= t.price) {
-            openModal(`
-              <div class="deed-header" style="background:${t.group || '#15803d'};">${t.icon || ""} ${t.name}</div>
-              <p style="font-weight:800;">متاحة للشراء بمبلغ <strong>${t.price} جنيه</strong></p>
-              <p style="font-size:0.85rem; color:#64748b;">رصيدك الحالي: ${p.money} جنيه</p>
-              <div class="row" style="justify-content:center;">
-                <button class="btn btn-success" id="buyTileBtn">✅ اشتري</button>
-                <button class="btn btn-outline" onclick="closeModal()">سيبها</button>
-              </div>
-            `);
-            document.getElementById("buyTileBtn").onclick = () => {
-              addMoney(p, -t.price);
-              state.owners[t.id] = p.id;
-              state.buildings[t.id] = 0;
-              logEvent(`🏡 ${p.name} اشترى «${t.name}» بـ ${t.price} جنيه.`);
-              beep(580, 0.12);
-              closeModal();
-              renderAll();
-            };
-          } else {
-            toast(`رصيدك مش كافي لشراء ${t.name}`);
-          }
-        } else if (ownerIdx !== p.id) {
-          const owner = state.players[ownerIdx];
-          const lvl = state.buildings[t.id] || 0;
-          let rent = t.rent || 0;
-          if (t.type === "city") rent = [t.rent, t.garage, t.rest, t.market][lvl];
-          if (rent > 0) {
-            addMoney(p, -rent);
-            addMoney(owner, rent);
-            logEvent(`💸 ${p.name} دفع إيجار ${rent} جنيه لـ ${owner.name} (${t.name}).`);
-            toast(`دفعت ${rent}ج إيجار لـ ${owner.name}`);
-            beep(260, 0.15, "sawtooth");
-            renderAll();
-          }
-        }
-      } else if (t.type === "court" || t.type === "luck") {
-        const pool = t.type === "court" ? COURT_CARDS : LUCK_CARDS;
-        const card = pool[Math.floor(Math.random() * pool.length)];
-        const cls = t.type === "court" ? "card-court" : "card-luck";
-        const title = t.type === "court" ? "⚖️ بطاقة محكمة" : "🎲 بطاقة حظك";
-        openModal(`
-          <h3>${title}</h3>
-          <div class="card-drawn ${cls}">${card.text}</div>
-          <button class="btn btn-primary" id="applyCardBtn">تنفيذ</button>
-        `);
-        document.getElementById("applyCardBtn").onclick = () => {
-          if (card.money) addMoney(p, card.money);
-          if (card.fromAll) {
-            state.players.forEach(o => {
-              if (!o.bankrupt && o.id !== p.id) {
-                addMoney(o, -card.fromAll);
-                addMoney(p, card.fromAll);
-              }
-            });
-          }
-          if (card.jailFree) p.jailFree++;
-          if (card.goToJail) { p.pos = 8; p.inJail = true; state.hasRolled = true; }
-          if (card.goTo !== undefined) { p.pos = card.goTo; if (card.bonus) addMoney(p, card.bonus); }
-          if (card.repair) {
-            let cost = 0;
-            Object.entries(state.owners).forEach(([tid, oid]) => {
-              if (oid === p.id) {
-                const lvl = state.buildings[tid] || 0;
-                if (lvl === 1) cost += card.repair.g;
-                if (lvl === 2) cost += card.repair.r;
-                if (lvl === 3) cost += card.repair.m;
-              }
-            });
-            if (cost > 0) addMoney(p, -cost);
-          }
-          logEvent(`${title}: ${p.name} — ${card.text}`);
-          closeModal();
-          renderAll();
+  // ===================== مودال بيرجّع اختيار =====================
+  let modalResolve = null;
+  function openModal(html) {
+    document.getElementById("modalBody").innerHTML = html;
+    document.getElementById("modalBackdrop").classList.remove("hidden");
+  }
+  function closeModal() {
+    document.getElementById("modalBackdrop").classList.add("hidden");
+    if (modalResolve) { const r = modalResolve; modalResolve = null; r(null); }
+  }
+  window.closeModal = closeModal;
+  // buttons: [{label, value, cls}]
+  function ask(html, buttons) {
+    return new Promise(resolve => {
+      openModal(html + `<div class="row" style="justify-content:center; margin-top:12px;">` +
+        buttons.map((b, k) => `<button class="btn ${b.cls || "btn-primary"}" data-k="${k}" ${b.disabled ? "disabled" : ""}>${b.label}</button>`).join("") + `</div>`);
+      modalResolve = null;
+      document.querySelectorAll("#modalBody button[data-k]").forEach(el => {
+        el.onclick = () => {
+          const b = buttons[Number(el.dataset.k)];
+          document.getElementById("modalBackdrop").classList.add("hidden");
+          resolve(b.value);
         };
+      });
+    });
+  }
+  const info = (html, label = "تمام") => ask(html, [{ label, value: true }]);
+
+  function logEvent(msg) {
+    S.log.unshift(msg); S.log = S.log.slice(0, 60);
+    const box = document.getElementById("eventLog");
+    const d = document.createElement("div"); d.textContent = msg; box.prepend(d);
+  }
+
+  // ===================== الفلوس بين اللاعيبة =====================
+  function receive(p, amt) { if (amt > 0 && !p.bankrupt) p.money += amt; }
+  // to = لاعب أو null (البنك)
+  async function pay(p, amt, to, why) {
+    amt = Math.round(amt);
+    if (amt <= 0 || p.bankrupt) return true;
+    if (p.shield > 0) {
+      p.shield--;
+      if (to) receive(to, amt);
+      logEvent(`🛡️ البنك دفع عن ${p.name} ${fmt(amt)} جنيه${why ? " (" + why + ")" : ""}.`);
+      return true;
+    }
+    if (p.money < amt) await liquidate(p, amt);
+    if (p.money >= amt) {
+      p.money -= amt; if (to) receive(to, amt);
+      return true;
+    }
+    // إفلاس: اللي معاه يروح للي ليه الفلوس، والمدن ترجع للبنك
+    const left = p.money; p.money = 0;
+    if (to && left > 0) receive(to, left);
+    goBankrupt(p, to);
+    return false;
+  }
+  async function liquidate(p, need) {
+    const mine = propsOf(p.id);
+    const steps = [];
+    // 1) المباني ترجع للبنك
+    mine.filter(i => lvl(i) > 0).sort((a, b) => buildingRefund(b) - buildingRefund(a)).forEach(i => {
+      if (p.money >= need) return;
+      const r = buildingRefund(i); p.money += r; steps.push(`رجّع ${LEVEL_NAMES[lvl(i)]} ${TILES[i].n} (+${fmt(r)})`); S.lvl[i] = 0;
+    });
+    // 2) الرهن
+    mine.filter(i => !isMort(i)).sort((a, b) => mortgageValue(b) - mortgageValue(a)).forEach(i => {
+      if (p.money >= need) return;
+      S.mort[i] = true; const v = mortgageValue(i); p.money += v; steps.push(`رهن ${TILES[i].n} (+${fmt(v)})`);
+    });
+    if (steps.length) {
+      logEvent(`🏦 البنك سيّل أملاك ${p.name}: ${steps.join("، ")}.`);
+      renderAll();
+      await info(`<h3>🏦 البنك سيّل أملاكك يا ${esc(p.name)}</h3><p style="font-weight:700;">فلوسك مكانتش مكفية، فالبنك عمل كده:</p><div style="text-align:right; font-weight:800;">${steps.map(s => "• " + esc(s)).join("<br>")}</div>`);
+    }
+  }
+  function goBankrupt(p, to) {
+    p.bankrupt = true;
+    propsOf(p.id).forEach(i => { delete S.owner[i]; delete S.lvl[i]; delete S.mort[i]; });
+    S.club = S.club.filter(id => id !== p.id);
+    logEvent(`💥 ${p.name} فلّس وخرج من اللعبة${to ? " (آخر فلوسه راحت لـ " + to.name + ")" : ""}.`);
+    beep(180, 0.4, "sawtooth");
+  }
+
+  // ===================== الحركة =====================
+  function passStart(p) {
+    receive(p, RULES.passStart);
+    logEvent(`💵 ${p.name} عدّى على البداية وقبض ${RULES.passStart} جنيه.`);
+    beep(660, 0.12);
+  }
+  async function stepForward(p, steps) {
+    for (let k = 0; k < steps; k++) {
+      p.pos = (p.pos + 1) % N;
+      if (p.pos === 0) passStart(p);
+      renderBoard(p.pos); save(); beep(300 + (k % 5) * 40, 0.03, "square", 0.03);
+      await sleep(steps > 14 ? 90 : 150);
+    }
+  }
+  async function moveTo(p, target) { // لقدّام لحد الخانة
+    const steps = (target - p.pos + N) % N;
+    await stepForward(p, steps);
+  }
+  async function stepBack(p, steps) {
+    for (let k = 0; k < steps; k++) { p.pos = (p.pos - 1 + N) % N; renderBoard(p.pos); save(); await sleep(150); }
+  }
+  async function goJail(p) {
+    if (p.jailFree > 0) {
+      p.jailFree--;
+      logEvent(`🎫 ${p.name} استخدم بطاقة الأمان ومتحبسش!`);
+      await info(`<h3>🎫 بطاقة الأمان</h3><p style="font-weight:800;">${esc(p.name)} كان رايح السجن، بس بطاقة الأمان خرّجته.</p>`);
+      return;
+    }
+    p.pos = JAIL; p.skip = Math.max(p.skip, 1);
+    logEvent(`🚔 ${p.name} دخل سجن الحظ وهيفوّت دور.`);
+    beep(200, 0.3, "sawtooth"); renderAll();
+  }
+
+  // ===================== الوقوف على خانة =====================
+  async function land(p, opts = {}) {
+    const i = p.pos, t = TILES[i];
+    renderAll();
+    if (p.bankrupt) return;
+    if (isProp(i)) return landProperty(p, i, opts);
+    if (t.t === "luck" || t.t === "court") return drawCard(p, t.t);
+    if (t.t === "either") {
+      const k = await ask(`<h3>🎲⚖️ حظك أو محاكمة</h3><p style="font-weight:800;">اختار تسحب من أنهي كوتشينة:</p>`,
+        [{ label: "🎲 حظك", value: "luck", cls: "btn-primary" }, { label: "⚖️ محاكمة", value: "court", cls: "btn-secondary" }]);
+      return drawCard(p, k || "luck");
+    }
+    if (t.t === "jail") return goJail(p);
+    if (t.t === "bus") {
+      p.doubleNext = true;
+      logEvent(`🚌 ${p.name} ركب الأتوبيس السريع — الرمية الجاية بالضعف!`);
+      return info(`<h3>🚌 الأتوبيس السريع</h3><p style="font-weight:800;">رميتك الجاية هتمشي ضعف الزهر.</p>`);
+    }
+    if (t.t === "club") return landClub(p);
+  }
+  async function landClub(p) {
+    if (S.club.includes(p.id)) { logEvent(`⚽ ${p.name} عضو في النادي ودخل ببلاش.`); return; }
+    const canJoin = S.club.length < RULES.clubSlots && p.money >= RULES.clubFee;
+    const k = await ask(`<h3>⚽ نادي الحظ</h3>
+      <p style="font-weight:800;">الأعضاء: ${S.club.length ? S.club.map(id => esc(S.players[id].name)).join("، ") : "لسه محدش"} (${S.club.length} من ${RULES.clubSlots})</p>
+      <p style="font-size:.88rem; color:#475569;">الاشتراك ${RULES.clubFee} جنيه مرة واحدة ومش هتدفع تاني. غير الأعضاء بيدفعوا ${RULES.clubVisit} كل ما يقفوا.</p>`,
+      [{ label: `✅ اشترك (${RULES.clubFee})`, value: "join", cls: "btn-success", disabled: !canJoin },
+       { label: `ادفع ${RULES.clubVisit} وخلاص`, value: "pay", cls: "btn-outline" }]);
+    if (k === "join" && canJoin) {
+      await pay(p, RULES.clubFee, null, "اشتراك النادي"); S.club.push(p.id);
+      logEvent(`⚽ ${p.name} اشترك في نادي الحظ بـ ${RULES.clubFee} جنيه.`);
+    } else {
+      await pay(p, RULES.clubVisit, null, "النادي");
+      logEvent(`⚽ ${p.name} دفع ${RULES.clubVisit} جنيه في النادي.`);
+    }
+  }
+  function deedHtml(i) {
+    const t = TILES[i];
+    const color = t.t === "petrol" ? "#475569" : GROUP_OF[i].c;
+    const owner = S && S.owner[i] !== undefined ? S.players[S.owner[i]].name : "البنك";
+    if (t.t === "petrol") {
+      return `<div class="deed-header" style="background:${color};">⛽ محطة بنزين</div>
+        <table class="deed-table"><tr><td>التمن</td><td>${RULES.petrolPrice} جنيه</td></tr>
+        <tr><td>اللي يقف عندها يدفع</td><td>${RULES.petrolRent} جنيه</td></tr>
+        <tr><td>البناء</td><td>مبتتبنيش</td></tr><tr><td>المالك</td><td>${esc(owner)}</td></tr></table>`;
+    }
+    return `<div class="deed-header" style="background:${color};">${t.n}</div>
+      <div style="font-size:.8rem; font-weight:800; color:#475569;">اللون ${GROUP_OF[i].n}: ${GROUP_OF[i].t.map(x => TILES[x].n).join("، ")}</div>
+      <table class="deed-table">
+        <tr><td>تمن الأرض</td><td>${t.price} جنيه</td></tr>
+        <tr><td>إيجار مرور فقط</td><td>${t.rent[0]}</td></tr>
+        <tr><td>🏠 بالجراج</td><td>${fmt(t.rent[1])}</td></tr>
+        <tr><td>🏡 بالاستراحة</td><td>${fmt(t.rent[2])}</td></tr>
+        <tr><td>🏬 بالسوق</td><td>${fmt(t.rent[3])}</td></tr>
+        <tr><td colspan="2" style="text-align:center; color:#7c3aed;">تمن البنا من البنك</td></tr>
+        <tr><td>جراج</td><td>${fmt(t.cost[0])}</td></tr>
+        <tr><td>استراحة</td><td>${fmt(t.cost[1])}</td></tr>
+        <tr><td>سوق</td><td>${fmt(t.cost[2])}</td></tr>
+        ${S ? `<tr><td>المالك</td><td>${esc(owner)}</td></tr><tr><td>المبنى</td><td>${LEVEL_NAMES[lvl(i)]}${isMort(i) ? " — مرهونة" : ""}</td></tr>` : ""}
+      </table>`;
+  }
+  async function landProperty(p, i, opts) {
+    const t = TILES[i], ownerId = S.owner[i];
+    if (ownerId === undefined) {
+      const price = priceOf(i), can = p.money >= price;
+      const k = await ask(deedHtml(i) + `<p style="font-weight:800;">${can ? `تشتريها بـ <b>${price}</b> جنيه؟ معاك ${fmt(p.money)}` : `معاكش فلوس كفاية (معاك ${fmt(p.money)})`}</p>`,
+        [{ label: "✅ اشتري", value: "buy", cls: "btn-success", disabled: !can }, { label: "سيبها", value: "skip", cls: "btn-outline" }]);
+      if (k === "buy" && can) {
+        await pay(p, price, null); S.owner[i] = p.id;
+        logEvent(`🏡 ${p.name} اشترى «${t.n}» بـ ${price} جنيه.`); beep(580, 0.12);
       }
+      return;
     }
+    if (ownerId === p.id) return;
+    const owner = S.players[ownerId];
+    let rent = rentOf(i);
+    if (opts.half) rent = Math.round(rent / 2);
+    const ok = await pay(p, rent, owner, "إيجار " + t.n);
+    logEvent(`💸 ${p.name} دفع ${fmt(rent)} جنيه إيجار لـ ${owner.name} (${t.n}${isMort(i) ? " — مرهونة" : ""}${opts.half ? " — نص الإيجار" : ""}).`);
+    if (ok) toast(`دفعت ${fmt(rent)} ج لـ ${owner.name}`);
+    beep(260, 0.15, "sawtooth");
+  }
 
-    function nextTurn() {
-      state.hasRolled = false;
-      state.doublesCount = 0;
-      let tries = 0;
-      do {
-        state.turn = (state.turn + 1) % state.players.length;
-        tries++;
-      } while (state.players[state.turn].bankrupt && tries <= state.players.length);
-      renderAll();
+  async function drawCard(p, kind) {
+    const idx = S.decks[kind].shift(); S.decks[kind].push(idx); // الكارت بينزل آخر الكوتشينة
+    const card = CARDS[kind][idx];
+    const title = kind === "court" ? "⚖️ محاكمة" : "🎲 حظك";
+    const cls = kind === "court" ? "card-court" : "card-luck";
+    const html = `<h3>${title}</h3><div class="card-drawn ${cls}">${esc(card.text)}<div style="font-size:.88rem; margin-top:6px;">${esc(card.sub)}</div></div>`;
+    logEvent(`${title}: ${p.name} — ${card.text} (${card.sub})`);
+    beep(kind === "court" ? 330 : 520, 0.15);
+    const fx = card.fx;
+    switch (fx.k) {
+      case "money":
+        await info(html, fx.v > 0 ? "اقبض" : "ادفع");
+        if (fx.v > 0) receive(p, fx.v); else await pay(p, -fx.v, null, card.text);
+        break;
+      case "eachPays":
+        await info(html, "اقبض من الكل");
+        for (const o of alive()) if (o.id !== p.id) await pay(o, fx.v, p, card.text);
+        break;
+      case "radio": {
+        const to = await ask(html, fx.to.map(x => ({ label: "روح " + TILES[x].n, value: x })));
+        receive(p, fx.v); await moveTo(p, to ?? fx.to[0]); await land(p); break;
+      }
+      case "saving": {
+        const free = TILES.map((t, i) => i).filter(i => isCity(i) && S.owner[i] === undefined && TILES[i].price <= fx.max);
+        const opts = [{ label: `💵 خد ${fx.v} جنيه`, value: -1, cls: "btn-success" }].concat(free.map(i => ({ label: `🏡 ${TILES[i].n} (${TILES[i].price})`, value: i, cls: "btn-outline" })));
+        const k = await ask(html + (free.length ? "" : `<p style="font-size:.85rem;">مفيش مدن فاضية بالسعر ده دلوقتي.</p>`), opts);
+        if (k === -1 || k === null) receive(p, fx.v);
+        else { S.owner[k] = p.id; logEvent(`🏡 ${p.name} خد «${TILES[k].n}» ببلاش من البنك.`); }
+        break;
+      }
+      case "shield": await info(html, "احتفظ بالكارت"); p.shield++; break;
+      case "goGet": await info(html, "روح " + TILES[fx.to].n); await moveTo(p, fx.to); receive(p, fx.v); await land(p); break;
+      case "insured": await info(html, "اقبض وارجع"); receive(p, fx.v); await stepBack(p, fx.back); await land(p); break;
+      case "halfAhead": await info(html, "اتقدّم"); await stepForward(p, fx.v); await land(p, { half: true }); break;
+      case "jailFree": await info(html, "احتفظ بالكارت"); p.jailFree++; break;
+      case "jail": await info(html, "روح السجن"); await goJail(p); break;
+      case "perBuild": {
+        await info(html, "اقبض");
+        const n = propsOf(p.id).filter(i => lvl(i) > 0).length;
+        receive(p, n * fx.v); logEvent(`🏗️ ${p.name} قبض ${n * fx.v} جنيه عن ${n} مبنى.`); break;
+      }
+      case "repairs": {
+        await info(html, "ادفع");
+        let cost = 0; propsOf(p.id).forEach(i => { if (lvl(i)) cost += fx.v[lvl(i) - 1]; });
+        if (cost) await pay(p, cost, null, "تصليحات");
+        logEvent(`🔧 ${p.name} دفع ${cost} جنيه تصليحات.`); break;
+      }
+      case "ownersPay": {
+        await info(html, "اقبض");
+        for (const x of fx.of) { const o = S.owner[x]; if (o !== undefined && o !== p.id && !S.players[o].bankrupt) await pay(S.players[o], fx.v, p, card.text); }
+        break;
+      }
+      case "payOrJail": {
+        const k = await ask(html, [{ label: `ادفع ${fx.v}`, value: "pay", cls: "btn-accent" }, { label: "روح السجن", value: "jail", cls: "btn-outline" }]);
+        if (k === "jail") await goJail(p); else await pay(p, fx.v, null, card.text);
+        break;
+      }
+      case "fineJail": await info(html, "ادفع وروح السجن"); await pay(p, fx.v, null, card.text); if (!p.bankrupt) await goJail(p); break;
+      case "skipPay": await info(html, "ادفع"); await pay(p, fx.v, null, card.text); p.skip += 1; break;
     }
-    document.getElementById("endTurnBtn").onclick = nextTurn;
+    renderAll();
+  }
 
-    document.getElementById("managePropsBtn").onclick = () => {
-      const p = state.players[state.turn];
-      const mine = Object.entries(state.owners).filter(([,o]) => o === p.id).map(([tid]) => TILES[Number(tid)]);
-      if (mine.length === 0) return toast("لسه معندكش أراضي");
-      const rows = mine.map(t => {
-        const lvl = state.buildings[t.id] || 0;
-        const canBuild = t.type === "city" && lvl < 3 && p.money >= t.buildCost;
-        const nextName = ["جراج", "استراحة", "سوق"][lvl] || "مكتمل";
-        return `<div style="display:flex; justify-content:space-between; align-items:center; padding:8px; border-bottom:1px solid #e2e8f0;">
-          <div style="text-align:right;">
-            <strong>${t.name}</strong><br><span style="font-size:0.75rem; color:#64748b;">المبنى: ${["لا يوجد","جراج","استراحة","سوق"][lvl]}</span>
-          </div>
-          ${canBuild ? `<button class="btn btn-success btn-sm" onclick="buildOn(${t.id})">بناء ${nextName} (${t.buildCost}ج)</button>` : `<span style="font-size:0.75rem; color:#64748b;">${lvl>=3?"مكتمل":"-"}</span>`}
-        </div>`;
-      }).join("");
-      openModal(`<h3>🏗️ ممتلكات ${p.name}</h3><div>${rows}</div><button class="btn btn-outline" style="margin-top:10px;" onclick="closeModal()">إغلاق</button>`);
-    };
+  // ===================== الدور =====================
+  async function roll() {
+    if (busy || S.over) return;
+    const p = cur(); if (p.bankrupt || S.hasRolled || p.id !== myPid) return;
+    busy = true; renderControls();
+    const d1 = 1 + Math.floor(Math.random() * 6), d2 = 1 + Math.floor(Math.random() * 6);
+    const el1 = document.getElementById("die1"), el2 = document.getElementById("die2");
+    for (let k = 0; k < 6; k++) { el1.textContent = 1 + Math.floor(Math.random() * 6); el2.textContent = 1 + Math.floor(Math.random() * 6); beep(420, 0.03, "square", 0.03); await sleep(60); }
+    el1.textContent = d1; el2.textContent = d2;
+    el1.classList.remove("roll"); el2.classList.remove("roll"); void el1.offsetWidth; el1.classList.add("roll"); el2.classList.add("roll");
+    let steps = d1 + d2;
+    if (p.doubleNext) { steps *= 2; p.doubleNext = false; logEvent(`🚌 الأتوبيس السريع: ${p.name} هيمشي ${steps} خانة بدل ${d1 + d2}.`); }
+    S.hasRolled = true; S.dice = [d1, d2];
+    logEvent(`🎲 ${p.name} رمى ${d1}+${d2} ومشي ${steps}.`);
+    await stepForward(p, steps);
+    logEvent(`📍 ${p.name} وقف على «${TILES[p.pos].n}».`);
+    await land(p);
+    busy = false;
+    afterAction();
+  }
+  function afterAction() {
+    if (alive().length <= 1 && !S.over) return finishGame("فضل لاعب واحد بس");
+    if (cur().bankrupt) S.hasRolled = true;
+    save(); renderAll();
+  }
+  async function nextTurn(force) {
+    if (busy || S.over) return;
+    if (cur().id !== myPid && force !== true) return;
+    S.hasRolled = false;
+    let tries = 0;
+    do { S.turn = (S.turn + 1) % S.players.length; tries++; } while (cur().bankrupt && tries <= S.players.length);
+    const p = cur();
+    if (p.skip > 0) {
+      p.skip--;
+      S.hasRolled = true;
+      const inJail = p.pos === JAIL;
+      logEvent(`${inJail ? "🔒" : "⏸️"} ${p.name} بيفوّت الدور ده${inJail ? " في السجن، والدور الجاي يخرج يلعب عادي" : ""}.`);
+      toast(`${p.name} بيفوّت الدور`);
+    }
+    save(); renderAll();
+  }
 
-    window.buildOn = function(tileId) {
-      const p = state.players[state.turn];
-      const t = TILES[tileId];
-      const lvl = state.buildings[tileId] || 0;
-      if (lvl >= 3 || p.money < t.buildCost) return;
-      addMoney(p, -t.buildCost);
-      state.buildings[tileId] = lvl + 1;
-      const bName = ["", "جراج", "استراحة", "سوق"][lvl + 1];
-      logEvent(`🏗️ ${p.name} بنى ${bName} في «${t.name}» بـ ${t.buildCost} جنيه.`);
-      beep(680, 0.14);
-      closeModal();
-      renderAll();
-    };
+  // ===================== المدن: بناء / بيع / رهن =====================
+  function manage() {
+    if (busy || S.over) return;
+    const p = cur();
+    if (p.id !== myPid) return toast("استنى دورك عشان تبني أو تبيع");
+    const mine = propsOf(p.id);
+    if (!mine.length) return toast("لسه معندكش مدن");
+    const others = alive().filter(o => o.id !== p.id);
+    const rows = mine.map(i => {
+      const t = TILES[i], L = lvl(i), block = buildBlock(p, i), m = isMort(i);
+      const acts = [];
+      if (isCity(i) && !m) {
+        if (!block) acts.push(`<button class="btn btn-success btn-sm" data-a="build" data-i="${i}" ${p.money < upgradeCost(i) ? "disabled" : ""}>بناء ${LEVEL_NAMES[L + 1]} (${fmt(upgradeCost(i))})</button>`);
+        if (L > 0) acts.push(`<button class="btn btn-accent btn-sm" data-a="sellb" data-i="${i}">رجّع المبنى (+${fmt(buildingRefund(i))})</button>`);
+      }
+      if (!m) acts.push(`<button class="btn btn-purple btn-sm" data-a="mort" data-i="${i}">رهن (+${fmt(mortgageValue(i))})</button>`);
+      else acts.push(`<button class="btn btn-secondary btn-sm" data-a="unmort" data-i="${i}" ${p.money < unmortgageCost(i) ? "disabled" : ""}>فك الرهن (${fmt(unmortgageCost(i))})</button>`);
+      if (!m && L === 0) {
+        acts.push(`<button class="btn btn-outline btn-sm" data-a="bank" data-i="${i}">بيع للبنك (+${fmt(Math.round(priceOf(i) * RULES.cityToBank))})</button>`);
+        if (others.length) acts.push(`<button class="btn btn-outline btn-sm" data-a="sellp" data-i="${i}">بيع للاعب</button>`);
+      }
+      const note = isCity(i) && block && !m && L < 3 ? `<div style="font-size:.7rem; color:#b45309;">${esc(block)}</div>` : "";
+      return `<div class="prop-row"><div><strong style="color:${isCity(i) ? GROUP_OF[i].c : "#475569"};">${t.icon || ""} ${t.n}</strong><br>
+        <span style="font-size:.75rem; color:#64748b;">${isCity(i) ? "المبنى: " + LEVEL_NAMES[L] + " — " : ""}الإيجار دلوقتي: ${fmt(rentOf(i))}${m ? " — مرهونة" : ""}</span>${note}</div>
+        <div class="acts">${acts.join("")}</div></div>`;
+    }).join("");
+    openModal(`<h3>🏗️ مدن ${esc(p.name)} — معاك ${fmt(p.money)} جنيه</h3><div>${rows}</div>
+      <p style="font-size:.75rem; color:#64748b;">لو رهنت مدينة، كل مباني لونها بترجع للبنك بـ 75% من تمنها.</p>
+      <button class="btn btn-outline" style="margin-top:10px;" onclick="closeModal()">قفل</button>`);
+    document.querySelectorAll("#modalBody button[data-a]").forEach(b => b.onclick = () => propAction(b.dataset.a, Number(b.dataset.i)));
+  }
+  async function propAction(a, i) {
+    const p = cur(), t = TILES[i];
+    if (S.owner[i] !== p.id) return;
+    if (a === "build") {
+      if (buildBlock(p, i)) return toast(buildBlock(p, i));
+      const c = upgradeCost(i); if (p.money < c) return toast("فلوسك مش مكفية");
+      p.money -= c; S.lvl[i] = lvl(i) + 1;
+      logEvent(`🏗️ ${p.name} بنى ${LEVEL_NAMES[lvl(i)]} في «${t.n}» بـ ${fmt(c)} جنيه.`); beep(680, 0.14);
+    } else if (a === "sellb") {
+      const r = buildingRefund(i); p.money += r;
+      logEvent(`↩️ ${p.name} رجّع ${LEVEL_NAMES[lvl(i)]} «${t.n}» للبنك وخد ${fmt(r)} جنيه.`); S.lvl[i] = 0;
+    } else if (a === "mort") {
+      let back = 0;
+      GROUP_OF[i] && GROUP_OF[i].t.forEach(x => { if (S.owner[x] === p.id && lvl(x) > 0) { back += buildingRefund(x); S.lvl[x] = 0; } });
+      S.mort[i] = true; p.money += mortgageValue(i) + back;
+      logEvent(`🔒 ${p.name} رهن «${t.n}» وخد ${fmt(mortgageValue(i))} جنيه${back ? ` + ${fmt(back)} من مباني اللون اللي رجعت للبنك` : ""}.`);
+    } else if (a === "unmort") {
+      const c = unmortgageCost(i); if (p.money < c) return toast("فلوسك مش مكفية");
+      p.money -= c; delete S.mort[i];
+      logEvent(`🔓 ${p.name} فك رهن «${t.n}» بـ ${fmt(c)} جنيه.`);
+    } else if (a === "bank") {
+      const v = Math.round(priceOf(i) * RULES.cityToBank);
+      const ok = await ask(`<h3>بيع ${t.n} للبنك</h3><p style="font-weight:800;">هتاخد ${fmt(v)} جنيه (البنك بياخدها بخسارة 20%).</p>`, [{ label: "✅ بيع", value: true, cls: "btn-success" }, { label: "لأ", value: false, cls: "btn-outline" }]);
+      if (ok) { p.money += v; delete S.owner[i]; logEvent(`🏦 ${p.name} باع «${t.n}» للبنك بـ ${fmt(v)} جنيه.`); }
+    } else if (a === "sellp") {
+      await sellToPlayer(p, i);
+    }
+    save(); renderAll(); manage();
+  }
+  async function sellToPlayer(p, i) {
+    const others = alive().filter(o => o.id !== p.id);
+    openModal(`<h3>🤝 بيع ${TILES[i].n} للاعب</h3>
+      <div class="row" style="justify-content:center;"><select id="sellTo">${others.map(o => `<option value="${o.id}">${o.emoji} ${esc(o.name)} (معاه ${fmt(o.money)})</option>`).join("")}</select>
+      <input type="number" id="sellPrice" min="1" step="5" value="${priceOf(i)}" style="width:110px;" /> <b>جنيه</b></div>
+      <div class="row" style="justify-content:center; margin-top:12px;"><button class="btn btn-success" id="sellGo">اعرض</button><button class="btn btn-outline" id="sellCancel">إلغاء</button></div>`);
+    const choice = await new Promise(res => {
+      document.getElementById("sellGo").onclick = () => res({ to: Number(document.getElementById("sellTo").value), price: Math.round(Number(document.getElementById("sellPrice").value)) });
+      document.getElementById("sellCancel").onclick = () => res(null);
+    });
+    if (!choice || !(choice.price > 0)) return;
+    const buyer = S.players[choice.to];
+    if (buyer.money < choice.price) { await info(`<p style="font-weight:800;">${esc(buyer.name)} معهوش ${fmt(choice.price)} جنيه.</p>`); return; }
+    const offerId = "o" + Date.now();
+    busy = true; renderControls();
+    openModal(`<h3>🤝 مستني رد ${esc(buyer.name)}...</h3><p style="font-weight:700;">بعتناله عرض «${TILES[i].n}» بـ ${fmt(choice.price)} جنيه على جهازه.</p>`);
+    const answer = new Promise(res => { offerWaiter = { id: offerId, res }; });
+    await set(ref(db, `bankRooms/${roomCode}/offer`), JSON.stringify({ id: offerId, from: p.id, to: buyer.id, tile: i, price: choice.price }));
+    const timeout = sleep(90000).then(() => false);
+    const ok = await Promise.race([answer, timeout]);
+    offerWaiter = null; busy = false;
+    set(ref(db, `bankRooms/${roomCode}/offer`), null);
+    document.getElementById("modalBackdrop").classList.add("hidden");
+    if (!ok) { logEvent(`❌ ${buyer.name} رفض يشتري «${TILES[i].n}».`); return; }
+    buyer.money -= choice.price; p.money += choice.price; S.owner[i] = buyer.id;
+    logEvent(`🤝 ${p.name} باع «${TILES[i].n}» لـ ${buyer.name} بـ ${fmt(choice.price)} جنيه.`); beep(600, 0.14);
+  }
 
-    document.getElementById("showWalletBtn").onclick = () => {
-      const p = state.players[state.turn];
-      openModal(`
-        <h3>💵 محفظة ${p.emoji} ${p.name}</h3>
-        <div style="font-size:1.5rem; font-weight:900; color:#15803d; margin:8px 0;">${p.money} جنيه</div>
-        ${starterWalletHtml(p.money)}
-        <button class="btn btn-outline" style="margin-top:12px;" onclick="closeModal()">إغلاق</button>
-      `);
+  // ===================== نهاية اللعبة =====================
+  function finishGame(reason) {
+    S.over = true; S.overReason = reason; save();
+    showRanking();
+  }
+  function showRanking() {
+    if (rankingShown) return; rankingShown = true;
+    const reason = S.overReason || "";
+    const ranked = S.players.slice().sort((a, b) => (a.bankrupt - b.bankrupt) || netWorth(b) - netWorth(a));
+    beep(784, 0.25); setTimeout(() => beep(1046, 0.4), 180);
+    openModal(`<h2 style="color:#16a34a; margin:0;">🏆 خلصت اللعبة</h2><p style="font-weight:700; color:#64748b;">${esc(reason)} — الأغنى بيكسب (الكاش + تمن الأملاك)</p>
+      ${ranked.map((p, k) => `<div class="rank-row ${k === 0 ? "first" : ""} ${k === ranked.length - 1 ? "last" : ""}">
+        <span>${k + 1}. ${p.emoji} ${esc(p.name)} ${k === 0 ? "👑 المعلم" : ""}${k === ranked.length - 1 ? " 🥤 الكوز" : ""}</span>
+        <span>${p.bankrupt ? "مفلس" : fmt(netWorth(p)) + " ج"}</span></div>`).join("")}
+      <div class="row" style="justify-content:center; margin-top:12px;">${room && room.host === myKey ? `<button class="btn btn-primary" onclick="newGame()">🔄 لعبة جديدة بنفس الغرفة</button>` : ""}<a class="btn btn-outline" href="./" style="text-decoration:none;">🏠 الألعاب</a></div>`);
+    renderAll();
+  }
+  window.newGame = async () => {
+    if (!room || room.host !== myKey) return;
+    await update(ref(db, `bankRooms/${roomCode}`), { started: false, state: null, offer: null });
+    closeModal();
+  };
+
+  // ===================== الرسم =====================
+  function renderBoard(highlight) {
+    const board = document.getElementById("board");
+    board.querySelectorAll(".tile").forEach(el => el.remove());
+    TILES.forEach((t, i) => {
+      const el = document.createElement("div");
+      let cls = "tile";
+      if (["start", "jail", "club", "bus"].includes(t.t)) cls += " t-corner";
+      if (t.t === "court") cls += " t-court";
+      if (t.t === "luck") cls += " t-luck";
+      if (t.t === "either") cls += " t-either";
+      if (t.t === "petrol") cls += " t-special";
+      if (S && isMort(i)) cls += " mort";
+      if (highlight === i) cls += " hl";
+      el.className = cls;
+      const [r, c] = gridPos(i); el.style.gridRow = r; el.style.gridColumn = c;
+      const bar = isCity(i) ? `<div class="t-bar" style="background:${GROUP_OF[i].c};"></div>` : "";
+      const ownerIdx = S ? S.owner[i] : undefined;
+      const ownerBar = ownerIdx !== undefined ? `<div class="t-owner" style="background:${S.players[ownerIdx].color};"></div>` : "";
+      const tokens = S ? S.players.filter(p => !p.bankrupt && p.pos === i).map(p => `<span class="token-pop" title="${esc(p.name)}" style="filter:drop-shadow(0 0 2px ${p.color});">${p.emoji}</span>`).join("") : "";
+      const price = isProp(i) ? `<div class="t-price">${priceOf(i)} ج</div>` : "";
+      el.innerHTML = `${bar}<div class="t-name">${t.icon ? t.icon + " " : ""}${t.n}</div>
+        <div class="t-bld">${S ? LEVEL_ICONS[lvl(i)] : ""}</div><div class="t-tokens">${tokens}</div>${ownerBar}${price}`;
+      el.onclick = () => showTileInfo(i);
+      board.appendChild(el);
+    });
+  }
+  function showTileInfo(i) {
+    if (busy && !document.getElementById("modalBackdrop").classList.contains("hidden")) return;
+    const t = TILES[i];
+    if (isProp(i)) return openModal(deedHtml(i) + `<button class="btn btn-outline" onclick="closeModal()">قفل</button>`);
+    const desc = {
+      start: `كل ما تعدّي عليها بتقبض ${RULES.passStart} جنيه.`,
+      either: "بتختار تسحب كارت حظك أو كارت محاكمة.",
+      luck: "بتسحب كارت من كوتشينة حظك.",
+      court: "بتسحب كارت من كوتشينة المحاكمة.",
+      jail: "اللي يقف هنا يتحبس ويفوّت دور، والدور اللي بعده يخرج يلعب عادي. بطاقة الأمان بتخرّجك.",
+      bus: "الرمية الجاية بتمشي ضعف الزهر.",
+      club: `اتنين بس يشتركوا بـ ${RULES.clubFee} مرة واحدة، والباقي يدفع ${RULES.clubVisit} كل ما يقف.`
+    }[t.t] || "";
+    openModal(`<h3>${t.icon || ""} ${t.n}</h3><p style="font-weight:700; color:#475569;">${desc}</p><button class="btn btn-outline" onclick="closeModal()">قفل</button>`);
+  }
+  function renderControls() {
+    const p = cur();
+    document.getElementById("turnIndicator").textContent = S.over ? "خلصت اللعبة" : `دور: ${p.emoji} ${p.name}${p.doubleNext ? " — 🚌 الرمية الجاية بالضعف" : ""}`;
+    document.getElementById("rollDiceBtn").classList.toggle("hidden", S.hasRolled || S.over);
+    document.getElementById("endTurnBtn").classList.toggle("hidden", !S.hasRolled || S.over);
+    const mine = p.id === myPid;
+    ["rollDiceBtn", "endTurnBtn", "managePropsBtn"].forEach(id => document.getElementById(id).disabled = busy || S.over || !mine);
+    document.getElementById("showWalletBtn").disabled = busy || myPid < 0;
+    const isHost = room && room.host === myKey;
+    document.getElementById("endGameBtn").classList.toggle("hidden", !isHost);
+    document.getElementById("endGameBtn").disabled = busy || S.over;
+    document.getElementById("skipTurnBtn").classList.toggle("hidden", !isHost || mine || S.over);
+    document.getElementById("waitNote").textContent = S.over ? "" : mine ? (S.hasRolled ? "خلّص اللي عايزه ودوس «خلّص دورك»" : "دورك! ارمي الزهر") : `مستنيين ${p.name} يلعب...`;
+    if (S.dice) { document.getElementById("die1").textContent = S.dice[0]; document.getElementById("die2").textContent = S.dice[1]; }
+  }
+  function renderAll() {
+    const hud = document.getElementById("playersHud"); hud.innerHTML = "";
+    S.players.forEach((p, idx) => {
+      const props = propsOf(p.id).map(i => TILES[i].n + (lvl(i) ? LEVEL_ICONS[lvl(i)] : "") + (isMort(i) ? "🔒" : ""));
+      const tags = [p.skip > 0 ? (p.pos === JAIL ? "🔒 في السجن" : "⏸️ هيفوّت دور") : "", p.jailFree ? `🎫 بطاقة أمان×${p.jailFree}` : "", p.shield ? `🛡️ البنك يدفع×${p.shield}` : "", S.club.includes(p.id) ? "⚽ عضو النادي" : "", p.doubleNext ? "🚌 ضعف الزهر" : ""].filter(Boolean).join(" · ");
+      const card = document.createElement("div");
+      card.className = "p-card" + (idx === S.turn && !S.over ? " active" : "") + (p.bankrupt ? " bankrupt" : "");
+      const lp = room && room.lobby && room.lobby[idx]; const online = !lp || !room.online || room.online[lp.key] !== false;
+      card.innerHTML = `<div class="p-name"><span><span style="color:${p.color};">●</span> ${p.emoji} ${esc(p.name)}${idx === myPid ? " (إنت)" : ""}${online ? "" : " 📴"}</span></div>
+        <div class="p-money">${p.bankrupt ? "مفلس" : fmt(p.money) + " جنيه"}</div>
+        <div class="p-tags">${tags}</div>
+        <div class="p-props">${props.length ? "مدن: " + props.join("، ") : "معندوش مدن"}</div>`;
+      hud.appendChild(card);
+    });
+    renderBoard(cur() ? cur().pos : undefined);
+    renderControls();
+  }
+
+  // ===================== الغرف الأونلاين =====================
+  const $ = id => document.getElementById(id);
+  const roomRef = code => ref(db, `bankRooms/${code}`);
+  const genCode = () => Array.from({ length: 4 }, () => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[Math.floor(Math.random() * 32)]).join("");
+  const myName = () => ($("myName").value || "").trim().slice(0, 18);
+  $("myName").value = localStorage.getItem("bank_my_name") || "";
+  const urlRoom = new URLSearchParams(location.search).get("room");
+  if (urlRoom) $("joinCode").value = urlRoom.toUpperCase();
+  let unsub = null;
+
+  async function cleanupOld() {
+    try {
+      const snap = await get(ref(db, "bankIndex")); const idx = snap.val() || {}; const now = Date.now(); const upd = {};
+      Object.keys(idx).forEach(c => { if (now - idx[c] > ROOM_TTL) { upd[`bankRooms/${c}`] = null; upd[`bankIndex/${c}`] = null; } });
+      if (Object.keys(upd).length) await update(ref(db), upd);
+    } catch (e) {}
+  }
+  $("createRoomBtn").onclick = async () => {
+    const name = myName(); if (!name) return toast("اكتب اسمك الأول");
+    localStorage.setItem("bank_my_name", name);
+    $("createRoomBtn").disabled = true;
+    try {
+      cleanupOld();
+      let code = genCode();
+      for (let k = 0; k < 5 && (await get(roomRef(code))).exists(); k++) code = genCode();
+      await set(roomRef(code), { created: Date.now(), host: myKey, started: false, lobby: JSON.stringify([{ key: myKey, name }]) });
+      set(ref(db, `bankIndex/${code}`), Date.now()).catch(() => {});
+      enterRoom(code);
+    } catch (e) { toast("معرفناش نعمل الغرفة: " + e.message); }
+    $("createRoomBtn").disabled = false;
+  };
+  async function joinRoom(code, silent) {
+    const name = myName() || localStorage.getItem("bank_my_name") || "";
+    if (!name && !silent) return toast("اكتب اسمك الأول");
+    code = (code || "").trim().toUpperCase(); if (code.length !== 4) return silent ? null : toast("كود الغرفة 4 حروف");
+    let why = "";
+    try {
+      const res = await runTransaction(roomRef(code), r => {
+        if (!r) return r; // أول نداء ممكن يجي فاضي قبل ما البيانات توصل
+        const lobby = JSON.parse(r.lobby || "[]");
+        const me = lobby.find(x => x.key === myKey);
+        if (me) { if (!r.started && name) me.name = name; }
+        else {
+          if (silent) { why = "-"; return; }
+          if (r.started) { why = "اللعبة بدأت خلاص"; return; }
+          if (lobby.length >= 4) { why = "الغرفة مليانة (4 لاعيبة)"; return; }
+          lobby.push({ key: myKey, name });
+        }
+        r.lobby = JSON.stringify(lobby); return r;
+      });
+      if (res.committed && !res.snapshot.exists()) why = "الغرفة دي مش موجودة أو اتقفلت";
+      if (!res.committed || !res.snapshot.exists()) { if (!silent) toast(why || "معرفناش ندخل"); if (silent) localStorage.removeItem("bank_room"); return; }
+      if (name) localStorage.setItem("bank_my_name", name);
+      enterRoom(code);
+    } catch (e) { if (!silent) toast("مشكلة في الاتصال: " + e.message); }
+  }
+  $("joinRoomBtn").onclick = () => joinRoom($("joinCode").value);
+
+  function enterRoom(code) {
+    roomCode = code; localStorage.setItem("bank_room", code);
+    history.replaceState(null, "", `?room=${code}`);
+    const onRef = ref(db, `bankRooms/${code}/online/${myKey}`);
+    set(onRef, true).catch(() => {}); onDisconnect(onRef).set(false);
+    if (unsub) unsub();
+    unsub = onValue(roomRef(code), snap => {
+      const r = snap.val();
+      if (!r) { toast("الغرفة اتقفلت"); leaveRoom(true); return; }
+      room = { ...r, lobby: JSON.parse(r.lobby || "[]") };
+      myPid = room.lobby.findIndex(x => x.key === myKey);
+      handleOffer(r.offer);
+      if (!r.started || !r.state) { S = null; rankingShown = false; showLobby(); return; }
+      const ns = JSON.parse(r.state);
+      if (S && busy && cur().id === myPid) return;             // أنا اللي بلعب دلوقتي
+      if (S && (ns.rev || 0) < (S.rev || 0) && !rankingShown) return; // نسخة قديمة
+      const fresh = ns.log && ns.log[0];
+      if (S && fresh && fresh !== lastLogSeen && ns.turn !== myPid) toast(fresh);
+      lastLogSeen = fresh;
+      S = ns; showGame();
+      if (S.over) showRanking();
+    });
+  }
+  function leaveRoom(gone) {
+    if (unsub) { unsub(); unsub = null; }
+    if (!gone && roomCode && room && !room.started) {
+      runTransaction(roomRef(roomCode), r => { if (!r) return r; r.lobby = JSON.stringify(JSON.parse(r.lobby || "[]").filter(x => x.key !== myKey)); return r; }).catch(() => {});
+    }
+    roomCode = null; room = null; S = null; localStorage.removeItem("bank_room");
+    history.replaceState(null, "", location.pathname);
+    $("lobbyScreen").classList.add("hidden"); $("gameScreen").classList.add("hidden"); $("setupScreen").classList.remove("hidden");
+  }
+  $("leaveRoomBtn").onclick = () => leaveRoom(false);
+
+  function showLobby() {
+    $("setupScreen").classList.add("hidden"); $("gameScreen").classList.add("hidden"); $("lobbyScreen").classList.remove("hidden");
+    document.getElementById("modalBackdrop").classList.add("hidden");
+    $("roomCodeBig").textContent = roomCode;
+    const isHost = room.host === myKey;
+    $("lobbyPlayers").innerHTML = room.lobby.map((x, i) => `<div class="player-setup-row"><span style="font-size:1.3rem;">${PLAYER_EMOJIS[i]}</span>
+      <span style="width:14px;height:14px;border-radius:50%;background:${PLAYER_COLORS[i]};display:inline-block;"></span>
+      <b>${esc(x.name)}</b>${x.key === room.host ? " 👑 الهوست" : ""}${x.key === myKey ? " (إنت)" : ""}${room.online && room.online[x.key] === false ? " 📴" : ""}</div>`).join("");
+    $("startBankBtn").classList.toggle("hidden", !isHost);
+    $("startBankBtn").disabled = room.lobby.length < 2;
+    $("lobbyNote").textContent = isHost ? (room.lobby.length < 2 ? "مستنيين لاعب واحد على الأقل يدخل (من 2 لـ 4)" : `جاهزين: ${room.lobby.length} لاعيبة`) : "مستنيين الهوست يبدأ اللعبة...";
+  }
+  $("copyLinkBtn").onclick = async () => {
+    const link = `${location.origin}${location.pathname}?room=${roomCode}`;
+    try { await navigator.clipboard.writeText(link); toast("اتنسخ اللينك، ابعته لصحابك"); } catch (e) { prompt("انسخ اللينك:", link); }
+  };
+
+  async function handleOffer(raw) {
+    if (!raw) return;
+    let o; try { o = JSON.parse(raw); } catch (e) { return; }
+    if (offerWaiter && o.id === offerWaiter.id && o.answer) { offerWaiter.res(o.answer === "yes"); return; }
+    if (o.to === myPid && !o.answer && answeredOffer !== o.id && S) {
+      answeredOffer = o.id;
+      const seller = S.players[o.from];
+      const ok = await ask(`<h3>🤝 عرض بيع</h3><p style="font-weight:800;">${esc(seller.name)} عايز يبيعلك «${TILES[o.tile].n}» بـ ${fmt(o.price)} جنيه. معاك ${fmt(S.players[myPid].money)}. موافق؟</p>`,
+        [{ label: "✅ موافق", value: true, cls: "btn-success" }, { label: "❌ لأ", value: false, cls: "btn-outline" }]);
+      set(ref(db, `bankRooms/${roomCode}/offer`), JSON.stringify({ ...o, answer: ok ? "yes" : "no" })).catch(() => {});
+    }
+  }
+
+  function showGame() {
+    $("setupScreen").classList.add("hidden"); $("lobbyScreen").classList.add("hidden"); $("gameScreen").classList.remove("hidden");
+    $("gameRoomCode").textContent = roomCode;
+    $("eventLog").innerHTML = S.log.map(m => `<div>${esc(m)}</div>`).join("");
+    renderAll();
+  }
+
+  $("startBankBtn").onclick = async () => {
+    if (!room || room.host !== myKey || room.lobby.length < 2) return;
+    const lobby = room.lobby.slice(0, 4);
+    S = {
+      players: lobby.map((x, i) => ({ id: i, name: x.name || `لاعب ${i + 1}`, emoji: PLAYER_EMOJIS[i], color: PLAYER_COLORS[i], money: RULES.startCash, pos: 0, skip: 0, jailFree: 0, shield: 0, doubleNext: false, bankrupt: false })),
+      owner: {}, lvl: {}, mort: {}, club: [],
+      decks: { luck: shuffle(CARDS.luck.map((_, i) => i)), court: shuffle(CARDS.court.map((_, i) => i)) },
+      turn: 0, hasRolled: false, over: false, log: [], rev: 1
     };
+    busy = true;
+    const first = Math.floor(Math.random() * S.players.length);
+    openModal(`<h3>🎡 مين يبدأ؟</h3><div id="wheelName" style="font-size:1.6rem; font-weight:900; padding:14px;">...</div>`);
+    for (let k = 0; k < 14 + first; k++) {
+      const p = S.players[k % S.players.length];
+      const w = $("wheelName"); w.textContent = p.emoji + " " + p.name; w.style.color = p.color;
+      beep(500 + (k % 4) * 60, 0.04, "square", 0.04); await sleep(70 + k * 12);
+    }
+    S.turn = (13 + first) % S.players.length;
+    document.getElementById("modalBackdrop").classList.add("hidden");
+    S.log = [`🎮 بدأت اللعبة! كل لاعب معاه ${fmt(RULES.startCash)} جنيه، والعجلة اختارت ${cur().name} يبدأ.`];
+    busy = false; rankingShown = false;
+    await update(roomRef(roomCode), { started: true, state: JSON.stringify(S), offer: null });
+  };
+
+  // رجوع تلقائي للغرفة بعد ريفريش
+  const savedRoom = urlRoom ? urlRoom.toUpperCase() : localStorage.getItem("bank_room");
+  if (savedRoom) joinRoom(savedRoom, true);
+
+  document.getElementById("rollDiceBtn").onclick = roll;
+  document.getElementById("endTurnBtn").onclick = () => nextTurn();
+  document.getElementById("skipTurnBtn").onclick = async () => {
+    const ok = await ask(`<h3>⏭️ تعدّي دور ${esc(cur().name)}؟</h3><p style="font-weight:700;">استخدمها بس لو اللاعب غايب أو النت فاصل عنده.</p>`, [{ label: "عدّي دوره", value: true, cls: "btn-primary" }, { label: "لأ", value: false, cls: "btn-outline" }]);
+    if (ok) { logEvent(`⏭️ الهوست عدّى دور ${cur().name}.`); nextTurn(true); }
+  };
+  document.getElementById("managePropsBtn").onclick = manage;
+  document.getElementById("showWalletBtn").onclick = () => {
+    if (busy || myPid < 0) return; const p = S.players[myPid];
+    openModal(`<h3>💵 فلوس ${p.emoji} ${esc(p.name)}</h3><div style="font-size:1.5rem; font-weight:900; color:#15803d; margin:8px 0;">${fmt(p.money)} جنيه</div>
+      ${walletHtml(p.money)}<p style="font-size:.85rem; font-weight:800; color:#475569;">قيمتك كلها (كاش + أملاك): ${fmt(netWorth(p))} جنيه</p>
+      <button class="btn btn-outline" style="margin-top:12px;" onclick="closeModal()">قفل</button>`);
+  };
+  document.getElementById("endGameBtn").onclick = async () => {
+    if (busy) return;
+    const ok = await ask(`<h3>🏁 تخلّصوا الجيم دلوقتي؟</h3><p style="font-weight:800;">الأغنى (الكاش + تمن المدن والمباني) هو اللي يكسب.</p>`, [{ label: "أيوه خلّصها", value: true, cls: "btn-primary" }, { label: "لأ، نكمّل", value: false, cls: "btn-outline" }]);
+    if (ok) finishGame("اللاعيبة خلّصوا الجيم");
+  };
+  document.getElementById("rulesBtn").onclick = () => openModal(`<h3>📜 قواعد بنك الحظ</h3><div style="text-align:right; font-size:.88rem; font-weight:700; line-height:1.8;">
+    • من 2 لـ 4 لاعيبة، وكل واحد بياخد ${fmt(RULES.startCash)} جنيه، وعجلة بتختار مين يبدأ.<br>
+    • ارمي الزهر وامشي. كل ما تعدّي على البداية بتقبض ${RULES.passStart}.<br>
+    • مدينة فاضية: تشتريها أو تسيبها. مدينة حد تاني: تدفعله الإيجار المكتوب في السند.<br>
+    • البناء: لازم تملك كل مدن اللون ومتكونش فيه مدينة مرهونة. المبنى بيتطوّر جراج ← استراحة ← سوق وبتدفع الفرق بس. الأقصر لوحدها في لونها فتتبني على طول.<br>
+    • ترجيع المبنى للبنك بـ 75% من تمنه. لو رهنت مدينة، مباني لونها بترجع للبنك.<br>
+    • الرهن بنص التمن، والمرهونة بتاخد ربع الإيجار، وفك الرهن بالنص + ${RULES.unmortgageFee(1)} أو ${RULES.unmortgageFee(999)} جنيه.<br>
+    • النادي: اتنين بس يشتركوا بـ ${RULES.clubFee}، والباقي يدفع ${RULES.clubVisit}. محطة البنزين بـ ${RULES.petrolPrice} وإيجارها ${RULES.petrolRent}. الأتوبيس السريع: الرمية الجاية بالضعف.<br>
+    • حظك والمحاكمة: الكارت بيتنفذ وينزل آخر الكوتشينة.<br>
+    • السجن: بتفوّت دور، والدور اللي بعده بتخرج عادي. بطاقة الأمان بتخرّجك.<br>
+    • اللي ميقدرش يدفع، البنك بيسيّل مبانيه ويرهن مدنه، ولو برضو مكفاش يفلس ويخرج.<br>
+    • الجيم بيخلص لما يفضل لاعب واحد أو تدوسوا «خلّص الجيم»، والأغنى ياخد «المعلم» والأخير ياخد «الكوز».</div>
+    <button class="btn btn-outline" style="margin-top:10px;" onclick="closeModal()">قفل</button>`);
   </script>
 </body>
 </html>
