@@ -700,10 +700,10 @@
   // ===================== الفلوس بين اللاعيبة =====================
   function receive(p, amt) { if (amt > 0 && !p.bankrupt) p.money += amt; }
   // to = لاعب أو null (البنك)
-  async function pay(p, amt, to, why) {
+  async function pay(p, amt, to, why, purchase) {
     amt = Math.round(amt);
     if (amt <= 0 || p.bankrupt) return true;
-    if (p.shield > 0) {
+    if (p.shield > 0 && !purchase) {
       p.shield--;
       if (to) receive(to, amt);
       logEvent(`🛡️ البنك دفع عن ${p.name} ${fmt(amt)} جنيه${why ? " (" + why + ")" : ""}.`);
@@ -809,7 +809,7 @@
       [{ label: `✅ اشترك (${RULES.clubFee})`, value: "join", cls: "btn-success", disabled: !canJoin },
        { label: `ادفع ${RULES.clubVisit} وخلاص`, value: "pay", cls: "btn-outline" }]);
     if (k === "join" && canJoin) {
-      await pay(p, RULES.clubFee, null, "اشتراك النادي"); S.club.push(p.id);
+      await pay(p, RULES.clubFee, null, "اشتراك النادي", true); S.club.push(p.id);
       logEvent(`⚽ ${p.name} اشترك في نادي الحظ بـ ${RULES.clubFee} جنيه.`);
     } else {
       await pay(p, RULES.clubVisit, null, "النادي");
@@ -848,7 +848,7 @@
       const k = await ask(deedHtml(i) + `<p style="font-weight:800;">${can ? `تشتريها بـ <b>${price}</b> جنيه؟ معاك ${fmt(p.money)}` : `معاكش فلوس كفاية (معاك ${fmt(p.money)})`}</p>`,
         [{ label: "✅ اشتري", value: "buy", cls: "btn-success", disabled: !can }, { label: "سيبها", value: "skip", cls: "btn-outline" }]);
       if (k === "buy" && can) {
-        await pay(p, price, null); S.owner[i] = p.id;
+        await pay(p, price, null, "", true); S.owner[i] = p.id;
         logEvent(`🏡 ${p.name} اشترى «${t.n}» بـ ${price} جنيه.`); beep(580, 0.12);
         if (isCity(i) && p.money >= upgradeCost(i)) {
           const c = upgradeCost(i);
@@ -947,6 +947,7 @@
     if (busy || S.over) return;
     const p = cur(); if (p.bankrupt || S.hasRolled || p.id !== myPid) return;
     busy = true; renderControls();
+    try {
     const d1 = 1 + Math.floor(Math.random() * 6);
     const el1 = document.getElementById("die1");
     for (let k = 0; k < 8; k++) { el1.textContent = 1 + Math.floor(Math.random() * 6); beep(420, 0.03, "square", 0.03); await sleep(60); }
@@ -959,6 +960,7 @@
     await stepForward(p, steps);
     logEvent(`📍 ${p.name} وقف على «${TILES[p.pos].n}».`);
     await land(p);
+    } catch (e) { console.error(e); toast("حصلت مشكلة في الدور، كمّل عادي"); S.hasRolled = true; }
     busy = false;
     afterAction();
   }
@@ -1024,6 +1026,7 @@
   }
   function adminBank(preset) {
     if (!room || room.host !== myKey || !S || S.over) return;
+    if (busy) return toast("استنى لما الحركة تخلص");
     let sel = preset ?? (alive()[0] && alive()[0].id), amount = 100;
     const draw = () => {
       openModal(`<h3>🏦 بنك المشرف</h3>
@@ -1140,6 +1143,7 @@
     set(ref(db, `bankRooms/${roomCode}/offer`), null);
     document.getElementById("modalBackdrop").classList.add("hidden");
     if (!ok) { logEvent(`❌ ${buyer.name} رفض يشتري «${TILES[i].n}».`); return; }
+    if (buyer.money < choice.price || S.owner[i] !== p.id) { logEvent(`❌ بيع «${TILES[i].n}» لـ ${buyer.name} متمّش (الفلوس مش مكفية).`); return; }
     buyer.money -= choice.price; p.money += choice.price; S.owner[i] = buyer.id;
     logEvent(`🤝 ${p.name} باع «${TILES[i].n}» لـ ${buyer.name} بـ ${fmt(choice.price)} جنيه.`); beep(600, 0.14);
   }
@@ -1231,6 +1235,8 @@
     document.getElementById("endGameBtn").disabled = busy || S.over;
     document.getElementById("skipTurnBtn").classList.toggle("hidden", !isHost || mine || S.over);
     document.getElementById("adminBankBtn").classList.toggle("hidden", !isHost || S.over);
+    document.getElementById("adminBankBtn").disabled = busy;
+    document.getElementById("skipTurnBtn").disabled = busy;
     document.getElementById("waitNote").textContent = S.over ? "" : mine ? (S.hasRolled ? "خلّص اللي عايزه ودوس «خلّص دورك»" : "دورك! ارمي النرد") : `مستنيين ${p.name} يلعب...`;
     if (S.dice) document.getElementById("die1").textContent = S.dice[0];
     document.getElementById("centerLast").textContent = (S.log && S.log[0]) || "";
@@ -1261,7 +1267,7 @@
   $("myName").value = localStorage.getItem("bank_my_name") || "";
   const urlRoom = new URLSearchParams(location.search).get("room");
   if (urlRoom) $("joinCode").value = urlRoom.toUpperCase();
-  let unsub = null;
+  let unsub = null, starting = false;
 
   async function cleanupOld() {
     try {
@@ -1324,10 +1330,13 @@
       myPid = room.lobby.findIndex(x => x.key === myKey);
       handleOffer(r.offer);
       pendingOps = r.bankOps || null;
-      if (!r.started || !r.state) { S = null; rankingShown = false; showLobby(); return; }
+      if (!r.started || !r.state) { if (starting) return; S = null; rankingShown = false; showLobby(); return; }
       const ns = JSON.parse(r.state);
       if (applyingOps) return;                                  // بطبّق فلوس المشرف دلوقتي
-      if (S && busy && cur().id === myPid) return;             // أنا اللي بلعب دلوقتي
+      if (S && busy && cur().id === myPid) {                    // أنا اللي بلعب دلوقتي
+        if (ns.over && !S.over) { S.over = true; S.overReason = ns.overReason; showRanking(); }
+        return;
+      }
       if (S && (ns.rev || 0) < (S.rev || 0) && !rankingShown) return; // نسخة قديمة
       const fresh = ns.log && ns.log[0];
       if (S && fresh && fresh !== lastLogSeen && ns.turn !== myPid) toast(fresh);
@@ -1389,26 +1398,29 @@
 
   $("startBankBtn").onclick = async () => {
     if (!room || room.host !== myKey || room.lobby.length < 2) return;
+    if (starting) return;
     const lobby = room.lobby.slice(0, 4);
-    S = {
+    const G = {
       players: lobby.map((x, i) => ({ id: i, name: x.name || `لاعب ${i + 1}`, emoji: PLAYER_EMOJIS[i], color: PLAYER_COLORS[i], money: RULES.startCash, pos: 0, skip: 0, jailFree: 0, shield: 0, doubleNext: false, bankrupt: false })),
       owner: {}, lvl: {}, mort: {}, club: [],
       decks: { luck: shuffle(CARDS.luck.map((_, i) => i)), court: shuffle(CARDS.court.map((_, i) => i)) },
       turn: 0, hasRolled: false, over: false, log: [], rev: 1
     };
-    busy = true;
-    const first = Math.floor(Math.random() * S.players.length);
+    starting = true; $("startBankBtn").disabled = true;
+    const first = Math.floor(Math.random() * G.players.length);
     openModal(`<h3>🎡 مين يبدأ؟</h3><div id="wheelName" style="font-size:1.6rem; font-weight:900; padding:14px;">...</div>`);
     for (let k = 0; k < 14 + first; k++) {
-      const p = S.players[k % S.players.length];
-      const w = $("wheelName"); w.textContent = p.emoji + " " + p.name; w.style.color = p.color;
+      const p = G.players[k % G.players.length];
+      const w = $("wheelName"); if (!w) break; w.textContent = p.emoji + " " + p.name; w.style.color = p.color;
       beep(500 + (k % 4) * 60, 0.04, "square", 0.04); await sleep(70 + k * 12);
     }
-    S.turn = (13 + first) % S.players.length;
+    G.turn = (13 + first) % G.players.length;
     document.getElementById("modalBackdrop").classList.add("hidden");
-    S.log = [`🎮 بدأت اللعبة! كل لاعب معاه ${fmt(RULES.startCash)} جنيه، والعجلة اختارت ${cur().name} يبدأ.`];
-    busy = false; rankingShown = false;
-    await update(roomRef(roomCode), { started: true, state: JSON.stringify(S), offer: null, bankOps: null });
+    G.log = [`🎮 بدأت اللعبة! كل لاعب معاه ${fmt(RULES.startCash)} جنيه، والعجلة اختارت ${G.players[G.turn].name} يبدأ.`];
+    rankingShown = false;
+    try { await update(roomRef(roomCode), { started: true, state: JSON.stringify(G), offer: null, bankOps: null }); }
+    catch (e) { toast("مشكلة في الاتصال: " + e.message); }
+    starting = false;
   };
 
   // رجوع تلقائي للغرفة بعد ريفريش
