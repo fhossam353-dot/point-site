@@ -1014,9 +1014,13 @@
       else { const take = Math.min(amt, p.money); p.money -= take; logEvent(`🏦 المشرف خد من ${p.name} ${fmt(take)} جنيه${note}.`); }
     });
     pendingOps = null;
-    try { await update(ref(db, `bankRooms/${roomCode}/bankOps`), done); } catch (e) {}
+    // الحالة الجديدة ومسح العمليات في كتابة واحدة، عشان التحديث ميترجعش
+    S.rev = (S.rev || 0) + 1;
+    const upd = { state: JSON.stringify(S) };
+    Object.keys(done).forEach(id => upd[`bankOps/${id}`] = null);
+    try { await update(roomRef(roomCode), upd); } catch (e) { toast("مشكلة في الاتصال: " + e.message); }
     applyingOps = false;
-    beep(700, 0.12); save(); renderAll();
+    beep(700, 0.12); renderAll();
   }
   function adminBank(preset) {
     if (!room || room.host !== myKey || !S || S.over) return;
@@ -1322,6 +1326,7 @@
       pendingOps = r.bankOps || null;
       if (!r.started || !r.state) { S = null; rankingShown = false; showLobby(); return; }
       const ns = JSON.parse(r.state);
+      if (applyingOps) return;                                  // بطبّق فلوس المشرف دلوقتي
       if (S && busy && cur().id === myPid) return;             // أنا اللي بلعب دلوقتي
       if (S && (ns.rev || 0) < (S.rev || 0) && !rankingShown) return; // نسخة قديمة
       const fresh = ns.log && ns.log[0];
