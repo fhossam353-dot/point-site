@@ -310,7 +310,10 @@
       font-size: calc(var(--fs) * 2.1); gap: 0; pointer-events: none; z-index: 2;
     }
     .tile .t-tokens span { filter: drop-shadow(0 0 1.5px #fff) drop-shadow(0 1px 1px rgba(0,0,0,.5)); }
-    .tile .t-owner { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; border-radius: 0; margin: 0; z-index: 1; }
+    .tile .t-owner { position: absolute; left: 0; right: 0; bottom: 0; height: 7px; border-radius: 0; margin: 0; z-index: 1; }
+    .tile.owned .t-name { color: #0f172a; }
+    .tile.owned[data-owner]::before { content: attr(data-owner); position: absolute; top: 1px; left: 1px; font-size: calc(var(--fs) * 1.2); z-index: 3;
+      background: #fff; border-radius: 50%; line-height: 1.2; padding: 0 1px; box-shadow: 0 0 0 1.5px currentColor; }
     .tile.owned .t-price { opacity: 0; }
     .tile.hl { outline: 3px solid #e11d48; outline-offset: -1px; z-index: 4; animation: hlPulse 1s ease-in-out infinite; }
     @keyframes hlPulse { 50% { outline-color: #f59e0b; } }
@@ -345,6 +348,50 @@
     .admin-pills button { min-width: 64px; }
     .modal .player-pick { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
     .modal .player-pick button.sel { outline: 3px solid #7c3aed; }
+
+    /* صور المدن */
+    .tile .t-img { height: 34%; flex-shrink: 0; background-size: cover; background-position: center; border-bottom: 1px solid rgba(0,0,0,.25); }
+    .board.portrait .tile .t-img { height: 30%; }
+    .deed-photo { height: 150px; border-radius: 10px; background-size: cover; background-position: center; margin: 6px 0; position: relative; box-shadow: inset 0 -40px 30px -10px rgba(0,0,0,.55); }
+    .deed-photo span { position: absolute; bottom: 6px; right: 8px; color: #fff; font-weight: 900; font-size: .85rem; text-shadow: 0 1px 3px #000; }
+    /* نرد 3D */
+    .die3d { width: clamp(44px, 12cqw, 70px); height: clamp(44px, 12cqw, 70px); perspective: 400px; margin: 2px auto; }
+    .die3d .cube { width: 100%; height: 100%; position: relative; transform-style: preserve-3d; transition: transform 1.1s cubic-bezier(.2,.8,.25,1); }
+    .die3d .face { position: absolute; inset: 0; background: linear-gradient(145deg,#fff,#e2e8f0); border: 2px solid #94a3b8; border-radius: 18%;
+      display: grid; grid-template: repeat(3,1fr) / repeat(3,1fr); padding: 14%; box-shadow: inset 0 0 8px rgba(0,0,0,.15); backface-visibility: hidden; }
+    .die3d .pip { width: 72%; height: 72%; margin: auto; border-radius: 50%; background: #b91c1c; box-shadow: inset 0 -2px 2px rgba(0,0,0,.35); }
+    .die3d .face.f1 .pip { background: #b91c1c; width: 95%; height: 95%; }
+    /* إيموجي وردود */
+    .react-bar { display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; margin-top: 6px; }
+    .react-bar button { border: 2px solid #e2e8f0; background: #fff; border-radius: 999px; padding: 4px 10px; font-size: 1rem; font-weight: 900; cursor: pointer; font-family: inherit; }
+    .react-bar button:active { transform: scale(.92); }
+    .react-bubble { position: fixed; z-index: 3000; pointer-events: none; background: #fff; border: 3px solid #7c3aed; border-radius: 18px; padding: 6px 12px; font-weight: 900;
+      font-size: 1.05rem; box-shadow: 0 8px 20px rgba(0,0,0,.25); animation: bubbleUp 3.2s ease-out forwards; white-space: nowrap; }
+    .react-bubble .big { font-size: 1.8rem; vertical-align: middle; }
+    @keyframes bubbleUp { 0% { transform: translate(-50%, 20px) scale(.6); opacity: 0; } 12% { transform: translate(-50%, 0) scale(1.08); opacity: 1; }
+      80% { opacity: 1; } 100% { transform: translate(-50%, -90px) scale(1); opacity: 0; } }
+    /* فلوس طايرة */
+    .money-fly { position: fixed; z-index: 2900; pointer-events: none; font-size: 1.5rem; font-weight: 900; transition: transform 1s cubic-bezier(.45,.05,.3,1), opacity .3s;
+      filter: drop-shadow(0 3px 3px rgba(0,0,0,.3)); }
+    .money-fly small { font-size: .75rem; background: #16a34a; color: #fff; border-radius: 8px; padding: 1px 5px; vertical-align: middle; }
+    /* المزاد */
+    #auctionBox { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(10px + env(safe-area-inset-bottom)); z-index: 2500; width: min(94vw, 420px);
+      background: #fffdf8; border: 3px solid #f59e0b; border-radius: 16px; padding: 10px; box-shadow: 0 10px 30px rgba(0,0,0,.3); text-align: center; }
+    #auctionBox .a-high { font-size: 1.4rem; font-weight: 900; color: #15803d; }
+    #auctionBox .a-time { font-weight: 900; color: #b91c1c; }
+    #auctionBox .row button { flex: 1; }
+    /* عدادات */
+    .timer-line { font-weight: 900; font-size: clamp(.68rem, 2.1cqw, .9rem); display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+    .timer-line span { background: rgba(255,255,255,.9); border-radius: 8px; padding: 1px 7px; }
+    .timer-line .low { color: #fff; background: #dc2626; }
+    .spect-badge { background: #0ea5e9; color: #fff; border-radius: 8px; padding: 2px 8px; font-weight: 900; font-size: .8rem; }
+    /* التبديل */
+    .trade-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; text-align: right; }
+    .trade-cols > div { border: 2px solid #e2e8f0; border-radius: 12px; padding: 6px; }
+    .trade-cols label { display: block; font-weight: 800; font-size: .85rem; padding: 3px 0; }
+    .trade-cols input[type=number] { width: 100%; }
+    /* إحصائيات آخر الجيم */
+    .stats-box { text-align: right; background: #f8fafc; border: 2px solid #e2e8f0; border-radius: 12px; padding: 8px 10px; margin-top: 10px; font-weight: 800; font-size: .86rem; line-height: 1.9; }
 
     /* موبايل بالطول: الأزرار ثابتة تحت */
     @media (orientation: portrait) {
@@ -400,6 +447,7 @@
       <div id="roomCodeBig" style="font-size:2.4rem; font-weight:900; letter-spacing:6px; color:#7c3aed;">----</div>
       <button class="btn btn-outline btn-sm" id="copyLinkBtn">🔗 انسخ لينك الغرفة</button>
       <div id="lobbyPlayers" style="margin:12px 0; text-align:right;"></div>
+      <div id="lobbySettings" style="margin:0 0 10px; font-weight:800;"></div>
       <div id="lobbyNote" style="font-weight:800; color:#64748b; margin-bottom:10px;"></div>
       <div class="row" style="justify-content:center;">
         <button class="btn btn-primary hidden" id="startBankBtn" style="font-size:1.05rem;">💵 وزّع الفلوس وابدأ</button>
@@ -415,7 +463,8 @@
               <div class="center-title">🏦 بنك الحظ</div>
               <div class="decks"><div class="deck luck">🎲 حظك</div><div class="deck court">⚖️ محاكمة</div></div>
               <div style="font-weight:900;" id="turnIndicator">دور: ---</div>
-              <div class="dice-box"><div class="die" id="die1">🎲</div></div>
+              <div class="timer-line" id="timerLine"></div>
+              <div class="die3d" id="die1"><div class="cube" id="dieCube"></div></div>
               <div style="font-weight:800; color:#7c3aed;" id="waitNote"></div>
               <div class="center-last" id="centerLast"></div>
             </div>
@@ -427,10 +476,14 @@
             <button class="btn btn-success btn-main hidden" id="endTurnBtn">⏭️ خلّص دورك</button>
             <button class="btn btn-outline btn-sm" id="managePropsBtn">🏗️ مدني وتطويرها</button>
             <button class="btn btn-outline btn-sm" id="showWalletBtn">💵 فلوسي</button>
+            <button class="btn btn-outline btn-sm" id="loanBtn">💳 سلفة</button>
             <button class="btn btn-purple btn-sm hidden" id="adminBankBtn">🏦 بنك المشرف</button>
             <button class="btn btn-outline btn-sm hidden" id="skipTurnBtn">⏭️ عدّي دوره</button>
             <button class="btn btn-outline btn-sm hidden" id="endGameBtn">🏁 خلّص الجيم</button>
+            <button class="btn btn-outline btn-sm" id="speedBtn2">🐢 بطيء</button>
+            <button class="btn btn-outline btn-sm" id="rotateBtn">📱 العب بالعرض</button>
           </div>
+          <div class="react-bar" id="reactBar"></div>
           <div class="card hud-card"><div class="players-grid" id="playersHud"></div></div>
           <div class="card log-card">
             <div style="font-size:.78rem; font-weight:900; color:#475569; margin-bottom:4px;">📋 اللي حصل · غرفة <span id="gameRoomCode"></span></div>
@@ -441,6 +494,7 @@
     </div>
   </div>
 
+  <div id="auctionBox" class="hidden"></div>
   <div id="modalBackdrop" class="modal-backdrop hidden">
     <div class="modal" id="modalBody"></div>
   </div>
@@ -457,6 +511,9 @@
     appId: "1:949424601746:web:388075bd5eb6f27ff3444b"
   };
   const db = getDatabase(initializeApp(firebaseConfig));
+  let tOff = 0;
+  onValue(ref(db, ".info/serverTimeOffset"), s => { tOff = s.val() || 0; });
+  const now = () => Date.now() + tOff;
   // ===================== صوت =====================
   let soundOn = localStorage.getItem("bank_sound") !== "off";
   let audioCtx = null;
@@ -477,9 +534,9 @@
   // سرعة حركة العربية (بتتحفظ على كل جهاز)
   let fastMove = localStorage.getItem("bank_speed") === "fast";
   const speedBtn = document.getElementById("speedBtn");
-  function paintSpeed() { speedBtn.textContent = fastMove ? "⚡ سريع" : "🐢 بطيء"; }
+  function paintSpeed() { [speedBtn, document.getElementById("speedBtn2")].forEach(b => b.textContent = fastMove ? "⚡ سريع" : "🐢 بطيء"); }
   paintSpeed();
-  speedBtn.onclick = () => { fastMove = !fastMove; localStorage.setItem("bank_speed", fastMove ? "fast" : "slow"); paintSpeed(); toast(fastMove ? "العربية هتمشي بسرعة" : "العربية هتمشي على مهلها"); };
+  speedBtn.onclick = document.getElementById("speedBtn2").onclick = () => { fastMove = !fastMove; localStorage.setItem("bank_speed", fastMove ? "fast" : "slow"); paintSpeed(); toast(fastMove ? "العربية هتمشي بسرعة" : "العربية هتمشي على مهلها"); };
   const stepDelay = () => fastMove ? 140 : 480;
   soundBtn.onclick = () => { soundOn = !soundOn; localStorage.setItem("bank_sound", soundOn ? "on" : "off"); paintSound(); };
 
@@ -520,12 +577,19 @@
     clubFee: 150, clubSlots: 2, clubVisit: 20,
     petrolPrice: 300, petrolRent: 40
   };
-  const LEVEL_NAMES = ["لا يوجد", "جراج", "استراحة", "سوق"];
-  const LEVEL_ICONS = ["", "🏠", "🏡", "🏬"];
+  // المستوى = عدد الجراجات (1-4)، وبعد 4 جراجات تقدر تبني سوق (مستوى 5)
+  const MAX_LVL = 5;
+  const LEVEL_NAMES = ["مفيش مبنى", "جراج واحد", "2 جراج", "3 جراج", "4 جراج", "سوق"];
+  const LEVEL_ICONS = ["", "🏠", "🏠2", "🏠3", "🏠4", "🏬"];
 
   // ===================== اللوحة (34 خانة بترتيب اللوحة الأصلية) =====================
-  // rent = [مرور، جراج، استراحة، سوق]  cost = [جراج، استراحة، سوق]
-  const C = (n, price, rent, cost) => ({ n, t: "city", price, rent, cost });
+  // الإيجار بيزيد مع كل جراج: [مرور، 1 جراج، 2، 3، 4، سوق] — وكل جراج بنفس السعر، والسوق بعد 4 جراجات
+  const r5_ = x => Math.round(x / 5) * 5;
+  const C = (n, price, r, cost) => {
+    const g = cost[0];
+    return { n, t: "city", price, gar: g, rent: [r[0], r[1], r5_((r[1] + r[2]) / 2), r[2], r5_((r[2] + r[3]) / 2), r[3]],
+      cum: [0, g, 2 * g, 3 * g, 4 * g, 4 * g + r5_(g * 1.5)] };
+  };
   const TILES = [
     { n: "البداية", t: "start", icon: "🏁" },
     C("القدس", 300, [35, 190, 900, 1550], [250, 750, 1000]),
@@ -551,7 +615,7 @@
     C("أسوان", 200, [27, 120, 700, 900], [165, 260, 490]),
     C("دمشق", 350, [50, 250, 1200, 1850], [320, 900, 1250]),
     C("القاهرة", 450, [55, 320, 1500, 2400], [400, 1200, 1600]),
-    { n: "سجن الحظ", t: "jail", icon: "🚔" },
+    { n: "القسم", t: "jail", icon: "🚔" },
     C("الخرطوم", 200, [27, 130, 630, 850], [170, 370, 500]),
     C("عمان", 250, [30, 120, 600, 850], [200, 550, 750]),
     C("الأقصر", 200, [30, 75, 100, 150], [150, 550, 750]),
@@ -562,7 +626,7 @@
     C("الكويت", 250, [30, 125, 620, 925], [230, 600, 820]),
     C("قطر", 150, [20, 75, 275, 600], [120, 260, 480])
   ];
-  const N = TILES.length, JAIL = 24;
+  const N = TILES.length, JAIL = 24, PETROL = 14;
   const GROUPS = [
     { c: "#33406a", n: "الكحلي", t: [1, 2] },
     { c: "#d7262d", n: "الأحمر", t: [4, 5, 6] },
@@ -574,6 +638,12 @@
     { c: "#bfb59c", n: "الأبيض", t: [27] },
     { c: "#e2bb12", n: "الأصفر", t: [30, 32, 33] }
   ];
+  // صور حقيقية لأشهر مكان في كل مدينة (من ويكيبيديا / ويكيميديا كومنز)
+  const LANDMARK = { 1: "قبة الصخرة", 2: "المسجد العمري الكبير", 4: "صخرة الروشة", 5: "برج المملكة", 6: "نصب الشهيد", 8: "كاتدرائية بنغازي",
+    9: "قلعة صيرة", 11: "مركز البحرين التجاري العالمي", 13: "مسجد الحسن الثاني", 15: "سيدي بوسعيد", 16: "مقام الشهيد", 18: "مكتبة الإسكندرية",
+    19: "قلعة حلب", 21: "معبد فيلة", 22: "الجامع الأموي", 23: "أهرامات الجيزة", 25: "برج الفاتح (كورنثيا)", 26: "جبل القلعة", 27: "معبد الكرنك",
+    28: "فنار بورسعيد", 30: "صنعاء القديمة", 32: "أبراج الكويت", 33: "متحف الفن الإسلامي - الدوحة" };
+  const photo = i => LANDMARK[i] ? `img/bank/${i}.jpg` : null;
   const GROUP_OF = {}; GROUPS.forEach(g => g.t.forEach(i => GROUP_OF[i] = g));
   // مكان كل خانة على الجريد (11 عمود × 8 صفوف) — البداية تحت شمال والسهم طالع لفوق
   function gridPos(i) {
@@ -604,23 +674,55 @@
       { text: "عندك 4 أطفال", sub: "ادفع 25 جنيه عن كل طفل مصاريف مدرسة", fx: { k: "money", v: -100 } },
       { text: "حصل تصادم بعربيتك", sub: "ادفع 100 جنيه تعويض", fx: { k: "money", v: -100 } },
       { text: "حصل تصادم بعربيتك المؤمَّن عليها", sub: "التأمين بيدفعلك 200 جنيه، وارجع 5 خانات لورا", fx: { k: "insured", v: 200, back: 5 } },
-      { text: "اتقدّم 4 خانات", sub: "ومتدفعش غير نص الإيجار لصاحب المدينة", fx: { k: "halfAhead", v: 4 } }
+      { text: "اتقدّم 4 خانات", sub: "ومتدفعش غير نص الإيجار لصاحب المدينة", fx: { k: "halfAhead", v: 4 } },
+      { text: "مبروك القبض نزل!", sub: "اطلع على خانة البداية وخد 250 جنيه", fx: { k: "goTo", to: 0 } },
+      { text: "عندك مقابلة شغل مهمة!", sub: "اطلع على القاهرة (جاردن سيتي) — لو عدّيت على البداية خد 250 جنيه", fx: { k: "goTo", to: 23 } },
+      { text: "معزوم على عشاء رايق!", sub: "اطلع على الإسكندرية (الزمالك)", fx: { k: "goTo", to: 18 } },
+      { text: "رايح تصيف!", sub: "اطلع على بورسعيد — لو عدّيت على البداية خد 250 جنيه", fx: { k: "goTo", to: 28 } },
+      { text: "القطر هيفوتك!", sub: "روح لمحطة البنزين، ولو ليها صاحب ادفعله ضعف الإيجار", fx: { k: "goPetrol", mult: 2 } },
+      { text: "الميه والكهربا قطعوا!", sub: "روح لمحطة البنزين، ولو ليها صاحب ارمي النرد وادفعله 10 أضعاف الرقم", fx: { k: "goPetrol", dice10: true } },
+      { text: "البنك فرح بيك وصرفلك أرباح!", sub: "خد 50 جنيه", fx: { k: "money", v: 50 } },
+      { text: "معاك واسطة!", sub: "كارت خروج مجاني من القسم — تحتفظ بيه أو تبيعه لحد", fx: { k: "jailFree" } },
+      { text: "زحمة كوبري أكتوبر!", sub: "ارجع 3 خانات لورا", fx: { k: "back", v: 3 } },
+      { text: "الرادار قفشك وعملك محضر!", sub: "ادخل القسم على طول (مفيش 250 جنيه)", fx: { k: "jail" } },
+      { text: "صيانة وترميمات للعقارات!", sub: "ادفع 25 عن كل جراج، و100 عن كل سوق", fx: { k: "repairs", v: [25, 0, 100] } },
+      { text: "مخالفة ركنة صف تاني!", sub: "ادفع 15 جنيه للبنك", fx: { k: "money", v: -15 } },
+      { text: "المشوار قلب رحلة!", sub: "روح محطة البنزين (محطة مصر - رمسيس) — لو عدّيت على البداية خد 250 جنيه", fx: { k: "goTo", to: 14 } },
+      { text: "الجمعية طلعتلك الأول!", sub: "خد 150 جنيه من البنك", fx: { k: "money", v: 150 } },
+      { text: "عزومة القهوة عليك النهارده!", sub: "ادفع 50 جنيه لكل لاعب", fx: { k: "payEach", v: 50 } },
+      { text: "كسبت في مسابقة رمضان!", sub: "خد 100 جنيه", fx: { k: "money", v: 100 } }
     ],
     court: [
       { text: "اتّهموك غدر وظهرت براءتك", sub: "خد 200 جنيه تعويض", fx: { k: "money", v: 200 } },
-      { text: "بطاقة أمان للخروج من السجن", sub: "معاك لحد ما تحتاجها", fx: { k: "jailFree" } },
+      { text: "بطاقة أمان للخروج من القسم", sub: "معاك لحد ما تحتاجها", fx: { k: "jailFree" } },
       { text: "ربحت سحب الادخار", sub: "خد 100 جنيه من البنك", fx: { k: "money", v: 100 } },
-      { text: "روح السجن حالًا!", sub: "على سجن الحظ على طول", fx: { k: "jail" } },
-      { text: "البنك بيدفعلك 20 جنيه", sub: "عن كل جراج أو استراحة أو سوق عندك", fx: { k: "perBuild", v: 20 } },
+      { text: "روح القسم حالًا!", sub: "على القسم على طول", fx: { k: "jail" } },
+      { text: "البنك بيدفعلك 20 جنيه", sub: "عن كل جراج أو سوق عندك", fx: { k: "perBuild", v: 20 } },
       { text: "خسرت قضيتك", sub: "ادفع 50 جنيه أتعاب محاماة", fx: { k: "money", v: -50 } },
-      { text: "ادفع تصليحات", sub: "50 جنيه عن كل سوق، و100 عن كل استراحة، و25 عن كل جراج", fx: { k: "repairs", v: [25, 100, 50] } },
+      { text: "ادفع تصليحات", sub: "25 جنيه عن كل جراج، و100 عن كل سوق", fx: { k: "repairs", v: [25, 0, 100] } },
       { text: "خد 50 جنيه من أصحاب المدن دي", sub: "بيروت — الكويت — صنعاء", fx: { k: "ownersPay", v: 50, of: [4, 32, 30] } },
       { text: "ربحت قضية ضد زمايلك", sub: "خد 25 جنيه من كل لاعب", fx: { k: "eachPays", v: 25 } },
-      { text: "شاهد زور", sub: "ادفع 100 جنيه، أو روح السجن", fx: { k: "payOrJail", v: 100 } },
+      { text: "شاهد زور", sub: "ادفع 100 جنيه، أو روح القسم", fx: { k: "payOrJail", v: 100 } },
       { text: "ربحت قضية ضد البنك", sub: "خد 100 جنيه، أو أي مدينة فاضية تمنها مش أكتر من 150 جنيه", fx: { k: "saving", v: 100, max: 150 } },
-      { text: "هربان من العسكرية", sub: "ادفع 100 جنيه غرامة وروح السجن", fx: { k: "fineJail", v: 100 } },
+      { text: "هربان من العسكرية", sub: "ادفع 100 جنيه غرامة وروح القسم", fx: { k: "fineJail", v: 100 } },
       { text: "كسرت عمود نور بعربيتك", sub: "ادفع 50 جنيه إصلاحات", fx: { k: "money", v: -50 } },
-      { text: "إنت موقوف بتهمة إقلاق الراحة", sub: "هتخسر دورك الجاي وتدفع 50 جنيه", fx: { k: "skipPay", v: 50 } }
+      { text: "إنت موقوف بتهمة إقلاق الراحة", sub: "هتخسر دورك الجاي وتدفع 50 جنيه", fx: { k: "skipPay", v: 50 } },
+      { text: "بداية جديدة!", sub: "روح لخانة البداية وخد 250 جنيه", fx: { k: "goTo", to: 0 } },
+      { text: "غلطة موظف البنك في صالحك!", sub: "خد 200 جنيه", fx: { k: "money", v: 200 } },
+      { text: "دور برد شديد وكشف دكتور!", sub: "ادفع 50 جنيه", fx: { k: "money", v: -50 } },
+      { text: "بعت شوية دولارات كانوا مركونين!", sub: "خد 50 جنيه", fx: { k: "money", v: 50 } },
+      { text: "عفو من القسم!", sub: "كارت خروج مجاني من القسم — تحتفظ بيه أو تبيعه", fx: { k: "jailFree" } },
+      { text: "محضر إزعاج جيران!", sub: "ادخل القسم على طول (مفيش 250 جنيه)", fx: { k: "jail" } },
+      { text: "عيد ميلادك! كلهم لازم ينقّطوك!", sub: "اجمع 10 جنيه من كل لاعب", fx: { k: "eachPays", v: 10 } },
+      { text: "ردّولك فلوس الضرايب!", sub: "خد 20 جنيه", fx: { k: "money", v: 20 } },
+      { text: "عملية طارئة وروشتة!", sub: "ادفع 100 جنيه", fx: { k: "money", v: -100 } },
+      { text: "مصاريف الكلية والكتب!", sub: "ادفع 50 جنيه", fx: { k: "money", v: -50 } },
+      { text: "شغلانة فريلانس على الماشي!", sub: "خد 25 جنيه", fx: { k: "money", v: 25 } },
+      { text: "قرار تصالح ورصف شارع!", sub: "ادفع 40 عن كل جراج، و115 عن كل سوق", fx: { k: "repairs", v: [40, 0, 115] } },
+      { text: "المركز التاني في دورة الدومينو!", sub: "خد 10 جنيه", fx: { k: "money", v: 10 } },
+      { text: "ورث من عمك اللي سافر الخليج!", sub: "خد 100 جنيه", fx: { k: "money", v: 100 } },
+      { text: "فكّيت شهادة البنك!", sub: "خد 100 جنيه", fx: { k: "money", v: 100 } },
+      { text: "بعت عربية قديمة!", sub: "خد 100 جنيه", fx: { k: "money", v: 100 } }
     ]
   };
 
@@ -630,6 +732,8 @@
   let myKey = localStorage.getItem("bank_my_key");
   if (!myKey) { myKey = "k" + Math.random().toString(36).slice(2, 10); localStorage.setItem("bank_my_key", myKey); }
   let roomCode = null, room = null, myPid = -1, lastLogSeen = null, rankingShown = false, offerWaiter = null, answeredOffer = null;
+  let lastFxSeen = null, lastRollShown = null, firstPaint = true, spectator = false;
+  const seenReacts = new Set();
 
   let S = null;      // حالة اللعبة
   let busy = false;  // فيه حركة أو كارت شغال
@@ -640,7 +744,8 @@
   const lvl = i => S.lvl[i] || 0;
   const isMort = i => !!S.mort[i];
   const priceOf = i => TILES[i].t === "petrol" ? RULES.petrolPrice : TILES[i].price;
-  const levelCost = (i, L) => L ? TILES[i].cost[L - 1] : 0;
+  const levelCost = (i, L) => TILES[i].cum ? TILES[i].cum[L] : 0;
+  const garagesOf = i => lvl(i) >= MAX_LVL ? 0 : lvl(i);
   function rentOf(i) {
     const r = TILES[i].t === "petrol" ? RULES.petrolRent : TILES[i].rent[lvl(i)];
     return isMort(i) ? r5(r * RULES.mortgagedRent) : r;
@@ -650,10 +755,17 @@
     if (!isCity(i)) return "محطة البنزين مبتتبنيش";
     if (S.owner[i] !== p.id) return "مش بتاعتك";
     if (isMort(i)) return "المدينة مرهونة، فك الرهن الأول";
-    if (lvl(i) >= 3) return "وصلت للسوق، ده آخر مستوى";
+    if (lvl(i) >= MAX_LVL) return "وصلت للسوق، ده آخر مستوى";
     return null;
   }
   const upgradeCost = i => levelCost(i, lvl(i) + 1) - levelCost(i, lvl(i));
+  function doBuild(p, i) {
+    const c = upgradeCost(i);
+    spend(p, c); S.lvl[i] = lvl(i) + 1; stat("built", p.id, 1);
+    const L = lvl(i);
+    logEvent(L >= MAX_LVL ? `🏬 ${p.name} بنى سوق في «${TILES[i].n}» بـ ${fmt(c)} جنيه — الإيجار بقى ${fmt(rentOf(i))}.`
+      : `🏠 ${p.name} بنى جراج في «${TILES[i].n}» بـ ${fmt(c)} جنيه — بقى فيها ${L} جراج والإيجار ${fmt(rentOf(i))}.`); beep(680, 0.14);
+  }
   const buildingRefund = i => Math.round(levelCost(i, lvl(i)) * RULES.buildingRefund);
   const mortgageValue = i => Math.round(priceOf(i) * RULES.mortgage);
   const unmortgageCost = i => mortgageValue(i) + RULES.unmortgageFee(priceOf(i));
@@ -661,7 +773,7 @@
   const alive = () => S.players.filter(p => !p.bankrupt);
   const cur = () => S.players[S.turn];
   function netWorth(p) {
-    let w = p.money;
+    let w = p.money - (p.loan || 0);
     propsOf(p.id).forEach(i => { w += isMort(i) ? priceOf(i) - mortgageValue(i) : priceOf(i); w += levelCost(i, lvl(i)); });
     return w;
   }
@@ -672,7 +784,7 @@
   }
 
   // ===================== مودال بيرجّع اختيار =====================
-  let modalResolve = null;
+  let modalResolve = null, askPending = null;
   function openModal(html) {
     document.getElementById("modalBody").innerHTML = html;
     document.getElementById("modalBackdrop").classList.remove("hidden");
@@ -680,6 +792,17 @@
   function closeModal() {
     document.getElementById("modalBackdrop").classList.add("hidden");
     if (modalResolve) { const r = modalResolve; modalResolve = null; r(null); }
+    if (askPending) autoAnswer();
+  }
+  // لما الوقت يخلص أو المودال يتقفل: نختار الاختيار الآمن
+  function autoAnswer() {
+    if (!askPending) return false;
+    const { buttons, resolve } = askPending; askPending = null;
+    const ok = buttons.filter(b => !b.disabled);
+    const b = ok.find(x => x.def) || ok.find(x => x.cls === "btn-outline") || ok[0] || buttons[0];
+    document.getElementById("modalBackdrop").classList.add("hidden");
+    resolve(b ? b.value : null);
+    return true;
   }
   window.closeModal = closeModal;
   // buttons: [{label, value, cls}]
@@ -688,8 +811,12 @@
       openModal(html + `<div class="row" style="justify-content:center; margin-top:12px;">` +
         buttons.map((b, k) => `<button class="btn ${b.cls || "btn-primary"}" data-k="${k}" ${b.disabled ? "disabled" : ""}>${b.label}</button>`).join("") + `</div>`);
       modalResolve = null;
+      const me = { buttons, resolve };
+      askPending = me;
       document.querySelectorAll("#modalBody button[data-k]").forEach(el => {
         el.onclick = () => {
+          if (askPending !== me) return;
+          askPending = null;
           const b = buttons[Number(el.dataset.k)];
           document.getElementById("modalBackdrop").classList.add("hidden");
           resolve(b.value);
@@ -706,25 +833,71 @@
   }
 
   // ===================== الفلوس بين اللاعيبة =====================
-  function receive(p, amt) { if (amt > 0 && !p.bankrupt) p.money += amt; }
+  function stat(key, pid, amt) { S.stats = S.stats || {}; S.stats[key] = S.stats[key] || {}; S.stats[key][pid] = (S.stats[key][pid] || 0) + amt; }
+  // from/to: رقم اللاعب أو -1 للبنك
+  function addFx(from, to, amt) {
+    if (!(amt > 0) || from === to) return;
+    S.fxSeq = (S.fxSeq || 0) + 1;
+    S.fx = (S.fx || []).concat([{ id: S.fxSeq, from, to, amt: Math.round(amt) }]).slice(-8);
+    lastFxSeen = S.fxSeq; flyMoney(from, to, amt);
+  }
+  function receive(p, amt, from = -1) {
+    if (amt > 0 && !p.bankrupt) {
+      p.money += amt; stat("got", p.id, amt); addFx(from, p.id, amt);
+      if (p.loan > 0) { // نص أي فلوس بتدخل بيروح لسداد السلفة
+        const take = Math.min(p.loan, Math.ceil(amt / 2), p.money);
+        if (take > 0) {
+          p.money -= take; p.loan -= take; addFx(p.id, -1, take);
+          logEvent(`💳 البنك خصم ${fmt(take)} جنيه من ${p.name} سداد سلفة${p.loan ? ` (فاضل ${fmt(p.loan)})` : " — السلفة خلصت ✅"}.`);
+        }
+      }
+    }
+  }
+  const LOAN_MAX = 1000, LOAN_FEE = 0.1;
+  function loanMenu() {
+    if (busy || S.over) return;
+    const p = cur(); if (p.id !== myPid) return toast("السلفة في دورك بس");
+    const debt = p.loan || 0, room_ = Math.max(0, LOAN_MAX - debt);
+    openModal(`<h3>💳 سلفة من البنك</h3>
+      <p style="font-weight:800;">معاك ${fmt(p.money)} جنيه — عليك ${fmt(debt)} جنيه</p>
+      <p style="font-size:.8rem; color:#475569; font-weight:700;">البنك بياخد 10% فوق السلفة. وبعد كده نص أي فلوس تدخلك بيروح للسداد لوحده لحد ما تخلص، وتقدر تسدّد بنفسك في أي وقت. أقصى دين ${fmt(LOAN_MAX)} جنيه.</p>
+      <div class="admin-pills">${[100, 200, 300, 500].map(v => { const owe = r5(v * (1 + LOAN_FEE)); return `<button class="btn btn-success btn-sm" data-loan="${v}" ${owe > room_ ? "disabled" : ""}>خد ${v}<br><span style="font-size:.7rem;">تسدّد ${owe}</span></button>`; }).join("")}</div>
+      ${debt ? `<div class="row" style="justify-content:center; margin-top:8px;"><button class="btn btn-primary" id="loanPay" ${p.money <= 0 ? "disabled" : ""}>سدّد ${fmt(Math.min(debt, p.money))} جنيه دلوقتي</button></div>` : ""}
+      <button class="btn btn-outline" style="margin-top:10px;" onclick="closeModal()">قفل</button>`);
+    document.querySelectorAll("#modalBody [data-loan]").forEach(b => b.onclick = () => {
+      const v = Number(b.dataset.loan), owe = r5(v * (1 + LOAN_FEE));
+      if ((p.loan || 0) + owe > LOAN_MAX) return toast("وصلت لأقصى دين");
+      p.loan = (p.loan || 0) + owe; p.money += v; addFx(-1, p.id, v);
+      logEvent(`💳 ${p.name} خد سلفة ${fmt(v)} جنيه من البنك (هيسدّد ${fmt(owe)}).`); beep(600, .12);
+      save(); renderAll(); loanMenu();
+    });
+    if ($("loanPay")) $("loanPay").onclick = () => {
+      const x = Math.min(p.loan, p.money); if (x <= 0) return;
+      p.money -= x; p.loan -= x; addFx(p.id, -1, x);
+      logEvent(`💳 ${p.name} سدّد ${fmt(x)} جنيه من السلفة${p.loan ? ` (فاضل ${fmt(p.loan)})` : " — خلّص السلفة ✅"}.`);
+      save(); renderAll(); loanMenu();
+    };
+  }
+  function spend(p, amt) { p.money -= amt; stat("spent", p.id, amt); addFx(p.id, -1, amt); }
   // to = لاعب أو null (البنك)
   async function pay(p, amt, to, why, purchase) {
     amt = Math.round(amt);
     if (amt <= 0 || p.bankrupt) return true;
     if (p.shield > 0 && !purchase) {
       p.shield--;
-      if (to) receive(to, amt);
+      if (to) receive(to, amt, -1);
       logEvent(`🛡️ البنك دفع عن ${p.name} ${fmt(amt)} جنيه${why ? " (" + why + ")" : ""}.`);
       return true;
     }
     if (p.money < amt) await liquidate(p, amt);
     if (p.money >= amt) {
-      p.money -= amt; if (to) receive(to, amt);
+      if (to) { p.money -= amt; stat("spent", p.id, amt); receive(to, amt, p.id); }
+      else spend(p, amt);
       return true;
     }
     // إفلاس: اللي معاه يروح للي ليه الفلوس، والمدن ترجع للبنك
     const left = p.money; p.money = 0;
-    if (to && left > 0) receive(to, left);
+    if (to && left > 0) receive(to, left, p.id);
     goBankrupt(p, to);
     return false;
   }
@@ -748,7 +921,7 @@
     }
   }
   function goBankrupt(p, to) {
-    p.bankrupt = true;
+    p.bankrupt = true; p.loan = 0;
     propsOf(p.id).forEach(i => { delete S.owner[i]; delete S.lvl[i]; delete S.mort[i]; });
     S.club = S.club.filter(id => id !== p.id);
     logEvent(`💥 ${p.name} فلّس وخرج من اللعبة${to ? " (آخر فلوسه راحت لـ " + to.name + ")" : ""}.`);
@@ -780,11 +953,11 @@
     if (p.jailFree > 0) {
       p.jailFree--;
       logEvent(`🎫 ${p.name} استخدم بطاقة الأمان ومتحبسش!`);
-      await info(`<h3>🎫 بطاقة الأمان</h3><p style="font-weight:800;">${esc(p.name)} كان رايح السجن، بس بطاقة الأمان خرّجته.</p>`);
+      await info(`<h3>🎫 بطاقة الأمان</h3><p style="font-weight:800;">${esc(p.name)} كان رايح القسم، بس بطاقة الأمان خرّجته.</p>`);
       return;
     }
     p.pos = JAIL; p.skip = Math.max(p.skip, 1);
-    logEvent(`🚔 ${p.name} دخل سجن الحظ وهيفوّت دور.`);
+    logEvent(`🚔 ${p.name} دخل القسم وهيفوّت دور.`);
     beep(200, 0.3, "sawtooth"); renderAll();
   }
 
@@ -835,17 +1008,16 @@
         <tr><td>البناء</td><td>مبتتبنيش</td></tr><tr><td>المالك</td><td>${esc(owner)}</td></tr></table>`;
     }
     return `<div class="deed-header" style="background:${color};">${t.n}</div>
+      ${photo(i) ? `<div class="deed-photo" style="background-image:url('${photo(i)}');"><span>📍 ${LANDMARK[i]}</span></div>` : ""}
       <div style="font-size:.8rem; font-weight:800; color:#475569;">اللون ${GROUP_OF[i].n}: ${GROUP_OF[i].t.map(x => TILES[x].n).join("، ")}</div>
       <table class="deed-table">
         <tr><td>تمن الأرض</td><td>${t.price} جنيه</td></tr>
         <tr><td>إيجار مرور فقط</td><td>${t.rent[0]}</td></tr>
-        <tr><td>🏠 بالجراج</td><td>${fmt(t.rent[1])}</td></tr>
-        <tr><td>🏡 بالاستراحة</td><td>${fmt(t.rent[2])}</td></tr>
-        <tr><td>🏬 بالسوق</td><td>${fmt(t.rent[3])}</td></tr>
+        ${[1, 2, 3, 4].map(n => `<tr${S && lvl(i) === n ? ' style="background:#fef08a;"' : ""}><td>🏠 بـ ${n} جراج</td><td>${fmt(t.rent[n])}</td></tr>`).join("")}
+        <tr${S && lvl(i) === MAX_LVL ? ' style="background:#fef08a;"' : ""}><td>🏬 بالسوق</td><td>${fmt(t.rent[MAX_LVL])}</td></tr>
         <tr><td colspan="2" style="text-align:center; color:#7c3aed;">تمن البنا من البنك</td></tr>
-        <tr><td>جراج</td><td>${fmt(t.cost[0])}</td></tr>
-        <tr><td>استراحة</td><td>${fmt(t.cost[1])}</td></tr>
-        <tr><td>سوق</td><td>${fmt(t.cost[2])}</td></tr>
+        <tr><td>كل جراج</td><td>${fmt(t.gar)}</td></tr>
+        <tr><td>السوق (بعد 4 جراجات)</td><td>${fmt(t.cum[MAX_LVL] - t.cum[4])}</td></tr>
         ${S ? `<tr><td>المالك</td><td>${esc(owner)}</td></tr><tr><td>المبنى</td><td>${LEVEL_NAMES[lvl(i)]}${isMort(i) ? " — مرهونة" : ""}</td></tr>` : ""}
       </table>`;
   }
@@ -856,14 +1028,16 @@
       const k = await ask(deedHtml(i) + `<p style="font-weight:800;">${can ? `تشتريها بـ <b>${price}</b> جنيه؟ معاك ${fmt(p.money)}` : `معاكش فلوس كفاية (معاك ${fmt(p.money)})`}</p>`,
         [{ label: "✅ اشتري", value: "buy", cls: "btn-success", disabled: !can }, { label: "سيبها", value: "skip", cls: "btn-outline" }]);
       if (k === "buy" && can) {
-        await pay(p, price, null, "", true); S.owner[i] = p.id;
+        await pay(p, price, null, "", true); S.owner[i] = p.id; stat("bought", p.id, 1);
         logEvent(`🏡 ${p.name} اشترى «${t.n}» بـ ${price} جنيه.`); beep(580, 0.12);
         if (isCity(i) && p.money >= upgradeCost(i)) {
           const c = upgradeCost(i);
           const k2 = await ask(`<h3>🏠 تبني جراج في ${esc(t.n)}؟</h3><p style="font-weight:800;">الجراج بـ ${fmt(c)} جنيه، والإيجار يبقى ${fmt(t.rent[1])} بدل ${t.rent[0]}. معاك ${fmt(p.money)}</p>`,
             [{ label: `🏠 ابني (${fmt(c)})`, value: "up", cls: "btn-success" }, { label: "بعدين", value: "no", cls: "btn-outline" }]);
-          if (k2 === "up") { p.money -= c; S.lvl[i] = 1; logEvent(`🏗️ ${p.name} بنى جراج في «${t.n}» بـ ${fmt(c)} جنيه.`); beep(680, 0.14); }
+          if (k2 === "up") doBuild(p, i);
         }
+      } else if (alive().length > 1) {
+        await runAuction(i);
       }
       return;
     }
@@ -872,17 +1046,38 @@
       const c = upgradeCost(i), next = LEVEL_NAMES[lvl(i) + 1];
       const k = await ask(deedHtml(i) + `<p style="font-weight:800;">إنت واقف على مدينتك! تطوّرها لـ ${LEVEL_ICONS[lvl(i) + 1]} ${next} بـ <b>${fmt(c)}</b> جنيه؟ معاك ${fmt(p.money)}</p>`,
         [{ label: `🏗️ طوّر (${fmt(c)})`, value: "up", cls: "btn-success", disabled: p.money < c }, { label: "مش دلوقتي", value: "no", cls: "btn-outline" }]);
-      if (k === "up" && p.money >= c) {
-        p.money -= c; S.lvl[i] = lvl(i) + 1;
-        logEvent(`🏗️ ${p.name} طوّر «${t.n}» لـ ${LEVEL_NAMES[lvl(i)]} بـ ${fmt(c)} جنيه.`); beep(680, 0.14);
-      }
+      if (k === "up" && p.money >= c) doBuild(p, i);
       return;
     }
     const owner = S.players[ownerId];
-    let rent = rentOf(i);
-    if (opts.half) rent = Math.round(rent / 2);
+    if (isMort(i) && !opts.dice10) {
+      const price = priceOf(i), cut = Math.round(price * 0.2), can = p.money >= price;
+      const k = await ask(deedHtml(i) + `<p style="font-weight:800;">«${esc(t.n)}» مرهونة! تقدر تشتريها من البنك بـ <b>${price}</b> جنيه، و${esc(owner.name)} ياخد 20% (${cut} جنيه). معاك ${fmt(p.money)}</p>`,
+        [{ label: `🏷️ اشتريها (${price})`, value: "buy", cls: "btn-success", disabled: !can }, { label: `ادفع الإيجار (${fmt(rentOf(i))})`, value: "rent", cls: "btn-outline" }]);
+      if (k === "buy" && can) {
+        await pay(p, price, null, "", true);
+        delete S.mort[i]; S.lvl[i] = 0; S.owner[i] = p.id; stat("bought", p.id, 1);
+        receive(owner, cut, -1);
+        logEvent(`🏷️ ${p.name} اشترى «${t.n}» المرهونة بـ ${price} جنيه، و${owner.name} خد 20% (${cut} جنيه).`); beep(620, .14);
+        return;
+      }
+    }
+    let rent = rentOf(i), extra = "";
+    if (opts.half) { rent = Math.round(rent / 2); extra = " — نص الإيجار"; }
+    if (opts.mult) { rent = rent * opts.mult; extra = ` — ${opts.mult} أضعاف`; }
+    if (opts.dice10) {
+      const d = 1 + Math.floor(Math.random() * 6);
+      S.rollId = (S.rollId || 0) + 1; S.dice = [d]; lastRollShown = S.rollId; spinDie(d, true); save();
+      rent = d * 10; if (isMort(i)) rent = r5(rent * RULES.mortgagedRent); extra = ` — النرد جاب ${d} × 10`;
+      await sleep(1200);
+      await info(`<h3>🎲 النرد جاب ${d}</h3><p style="font-weight:800;">هتدفع لـ ${esc(owner.name)} ${fmt(rent)} جنيه.</p>`, "ادفع");
+    }
+    const before = p.money;
     const ok = await pay(p, rent, owner, "إيجار " + t.n);
-    logEvent(`💸 ${p.name} دفع ${fmt(rent)} جنيه إيجار لـ ${owner.name} (${t.n}${isMort(i) ? " — مرهونة" : ""}${opts.half ? " — نص الإيجار" : ""}).`);
+    const paid = ok ? rent : before;
+    stat("rentPaid", p.id, paid); stat("rentGot", owner.id, paid); stat("tileRent", i, paid);
+    if (!S.stats.maxRent || paid > S.stats.maxRent.amt) S.stats.maxRent = { amt: paid, tile: i, from: p.id, to: owner.id };
+    logEvent(`💸 ${p.name} دفع ${fmt(rent)} جنيه إيجار لـ ${owner.name} (${t.n}${isMort(i) ? " — مرهونة" : ""}${extra}).`);
     if (ok) toast(`دفعت ${fmt(rent)} ج لـ ${owner.name}`);
     beep(260, 0.15, "sawtooth");
   }
@@ -922,15 +1117,23 @@
       case "insured": await info(html, "اقبض وارجع"); receive(p, fx.v); await stepBack(p, fx.back); await land(p); break;
       case "halfAhead": await info(html, "اتقدّم"); await stepForward(p, fx.v); await land(p, { half: true }); break;
       case "jailFree": await info(html, "احتفظ بالكارت"); p.jailFree++; break;
-      case "jail": await info(html, "روح السجن"); await goJail(p); break;
+      case "goTo": await info(html, "روح " + TILES[fx.to].n); await moveTo(p, fx.to); await land(p); break;
+      case "goPetrol": await info(html, "روح محطة البنزين"); await moveTo(p, PETROL); await land(p, fx.dice10 ? { dice10: true } : { mult: fx.mult }); break;
+      case "back": await info(html, "ارجع"); await stepBack(p, fx.v); await land(p); break;
+      case "payEach": {
+        await info(html, "ادفع للكل");
+        for (const o of alive()) if (o.id !== p.id && !p.bankrupt) await pay(p, fx.v, o, card.text);
+        break;
+      }
+      case "jail": await info(html, "روح القسم"); await goJail(p); break;
       case "perBuild": {
         await info(html, "اقبض");
-        const n = propsOf(p.id).filter(i => lvl(i) > 0).length;
+        const n = propsOf(p.id).reduce((a, i) => a + (lvl(i) >= MAX_LVL ? 1 : lvl(i)), 0);
         receive(p, n * fx.v); logEvent(`🏗️ ${p.name} قبض ${n * fx.v} جنيه عن ${n} مبنى.`); break;
       }
       case "repairs": {
         await info(html, "ادفع");
-        let cost = 0; propsOf(p.id).forEach(i => { if (lvl(i)) cost += fx.v[lvl(i) - 1]; });
+        let cost = 0; propsOf(p.id).forEach(i => { cost += lvl(i) >= MAX_LVL ? fx.v[2] : lvl(i) * fx.v[0]; });
         if (cost) await pay(p, cost, null, "تصليحات");
         logEvent(`🔧 ${p.name} دفع ${cost} جنيه تصليحات.`); break;
       }
@@ -940,11 +1143,11 @@
         break;
       }
       case "payOrJail": {
-        const k = await ask(html, [{ label: `ادفع ${fx.v}`, value: "pay", cls: "btn-accent" }, { label: "روح السجن", value: "jail", cls: "btn-outline" }]);
+        const k = await ask(html, [{ label: `ادفع ${fx.v}`, value: "pay", cls: "btn-accent" }, { label: "روح القسم", value: "jail", cls: "btn-outline" }]);
         if (k === "jail") await goJail(p); else await pay(p, fx.v, null, card.text);
         break;
       }
-      case "fineJail": await info(html, "ادفع وروح السجن"); await pay(p, fx.v, null, card.text); if (!p.bankrupt) await goJail(p); break;
+      case "fineJail": await info(html, "ادفع وروح القسم"); await pay(p, fx.v, null, card.text); if (!p.bankrupt) await goJail(p); break;
       case "skipPay": await info(html, "ادفع"); await pay(p, fx.v, null, card.text); p.skip += 1; break;
     }
     renderAll();
@@ -957,10 +1160,9 @@
     busy = true; renderControls();
     try {
     const d1 = 1 + Math.floor(Math.random() * 6);
-    const el1 = document.getElementById("die1");
-    for (let k = 0; k < 8; k++) { el1.textContent = 1 + Math.floor(Math.random() * 6); beep(420, 0.03, "square", 0.03); await sleep(60); }
-    el1.textContent = d1;
-    el1.classList.remove("roll"); void el1.offsetWidth; el1.classList.add("roll");
+    S.rollId = (S.rollId || 0) + 1; S.dice = [d1]; save();
+    lastRollShown = S.rollId; spinDie(d1, true);
+    for (let k = 0; k < 8; k++) { beep(420 + k * 20, 0.03, "square", 0.03); await sleep(120); }
     let steps = d1;
     if (p.doubleNext) { steps *= 2; p.doubleNext = false; logEvent(`🚌 الأتوبيس السريع: ${p.name} هيمشي ${steps} خانة بدل ${d1}.`); }
     S.hasRolled = true; S.dice = [d1];
@@ -989,9 +1191,11 @@
       p.skip--;
       S.hasRolled = true;
       const inJail = p.pos === JAIL;
-      logEvent(`${inJail ? "🔒" : "⏸️"} ${p.name} بيفوّت الدور ده${inJail ? " في السجن، والدور الجاي يخرج يلعب عادي" : ""}.`);
+      logEvent(`${inJail ? "🔒" : "⏸️"} ${p.name} بيفوّت الدور ده${inJail ? " في القسم، والدور الجاي يخرج يلعب عادي" : ""}.`);
       toast(`${p.name} بيفوّت الدور`);
     }
+    const ts = S.settings && S.settings.turnSec;
+    S.turnEnds = ts ? now() + (p.skip >= 0 && S.hasRolled ? 6000 : ts * 1000) : null;
     save(); renderAll();
   }
 
@@ -1020,8 +1224,8 @@
       const p = S.players[op.pid]; if (!p || p.bankrupt) return;
       const amt = Math.max(0, Math.round(op.amt || 0)); if (!amt) return;
       const note = op.note ? ` (${op.note})` : "";
-      if (op.dir === "give") { p.money += amt; logEvent(`🏦 المشرف إدّى ${p.name} ${fmt(amt)} جنيه${note}.`); }
-      else { const take = Math.min(amt, p.money); p.money -= take; logEvent(`🏦 المشرف خد من ${p.name} ${fmt(take)} جنيه${note}.`); }
+      if (op.dir === "give") { p.money += amt; addFx(-1, p.id, amt); logEvent(`🏦 المشرف إدّى ${p.name} ${fmt(amt)} جنيه${note}.`); }
+      else { const take = Math.min(amt, p.money); p.money -= take; addFx(p.id, -1, take); logEvent(`🏦 المشرف خد من ${p.name} ${fmt(take)} جنيه${note}.`); }
     });
     pendingOps = null;
     // الحالة الجديدة ومسح العمليات في كتابة واحدة، عشان التحديث ميترجعش
@@ -1047,6 +1251,8 @@
           <button class="btn btn-success" id="admGive" style="flex:1;">➕ ادّيله</button>
           <button class="btn btn-primary" id="admTake" style="flex:1;">➖ خد منه</button>
         </div>
+        <div style="margin-top:12px; border-top:2px dashed #e2e8f0; padding-top:8px;"><div style="font-weight:900; font-size:.85rem;">👑 ادّي الإشراف لحد تاني</div>
+          <div class="player-pick" style="margin-top:6px;">${room.lobby.map((x, k) => x.key === myKey ? "" : `<button class="btn btn-outline btn-sm" onclick="transferHost(${k})">👑 ${esc(x.name)}</button>`).join("")}</div></div>
         <button class="btn btn-outline" style="margin-top:10px;" onclick="closeModal()">قفل</button>`);
       document.querySelectorAll("#modalBody [data-pp]").forEach(b => b.onclick = () => { amount = Number($("admAmt").value) || amount; sel = Number(b.dataset.pp); draw(); });
       document.querySelectorAll("#modalBody [data-amt]").forEach(b => b.onclick = () => { $("admAmt").value = b.dataset.amt; });
@@ -1068,13 +1274,26 @@
     draw();
   }
 
+  window.transferHost = async k => {
+    if (!room || room.host !== myKey || !room.lobby[k]) return;
+    const x = room.lobby[k];
+    const ok = await ask(`<h3>👑 تدّي الإشراف لـ ${esc(x.name)}؟</h3><p style="font-weight:700;">هو اللي هيبقى معاه بنك المشرف وتعدية الأدوار وتخليص الجيم، وإنت هتبقى لاعب عادي.</p>`,
+      [{ label: "👑 أيوه ادّيله", value: true, cls: "btn-primary" }, { label: "لأ", value: false, cls: "btn-outline" }]);
+    if (!ok) return;
+    try {
+      await update(roomRef(roomCode), { host: x.key });
+      if (S && room.started) { logEvent(`👑 ${room.lobby.find(l => l.key === myKey)?.name || "المشرف"} إدّى الإشراف لـ ${x.name}.`); save(); }
+      toast(`${x.name} بقى المشرف`);
+    } catch (e) { toast("مشكلة في الاتصال: " + e.message); }
+  };
+
   // ===================== المدن: بناء / بيع / رهن =====================
   function manage() {
     if (busy || S.over) return;
     const p = cur();
     if (p.id !== myPid) return toast("استنى دورك عشان تبني أو تبيع");
     const mine = propsOf(p.id);
-    if (!mine.length) return toast("لسه معندكش مدن");
+    if (!mine.length && !p.jailFree) return toast("لسه معندكش مدن");
     const others = alive().filter(o => o.id !== p.id);
     const rows = mine.map(i => {
       const t = TILES[i], L = lvl(i), block = buildBlock(p, i), m = isMort(i);
@@ -1087,17 +1306,19 @@
       else acts.push(`<button class="btn btn-secondary btn-sm" data-a="unmort" data-i="${i}" ${p.money < unmortgageCost(i) ? "disabled" : ""}>فك الرهن (${fmt(unmortgageCost(i))})</button>`);
       if (!m && L === 0) {
         acts.push(`<button class="btn btn-outline btn-sm" data-a="bank" data-i="${i}">بيع للبنك (+${fmt(Math.round(priceOf(i) * RULES.cityToBank))})</button>`);
-        if (others.length) acts.push(`<button class="btn btn-outline btn-sm" data-a="sellp" data-i="${i}">بيع للاعب</button>`);
       }
+      if (others.length) acts.push(`<button class="btn btn-outline btn-sm" data-a="sellp" data-i="${i}">🤝 بيع/بدّل</button>`);
       const note = isCity(i) && block && !m && L < 3 ? `<div style="font-size:.7rem; color:#b45309;">${esc(block)}</div>` : "";
       return `<div class="prop-row"><div><strong style="color:${isCity(i) ? GROUP_OF[i].c : "#475569"};">${t.icon || ""} ${t.n}</strong><br>
         <span style="font-size:.75rem; color:#64748b;">${isCity(i) ? "المبنى: " + LEVEL_NAMES[L] + " — " : ""}الإيجار دلوقتي: ${fmt(rentOf(i))}${m ? " — مرهونة" : ""}</span>${note}</div>
         <div class="acts">${acts.join("")}</div></div>`;
     }).join("");
-    openModal(`<h3>🏗️ مدن ${esc(p.name)} — معاك ${fmt(p.money)} جنيه</h3><div>${rows}</div>
-      <p style="font-size:.75rem; color:#64748b;">التطوير بالفلوس بس: جراج ← استراحة ← سوق في أي مدينة بتاعتك. لو رهنت مدينة، مبناها بيرجع للبنك بـ 75% من تمنه.</p>
+    openModal(`<h3>🏗️ مدن ${esc(p.name)} — معاك ${fmt(p.money)} جنيه</h3>
+      ${others.length ? `<button class="btn btn-secondary" id="tradeOpen" style="width:100%; margin-bottom:8px;">🤝 اعرض بيع أو تبديل على لاعب</button>` : ""}<div>${rows}</div>
+      <p style="font-size:.75rem; color:#64748b;">التطوير بالفلوس بس: لحد 4 جراجات في أي مدينة بتاعتك وبعدها سوق، وكل جراج بيعلّي الإيجار. لو رهنت مدينة، مبناها بيرجع للبنك بـ 75% من تمنه.</p>
       <button class="btn btn-outline" style="margin-top:10px;" onclick="closeModal()">قفل</button>`);
     document.querySelectorAll("#modalBody button[data-a]").forEach(b => b.onclick = () => propAction(b.dataset.a, Number(b.dataset.i)));
+    if ($("tradeOpen")) $("tradeOpen").onclick = async () => { await openTrade(p, null); save(); renderAll(); };
   }
   async function propAction(a, i) {
     const p = cur(), t = TILES[i];
@@ -1105,8 +1326,7 @@
     if (a === "build") {
       if (buildBlock(p, i)) return toast(buildBlock(p, i));
       const c = upgradeCost(i); if (p.money < c) return toast("فلوسك مش مكفية");
-      p.money -= c; S.lvl[i] = lvl(i) + 1;
-      logEvent(`🏗️ ${p.name} بنى ${LEVEL_NAMES[lvl(i)]} في «${t.n}» بـ ${fmt(c)} جنيه.`); beep(680, 0.14);
+      doBuild(p, i);
     } else if (a === "sellb") {
       const r = buildingRefund(i); p.money += r;
       logEvent(`↩️ ${p.name} رجّع ${LEVEL_NAMES[lvl(i)]} «${t.n}» للبنك وخد ${fmt(r)} جنيه.`); S.lvl[i] = 0;
@@ -1123,38 +1343,154 @@
       const ok = await ask(`<h3>بيع ${t.n} للبنك</h3><p style="font-weight:800;">هتاخد ${fmt(v)} جنيه (البنك بياخدها بخسارة 20%).</p>`, [{ label: "✅ بيع", value: true, cls: "btn-success" }, { label: "لأ", value: false, cls: "btn-outline" }]);
       if (ok) { p.money += v; delete S.owner[i]; logEvent(`🏦 ${p.name} باع «${t.n}» للبنك بـ ${fmt(v)} جنيه.`); }
     } else if (a === "sellp") {
-      await sellToPlayer(p, i);
+      await openTrade(p, i);
     }
     save(); renderAll(); manage();
   }
-  async function sellToPlayer(p, i) {
+  // ===================== بيع وتبديل بين اللاعيبة =====================
+  async function openTrade(p, preTile) {
     const others = alive().filter(o => o.id !== p.id);
-    openModal(`<h3>🤝 بيع ${TILES[i].n} للاعب</h3>
-      <div class="row" style="justify-content:center;"><select id="sellTo">${others.map(o => `<option value="${o.id}">${o.emoji} ${esc(o.name)} (معاه ${fmt(o.money)})</option>`).join("")}</select>
-      <input type="number" id="sellPrice" min="1" step="5" value="${priceOf(i)}" style="width:110px;" /> <b>جنيه</b></div>
-      <div class="row" style="justify-content:center; margin-top:12px;"><button class="btn btn-success" id="sellGo">اعرض</button><button class="btn btn-outline" id="sellCancel">إلغاء</button></div>`);
+    if (!others.length) return;
+    let to = others[0].id;
+    const draw = () => {
+      const o = S.players[to];
+      const mine = propsOf(p.id), theirs = propsOf(o.id);
+      const cityLbl = i => `${TILES[i].n}${lvl(i) ? " " + LEVEL_ICONS[lvl(i)] : ""}${isMort(i) ? " 🔒" : ""}`;
+      openModal(`<h3>🤝 بيع أو تبديل</h3>
+        <div class="player-pick">${others.map(x => `<button class="btn btn-outline btn-sm ${x.id === to ? "sel" : ""}" data-tp="${x.id}">${x.emoji} ${esc(x.name)}<br><span style="color:#15803d;">${fmt(x.money)}</span></button>`).join("")}</div>
+        <div class="trade-cols" style="margin-top:8px;">
+          <div><b>إنت هتدّي</b>
+            ${mine.map(i => `<label><input type="checkbox" data-g="${i}" ${i === preTile ? "checked" : ""}/> ${cityLbl(i)}</label>`).join("") || "<div style='font-size:.8rem;color:#64748b;'>معندكش مدن</div>"}
+            ${p.jailFree ? `<label><input type="checkbox" id="tGiveCard"/> 🎫 كارت خروج من القسم</label>` : ""}
+            <label>💵 فلوس <input type="number" id="tGiveMoney" min="0" step="5" value="0" inputmode="numeric"/></label></div>
+          <div><b>هتاخد من ${esc(o.name)}</b>
+            ${theirs.map(i => `<label><input type="checkbox" data-t="${i}"/> ${cityLbl(i)}</label>`).join("") || "<div style='font-size:.8rem;color:#64748b;'>معندوش مدن</div>"}
+            ${o.jailFree ? `<label><input type="checkbox" id="tTakeCard"/> 🎫 كارت خروج من القسم</label>` : ""}
+            <label>💵 فلوس <input type="number" id="tTakeMoney" min="0" step="5" value="${preTile != null ? priceOf(preTile) : 0}" inputmode="numeric"/></label></div>
+        </div>
+        <p style="font-size:.75rem; color:#64748b;">المدينة بتتنقل بمبانيها ورهنها زي ما هي.</p>
+        <div class="row" style="justify-content:center; margin-top:10px;"><button class="btn btn-success" id="tradeGo">📨 ابعت العرض</button><button class="btn btn-outline" id="tradeCancel">إلغاء</button></div>`);
+      document.querySelectorAll("#modalBody [data-tp]").forEach(b => b.onclick = () => { to = Number(b.dataset.tp); draw(); });
+    };
+    draw();
     const choice = await new Promise(res => {
-      document.getElementById("sellGo").onclick = () => res({ to: Number(document.getElementById("sellTo").value), price: Math.round(Number(document.getElementById("sellPrice").value)) });
-      document.getElementById("sellCancel").onclick = () => res(null);
+      document.getElementById("modalBody").addEventListener("click", function h(e) {
+        if (e.target.id === "tradeCancel") { this.removeEventListener("click", h); res(null); }
+        if (e.target.id === "tradeGo") {
+          const t = {
+            id: "o" + Date.now(), from: p.id, to,
+            give: [...document.querySelectorAll("#modalBody [data-g]:checked")].map(x => Number(x.dataset.g)),
+            take: [...document.querySelectorAll("#modalBody [data-t]:checked")].map(x => Number(x.dataset.t)),
+            giveMoney: Math.max(0, Math.round(Number($("tGiveMoney").value) || 0)),
+            takeMoney: Math.max(0, Math.round(Number($("tTakeMoney").value) || 0)),
+            giveCard: !!($("tGiveCard") && $("tGiveCard").checked), takeCard: !!($("tTakeCard") && $("tTakeCard").checked)
+          };
+          if (!t.give.length && !t.take.length && !t.giveCard && !t.takeCard) return toast("اختار مدينة أو كارت على الأقل");
+          if (t.giveMoney > p.money) return toast("معاكش الفلوس دي");
+          if (t.takeMoney > S.players[to].money) return toast(`${S.players[to].name} معهوش الفلوس دي`);
+          this.removeEventListener("click", h); res(t);
+        }
+      });
     });
-    if (!choice || !(choice.price > 0)) return;
+    document.getElementById("modalBackdrop").classList.add("hidden");
+    if (!choice) return;
     const buyer = S.players[choice.to];
-    if (buyer.money < choice.price) { await info(`<p style="font-weight:800;">${esc(buyer.name)} معهوش ${fmt(choice.price)} جنيه.</p>`); return; }
-    const offerId = "o" + Date.now();
     busy = true; renderControls();
-    openModal(`<h3>🤝 مستني رد ${esc(buyer.name)}...</h3><p style="font-weight:700;">بعتناله عرض «${TILES[i].n}» بـ ${fmt(choice.price)} جنيه على جهازه.</p>`);
-    const answer = new Promise(res => { offerWaiter = { id: offerId, res }; });
-    await set(ref(db, `bankRooms/${roomCode}/offer`), JSON.stringify({ id: offerId, from: p.id, to: buyer.id, tile: i, price: choice.price }));
-    const timeout = sleep(90000).then(() => false);
-    const ok = await Promise.race([answer, timeout]);
+    openModal(`<h3>🤝 مستني رد ${esc(buyer.name)}...</h3><p style="font-weight:700;">${esc(tradeText(choice))}</p><p style="font-size:.8rem;color:#64748b;">لو مردّش في 45 ثانية العرض بيتلغي.</p>`);
+    const answer = new Promise(res => { offerWaiter = { id: choice.id, res }; });
+    await set(ref(db, `bankRooms/${roomCode}/offer`), JSON.stringify(choice));
+    const ok = await Promise.race([answer, sleep(45000).then(() => false)]);
     offerWaiter = null; busy = false;
     set(ref(db, `bankRooms/${roomCode}/offer`), null);
     document.getElementById("modalBackdrop").classList.add("hidden");
-    if (!ok) { logEvent(`❌ ${buyer.name} رفض يشتري «${TILES[i].n}».`); return; }
-    if (buyer.money < choice.price || S.owner[i] !== p.id) { logEvent(`❌ بيع «${TILES[i].n}» لـ ${buyer.name} متمّش (الفلوس مش مكفية).`); return; }
-    buyer.money -= choice.price; p.money += choice.price; S.owner[i] = buyer.id;
-    logEvent(`🤝 ${p.name} باع «${TILES[i].n}» لـ ${buyer.name} بـ ${fmt(choice.price)} جنيه.`); beep(600, 0.14);
+    if (!ok) { logEvent(`❌ ${buyer.name} رفض العرض.`); return; }
+    // نتأكد إن كل حاجة لسه زي ما هي
+    const valid = choice.give.every(i => S.owner[i] === p.id) && choice.take.every(i => S.owner[i] === buyer.id) &&
+      p.money >= choice.giveMoney && buyer.money >= choice.takeMoney && (!choice.giveCard || p.jailFree > 0) && (!choice.takeCard || buyer.jailFree > 0);
+    if (!valid) { logEvent(`❌ العرض مع ${buyer.name} متمّش (حاجة اتغيّرت).`); return; }
+    choice.give.forEach(i => S.owner[i] = buyer.id);
+    choice.take.forEach(i => S.owner[i] = p.id);
+    if (choice.giveMoney) { p.money -= choice.giveMoney; receive(buyer, choice.giveMoney, p.id); }
+    if (choice.takeMoney) { buyer.money -= choice.takeMoney; receive(p, choice.takeMoney, buyer.id); }
+    if (choice.giveCard) { p.jailFree--; buyer.jailFree++; }
+    if (choice.takeCard) { buyer.jailFree--; p.jailFree++; }
+    logEvent(`🤝 اتفاق بين ${p.name} و${buyer.name}: ${tradeText(choice)}`); beep(600, 0.14);
   }
+  function tradeText(t) {
+    const a = S.players[t.from], b = S.players[t.to];
+    const side = (tiles, money, card) => [...tiles.map(i => TILES[i].n), card ? "كارت خروج من القسم" : "", money ? fmt(money) + " جنيه" : ""].filter(Boolean).join(" + ") || "ولا حاجة";
+    return `${a.name} يدّي (${side(t.give, t.giveMoney, t.giveCard)}) وياخد (${side(t.take, t.takeMoney, t.takeCard)})`;
+  }
+
+  // ===================== المزاد =====================
+  async function runAuction(i) {
+    const id = "a" + Date.now();
+    await set(ref(db, `bankRooms/${roomCode}/auction`), { id, tile: i, high: 0, by: -1, ends: now() + 12000, open: true });
+    logEvent(`🔨 «${TILES[i].n}» نزلت مزاد لكل اللاعيبة!`); save(); renderAll();
+    beep(520, .12); setTimeout(() => beep(700, .12), 140);
+    while (true) {
+      await sleep(400);
+      const a = room && room.auction;
+      if (!a || a.id !== id || now() > a.ends) break;
+    }
+    const res = await runTransaction(ref(db, `bankRooms/${roomCode}/auction`), a => { if (!a || a.id !== id) return a; a.open = false; return a; });
+    const a = res.snapshot.val();
+    setTimeout(() => { if (room && room.auction && room.auction.id === id) set(ref(db, `bankRooms/${roomCode}/auction`), null).catch(() => {}); }, 3500);
+    if (a && a.id === id && a.by >= 0 && a.high > 0) {
+      const w = S.players[a.by];
+      if (w && !w.bankrupt && w.money >= a.high && S.owner[i] === undefined) {
+        await pay(w, a.high, null, "مزاد", true); S.owner[i] = w.id; stat("bought", w.id, 1);
+        logEvent(`🔨 ${w.name} كسب مزاد «${TILES[i].n}» بـ ${fmt(a.high)} جنيه.`); beep(780, .2);
+        return;
+      }
+    }
+    logEvent(`🔨 محدش اشترى «${TILES[i].n}» في المزاد، فضلت مع البنك.`);
+  }
+  async function bid(add) {
+    const a0 = room && room.auction; if (!a0 || !a0.open || myPid < 0 || !S) return;
+    const me = S.players[myPid]; if (!me || me.bankrupt) return;
+    try {
+      const res = await runTransaction(ref(db, `bankRooms/${roomCode}/auction`), a => {
+        if (!a) return a;
+        if (!a.open || now() > a.ends) return;
+        const amt = (a.high || 0) + add;
+        if (amt > me.money) return;
+        a.high = amt; a.by = myPid; a.ends = Math.max(a.ends, now() + 5000); return a;
+      });
+      if (!res.committed) toast("المزايدة متمّتش");
+      else beep(640, .08);
+    } catch (e) { toast("مشكلة في الاتصال"); }
+  }
+  window.bid = bid;
+  function renderAuction() {
+    const box = $("auctionBox"), a = room && room.auction;
+    if (!a || !S || S.over) { box.classList.add("hidden"); box.dataset.k = ""; return; }
+    box.classList.remove("hidden");
+    const t = TILES[a.tile], left = Math.max(0, Math.ceil((a.ends - now()) / 1000));
+    const who = a.by >= 0 ? S.players[a.by] : null;
+    const me = myPid >= 0 ? S.players[myPid] : null;
+    const canBid = a.open && me && !me.bankrupt;
+    const k = a.id + "|" + a.open + "|" + !!canBid;
+    if (box.dataset.k !== k) { // الهيكل بيتبني مرة واحدة عشان الزراير متتغيرش تحت صباعك
+      box.dataset.k = k;
+      box.innerHTML = a.open
+        ? `<div style="font-weight:900;">🔨 مزاد على «${esc(t.n)}» <span style="color:#64748b; font-size:.8rem;">(تمنها ${priceOf(a.tile)})</span></div>
+          <div class="a-high" id="aHigh"></div><div style="font-weight:800;"><span id="aWho"></span> · <span class="a-time" id="aTime"></span></div>
+          ${canBid ? `<div class="row" style="margin-top:8px;">${[10, 50, 100].map(v => `<button class="btn btn-success btn-sm" data-bid="${v}" onclick="bid(${v})">+${v}</button>`).join("")}</div>
+          <div style="font-size:.75rem; color:#64748b; margin-top:4px;" id="aMine"></div>` : (myPid < 0 ? `<div style="font-size:.8rem;">👀 بتتفرج</div>` : "")}`
+        : `<div style="font-weight:900;">🔨 المزاد خلص</div><div class="a-high" id="aHigh"></div>`;
+    }
+    if (a.open) {
+      $("aHigh").textContent = a.high ? fmt(a.high) + " جنيه" : "لسه محدش زايد";
+      $("aWho").textContent = who ? `أعلى سعر: ${who.emoji} ${who.name}` : "زايد بسرعة!";
+      $("aTime").textContent = `⏱️ ${left} ث`;
+      if (canBid) {
+        box.querySelectorAll("[data-bid]").forEach(b => b.disabled = left <= 0 || (a.high || 0) + Number(b.dataset.bid) > me.money);
+        $("aMine").textContent = `معاك ${fmt(me.money)} جنيه`;
+      }
+    } else $("aHigh").textContent = who ? `${who.emoji} ${who.name} خدها بـ ${fmt(a.high)}` : "محدش اشترى";
+  }
+
 
   // ===================== نهاية اللعبة =====================
   function finishGame(reason) {
@@ -1170,12 +1506,33 @@
       ${ranked.map((p, k) => `<div class="rank-row ${k === 0 ? "first" : ""} ${k === ranked.length - 1 ? "last" : ""}">
         <span>${k + 1}. ${p.emoji} ${esc(p.name)} ${k === 0 ? "👑 المعلم" : ""}${k === ranked.length - 1 ? " 🥤 الكوز" : ""}</span>
         <span>${p.bankrupt ? "مفلس" : fmt(netWorth(p)) + " ج"}</span></div>`).join("")}
-      <div class="row" style="justify-content:center; margin-top:12px;">${room && room.host === myKey ? `<button class="btn btn-primary" onclick="newGame()">🔄 لعبة جديدة بنفس الغرفة</button>` : ""}<a class="btn btn-outline" href="./" style="text-decoration:none;">🏠 الألعاب</a></div>`);
+      <div class="stats-box">${statsLines().map(esc).join("<br>")}</div>
+      <div class="row" style="justify-content:center; margin-top:12px;"><button class="btn btn-success" onclick="shareResult()">📤 شارك النتيجة</button>${room && room.host === myKey ? `<button class="btn btn-primary" onclick="newGame()">🔄 لعبة جديدة بنفس الغرفة</button>` : ""}<a class="btn btn-outline" href="./" style="text-decoration:none;">🏠 الألعاب</a></div>`);
     renderAll();
   }
+  function statsLines() {
+    const st = S.stats || {}, P = S.players;
+    const top = key => { const m = st[key] || {}; let best = null; Object.keys(m).forEach(k => { if (!best || m[k] > m[best]) best = k; }); return best !== null && m[best] > 0 ? [best, m[best]] : null; };
+    const L = [];
+    const rp = top("rentPaid"); if (rp) L.push(`💸 أكتر واحد دفع إيجار: ${P[rp[0]].name} (${fmt(rp[1])} جنيه)`);
+    const rg = top("rentGot"); if (rg) L.push(`🤑 أكتر واحد قبض إيجار: ${P[rg[0]].name} (${fmt(rg[1])} جنيه)`);
+    const gt = top("got"); if (gt) L.push(`💰 أكتر واحد دخله فلوس: ${P[gt[0]].name} (${fmt(gt[1])} جنيه)`);
+    const tr = top("tileRent"); if (tr) L.push(`🏙️ أكتر مدينة جابت فلوس: ${TILES[tr[0]].n} (${fmt(tr[1])} جنيه)`);
+    if (st.maxRent && st.maxRent.amt) L.push(`🔥 أكبر إيجار في الجيم: ${fmt(st.maxRent.amt)} جنيه — ${P[st.maxRent.from].name} دفعه لـ ${P[st.maxRent.to].name} في ${TILES[st.maxRent.tile].n}`);
+    const bl = top("built"); if (bl) L.push(`🏗️ أكتر واحد بنى: ${P[bl[0]].name} (${bl[1]} مبنى)`);
+    const bo = top("bought"); if (bo) L.push(`🏡 أكتر واحد اشترى مدن: ${P[bo[0]].name} (${bo[1]} مدينة)`);
+    if (S.startedAt) L.push(`⏱️ مدة الجيم: ${Math.max(1, Math.round((now() - S.startedAt) / 60000))} دقيقة`);
+    return L.length ? L : ["الجيم كان قصير، مفيش إحصائيات كتير."];
+  }
+  window.shareResult = async () => {
+    const ranked = S.players.slice().sort((a, b) => (a.bankrupt - b.bankrupt) || netWorth(b) - netWorth(a));
+    const text = `🏦 نتيجة بنك الحظ\n` + ranked.map((p, k) => `${k + 1}. ${p.name}${k === 0 ? " 👑 المعلم" : ""}${k === ranked.length - 1 ? " 🥤 الكوز" : ""} — ${p.bankrupt ? "مفلس" : fmt(netWorth(p)) + " ج"}`).join("\n") + "\n\n" + statsLines().join("\n") + `\n\nالعب معانا: ${location.origin}${location.pathname}`;
+    try { if (navigator.share) await navigator.share({ text }); else { await navigator.clipboard.writeText(text); toast("اتنسخت النتيجة، ابعتها في الجروب"); } }
+    catch (e) { try { await navigator.clipboard.writeText(text); toast("اتنسخت النتيجة"); } catch (_) {} }
+  };
   window.newGame = async () => {
     if (!room || room.host !== myKey) return;
-    await update(ref(db, `bankRooms/${roomCode}`), { started: false, state: null, offer: null, bankOps: null });
+    await update(ref(db, `bankRooms/${roomCode}`), { started: false, state: null, offer: null, bankOps: null, auction: null });
     closeModal();
   };
 
@@ -1202,13 +1559,20 @@
       el.className = cls;
       const [r, c] = gridPos(i);
       if (portrait) { el.style.gridRow = c; el.style.gridColumn = r; } else { el.style.gridRow = r; el.style.gridColumn = c; }
-      if (ownerIdxPre(i) !== undefined) { el.classList.add("owned"); el.style.borderColor = S.players[S.owner[i]].color; el.style.boxShadow = `inset 0 0 0 2px ${S.players[S.owner[i]].color}`; }
+      if (ownerIdxPre(i) !== undefined) {
+        const oc = S.players[S.owner[i]];
+        el.classList.add("owned"); el.style.borderColor = oc.color;
+        el.style.boxShadow = `inset 0 0 0 3px ${oc.color}`;
+        el.style.background = `color-mix(in srgb, ${oc.color} 30%, #fff)`;
+        el.dataset.owner = oc.emoji;
+      }
       const bar = isCity(i) ? `<div class="t-bar" style="background:${GROUP_OF[i].c};"></div>` : "";
       const ownerIdx = S ? S.owner[i] : undefined;
       const ownerBar = ownerIdx !== undefined ? `<div class="t-owner" style="background:${S.players[ownerIdx].color};"></div>` : "";
       const tokens = S ? S.players.filter(p => !p.bankrupt && p.pos === i).map(p => `<span class="token-pop" title="${esc(p.name)}" style="filter:drop-shadow(0 0 2px ${p.color});">${p.emoji}</span>`).join("") : "";
       const price = isProp(i) ? `<div class="t-price">${priceOf(i)} ج</div>` : "";
-      el.innerHTML = `${bar}${t.icon ? `<div class="t-ico">${t.icon}</div>` : ""}<div class="t-name">${t.n}</div>
+      const img = photo(i) ? `<div class="t-img" style="background-image:url('${photo(i)}');"></div>` : "";
+      el.innerHTML = `${bar}${img}${t.icon ? `<div class="t-ico">${t.icon}</div>` : ""}<div class="t-name">${t.n}</div>
         <div class="t-bld">${S ? LEVEL_ICONS[lvl(i)] : ""}</div><div class="t-tokens">${tokens}</div>${ownerBar}${price}`;
       el.onclick = () => showTileInfo(i);
       board.appendChild(el);
@@ -1216,7 +1580,7 @@
   }
   function ownerIdxPre(i) { return S ? S.owner[i] : undefined; }
   function showTileInfo(i) {
-    if (busy && !document.getElementById("modalBackdrop").classList.contains("hidden")) return;
+    if (askPending || (busy && !document.getElementById("modalBackdrop").classList.contains("hidden"))) return;
     const t = TILES[i];
     if (isProp(i)) return openModal(deedHtml(i) + `<button class="btn btn-outline" onclick="closeModal()">قفل</button>`);
     const desc = {
@@ -1236,7 +1600,7 @@
     document.getElementById("rollDiceBtn").classList.toggle("hidden", S.hasRolled || S.over);
     document.getElementById("endTurnBtn").classList.toggle("hidden", !S.hasRolled || S.over);
     const mine = p.id === myPid;
-    ["rollDiceBtn", "endTurnBtn", "managePropsBtn"].forEach(id => document.getElementById(id).disabled = busy || S.over || !mine);
+    ["rollDiceBtn", "endTurnBtn", "managePropsBtn", "loanBtn"].forEach(id => document.getElementById(id).disabled = busy || S.over || !mine);
     document.getElementById("showWalletBtn").disabled = busy || myPid < 0;
     const isHost = room && room.host === myKey;
     document.getElementById("endGameBtn").classList.toggle("hidden", !isHost);
@@ -1246,14 +1610,17 @@
     document.getElementById("adminBankBtn").disabled = busy;
     document.getElementById("skipTurnBtn").disabled = busy;
     document.getElementById("waitNote").textContent = S.over ? "" : mine ? (S.hasRolled ? "خلّص اللي عايزه ودوس «خلّص دورك»" : "دورك! ارمي النرد") : `مستنيين ${p.name} يلعب...`;
-    if (S.dice) document.getElementById("die1").textContent = S.dice[0];
+    if (S.dice && S.rollId !== lastRollShown) { lastRollShown = S.rollId; spinDie(S.dice[0], !firstPaint); }
+    else if (S.dice && firstPaint) spinDie(S.dice[0], false);
+    firstPaint = false;
+    renderTimers();
     document.getElementById("centerLast").textContent = (S.log && S.log[0]) || "";
   }
   function renderAll() {
     const hud = document.getElementById("playersHud"); hud.innerHTML = "";
     S.players.forEach((p, idx) => {
       const props = propsOf(p.id).map(i => TILES[i].n + (lvl(i) ? LEVEL_ICONS[lvl(i)] : "") + (isMort(i) ? "🔒" : ""));
-      const tags = [p.skip > 0 ? (p.pos === JAIL ? "🔒 في السجن" : "⏸️ هيفوّت دور") : "", p.jailFree ? `🎫 بطاقة أمان×${p.jailFree}` : "", p.shield ? `🛡️ البنك يدفع×${p.shield}` : "", S.club.includes(p.id) ? "⚽ عضو النادي" : "", p.doubleNext ? "🚌 ضعف النرد" : ""].filter(Boolean).join(" · ");
+      const tags = [p.skip > 0 ? (p.pos === JAIL ? "🔒 في القسم" : "⏸️ هيفوّت دور") : "", p.jailFree ? `🎫 بطاقة أمان×${p.jailFree}` : "", p.loan ? `💳 عليه ${fmt(p.loan)}` : "", p.shield ? `🛡️ البنك يدفع×${p.shield}` : "", S.club.includes(p.id) ? "⚽ عضو النادي" : "", p.doubleNext ? "🚌 ضعف النرد" : ""].filter(Boolean).join(" · ");
       const card = document.createElement("div");
       card.className = "p-card" + (idx === S.turn && !S.over ? " active" : "") + (p.bankrupt ? " bankrupt" : "");
       const lp = room && room.lobby && room.lobby[idx]; const online = !lp || !room.online || room.online[lp.key] !== false;
@@ -1266,6 +1633,140 @@
     renderBoard(cur() ? cur().pos : undefined);
     renderControls();
   }
+
+  // ===================== النرد 3D =====================
+  const PIPS = { 1: [5], 2: [1, 9], 3: [1, 5, 9], 4: [1, 3, 7, 9], 5: [1, 3, 5, 7, 9], 6: [1, 3, 4, 6, 7, 9] };
+  const FACE_T = { 1: "rotateY(0deg)", 6: "rotateY(180deg)", 2: "rotateY(90deg)", 5: "rotateY(-90deg)", 3: "rotateX(90deg)", 4: "rotateX(-90deg)" };
+  const SHOW = { 1: [0, 0], 6: [0, 180], 2: [0, -90], 5: [0, 90], 3: [-90, 0], 4: [90, 0] };
+  (function buildDie() {
+    const cube = document.getElementById("dieCube");
+    cube.innerHTML = [1, 2, 3, 4, 5, 6].map(n => `<div class="face f${n}" style="transform:${FACE_T[n]} translateZ(var(--half));">${
+      Array.from({ length: 9 }, (_, k) => PIPS[n].includes(k + 1) ? `<span class="pip"></span>` : `<span></span>`).join("")}</div>`).join("");
+  })();
+  let spinTurns = 0;
+  function spinDie(n, animate) {
+    const box = document.getElementById("die1"), cube = document.getElementById("dieCube");
+    box.style.setProperty("--half", (box.offsetWidth / 2 || 30) + "px");
+    if (animate) spinTurns += 2;
+    cube.style.transition = animate ? "" : "none";
+    const [x, y] = SHOW[n] || [0, 0];
+    cube.style.transform = `translateZ(calc(var(--half) * -1)) rotateX(${x + spinTurns * 360}deg) rotateY(${y + spinTurns * 360}deg)`;
+  }
+
+  // ===================== الفلوس الطايرة =====================
+  function anchorRect(pid) {
+    const el = pid >= 0 ? document.querySelectorAll("#playersHud .p-card")[pid] : document.querySelector(".board-center");
+    if (!el) return null;
+    const r = el.getBoundingClientRect();
+    if (r.bottom < 0 || r.top > innerHeight) { // الكارت مش باين: نطير من/لعربية اللاعب على اللوحة
+      const tok = pid >= 0 && S && document.querySelector(".tile.hl") ;
+      const c = document.querySelector(".board-center").getBoundingClientRect();
+      return tok ? tok.getBoundingClientRect() : c;
+    }
+    return r;
+  }
+  function flyMoney(from, to, amt) {
+    if (document.hidden || document.getElementById("gameScreen").classList.contains("hidden")) return;
+    const a = anchorRect(from), b = anchorRect(to); if (!a || !b) return;
+    const n = amt >= 300 ? 3 : amt >= 100 ? 2 : 1;
+    for (let k = 0; k < n; k++) {
+      const el = document.createElement("div"); el.className = "money-fly";
+      el.innerHTML = k === 0 ? `💵<small>${fmt(amt)}</small>` : "💵";
+      el.style.left = (a.left + a.width / 2 - 16) + "px"; el.style.top = (a.top + a.height / 2 - 16) + "px";
+      document.body.appendChild(el);
+      setTimeout(() => {
+        el.style.transform = `translate(${b.left - a.left + (b.width - a.width) / 2}px, ${b.top - a.top + (b.height - a.height) / 2}px) scale(1.1)`;
+        beep(980 + k * 120, .05, "triangle", .04);
+      }, 30 + k * 140);
+      setTimeout(() => { el.style.opacity = "0"; }, 1050 + k * 140);
+      setTimeout(() => el.remove(), 1450 + k * 140);
+    }
+  }
+  function playRemoteFx() {
+    if (!S || !S.fx) return;
+    if (lastFxSeen === null) { lastFxSeen = S.fxSeq || 0; return; }
+    S.fx.filter(f => f.id > lastFxSeen).forEach((f, k) => setTimeout(() => flyMoney(f.from, f.to, f.amt), k * 250));
+    lastFxSeen = Math.max(lastFxSeen, S.fxSeq || 0);
+  }
+
+  // ===================== إيموجي وردود =====================
+  const REACTS = ["😂", "😡", "👏", "😱", "🔥", "💸", "يا حظك!", "يا خسارة!", "يلا بسرعة!"];
+  let lastReact = 0;
+  document.getElementById("reactBar").innerHTML = REACTS.map((r, k) => `<button data-r="${k}">${r}</button>`).join("");
+  document.getElementById("reactBar").querySelectorAll("button").forEach(b => b.onclick = () => {
+    if (!roomCode || Date.now() - lastReact < 1200) return;
+    lastReact = Date.now();
+    const id = "r" + Date.now() + Math.random().toString(36).slice(2, 5);
+    const pl = myPid >= 0 && S ? S.players[myPid] : null;
+    const r = { e: REACTS[Number(b.dataset.r)], n: pl ? pl.emoji + " " + pl.name : "👀 " + (myName() || "متفرج"), c: pl ? pl.color : "#0ea5e9", ts: now() };
+    set(ref(db, `bankRooms/${roomCode}/reactions/${id}`), r).catch(() => {});
+    setTimeout(() => set(ref(db, `bankRooms/${roomCode}/reactions/${id}`), null).catch(() => {}), 7000);
+  });
+  function handleReacts(rs) {
+    Object.keys(rs || {}).forEach(id => {
+      if (seenReacts.has(id)) return; seenReacts.add(id);
+      const r = rs[id]; if (!r || now() - (r.ts || 0) > 6000) return;
+      const board = document.getElementById("board").getBoundingClientRect();
+      const el = document.createElement("div"); el.className = "react-bubble";
+      el.style.borderColor = r.c || "#7c3aed";
+      const big = [...String(r.e)].length <= 2;
+      el.innerHTML = `${big ? `<span class="big">${esc(r.e)}</span>` : esc(r.e)} <span style="font-size:.78rem; color:#475569;">${esc(r.n)}</span>`;
+      el.style.left = (board.left + board.width * (0.3 + Math.random() * 0.4)) + "px";
+      el.style.top = Math.max(60, Math.min(innerHeight - 80, board.top + board.height * (0.35 + Math.random() * 0.3))) + "px";
+      document.body.appendChild(el); setTimeout(() => el.remove(), 3300);
+      beep(880, .06, "triangle", .04);
+    });
+  }
+
+  // ===================== العدادات =====================
+  const mmss = ms => { const t = Math.max(0, Math.ceil(ms / 1000)); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`; };
+  function renderTimers() {
+    const line = document.getElementById("timerLine"); if (!S || S.over) { line.innerHTML = ""; return; }
+    const t = now(), parts = [];
+    if (S.turnEnds) { const left = S.turnEnds - t; parts.push(`<span class="${left < 11000 ? "low" : ""}">⏳ الدور: ${mmss(left)}</span>`); }
+    if (S.endsAt) { const left = S.endsAt - t; parts.push(`<span class="${left < 60000 ? "low" : ""}">⏱️ الجيم: ${mmss(left)}</span>`); }
+    if (spectator || myPid < 0) parts.push(`<span class="spect-badge">👀 بتتفرج</span>`);
+    const v = room && room.viewers ? Object.keys(room.viewers).length : 0;
+    if (v) parts.push(`<span>👀 ${v} بيتفرجوا</span>`);
+    line.innerHTML = parts.join("");
+  }
+  let warned = null;
+  setInterval(() => {
+    renderAuction();
+    if (!S || S.over || !room || !room.started) return;
+    renderTimers();
+    const t = now(), c = cur(); if (!c) return;
+    const mine = c.id === myPid;
+    const lp = room.lobby[c.id];
+    const curOffline = !lp || (room.online && room.online[lp.key] === false);
+    const actor = mine || (room.host === myKey && curOffline);
+    if (mine && S.turnEnds && S.turnEnds - t < 10500 && S.turnEnds - t > 9500 && warned !== S.turnEnds) { warned = S.turnEnds; beep(440, .15); toast("فاضل 10 ثواني على دورك!"); }
+    if (!actor) return;
+    if (S.endsAt && t > S.endsAt && !busy) {
+      if (askPending) { autoAnswer(); return; }
+      document.getElementById("modalBackdrop").classList.add("hidden");
+      logEvent("⏱️ وقت الجيم خلص!"); finishGame("وقت الجيم خلص"); return;
+    }
+    if (S.turnEnds && t > S.turnEnds + (mine ? 0 : 4000)) {
+      if (askPending) { autoAnswer(); return; }
+      if (busy) return;
+      document.getElementById("modalBackdrop").classList.add("hidden");
+      logEvent(`⏰ وقت ${c.name} خلص والدور عدّى.`);
+      nextTurn(true);
+    }
+  }, 500);
+
+  // ===================== اللعب بالعرض =====================
+  document.getElementById("rotateBtn").onclick = async () => {
+    try {
+      if (!document.fullscreenElement && document.documentElement.requestFullscreen) await document.documentElement.requestFullscreen();
+      if (screen.orientation && screen.orientation.lock) { await screen.orientation.lock("landscape"); toast("اللعبة بالعرض دلوقتي"); return; }
+    } catch (e) {}
+    toast("لف الموبايل بالعرض 🔄 (ولو مش بيلف، شغّل الدوران التلقائي)");
+  };
+  document.addEventListener("fullscreenchange", () => { document.getElementById("rotateBtn").textContent = document.fullscreenElement ? "📱 خروج من ملء الشاشة" : "📱 العب بالعرض"; });
+  const _rot = document.getElementById("rotateBtn").onclick;
+  document.getElementById("rotateBtn").onclick = async () => { if (document.fullscreenElement) { try { screen.orientation.unlock && screen.orientation.unlock(); } catch (e) {} document.exitFullscreen(); return; } _rot(); };
 
   // ===================== الغرف الأونلاين =====================
   const $ = id => document.getElementById(id);
@@ -1310,14 +1811,18 @@
         const me = lobby.find(x => x.key === myKey);
         if (me) { if (!r.started && name) me.name = name; }
         else {
+          if (r.started || lobby.length >= 4) { why = "spect"; return; }
           if (silent) { why = "-"; return; }
-          if (r.started) { why = "اللعبة بدأت خلاص"; return; }
-          if (lobby.length >= 4) { why = "الغرفة مليانة (4 لاعيبة)"; return; }
           lobby.push({ key: myKey, name });
         }
         r.lobby = JSON.stringify(lobby); return r;
       });
       if (res.committed && !res.snapshot.exists()) why = "الغرفة دي مش موجودة أو اتقفلت";
+      if (why === "spect") {
+        toast("الغرفة بدأت أو مليانة — هتدخل تتفرج 👀");
+        if (name) localStorage.setItem("bank_my_name", name);
+        return enterRoom(code, true);
+      }
       if (!res.committed || !res.snapshot.exists()) { if (!silent) toast(why || "معرفناش ندخل"); if (silent) localStorage.removeItem("bank_room"); return; }
       if (name) localStorage.setItem("bank_my_name", name);
       enterRoom(code);
@@ -1325,18 +1830,26 @@
   }
   $("joinRoomBtn").onclick = () => joinRoom($("joinCode").value);
 
-  function enterRoom(code) {
+  function enterRoom(code, asViewer) {
     roomCode = code; localStorage.setItem("bank_room", code);
+    spectator = !!asViewer; lastFxSeen = null; lastRollShown = null; firstPaint = true;
     history.replaceState(null, "", `?room=${code}`);
-    const onRef = ref(db, `bankRooms/${code}/online/${myKey}`);
-    set(onRef, true).catch(() => {}); onDisconnect(onRef).set(false);
+    if (spectator) {
+      const vRef = ref(db, `bankRooms/${code}/viewers/${myKey}`);
+      set(vRef, myName() || "متفرج").catch(() => {}); onDisconnect(vRef).remove();
+    } else {
+      const onRef = ref(db, `bankRooms/${code}/online/${myKey}`);
+      set(onRef, true).catch(() => {}); onDisconnect(onRef).set(false);
+    }
     if (unsub) unsub();
     unsub = onValue(roomRef(code), snap => {
       const r = snap.val();
       if (!r) { toast("الغرفة اتقفلت"); leaveRoom(true); return; }
       room = { ...r, lobby: JSON.parse(r.lobby || "[]") };
       myPid = room.lobby.findIndex(x => x.key === myKey);
+      if (myPid >= 0) spectator = false;
       handleOffer(r.offer);
+      handleReacts(r.reactions);
       pendingOps = r.bankOps || null;
       if (!r.started || !r.state) { if (starting) return; S = null; rankingShown = false; showLobby(); return; }
       const ns = JSON.parse(r.state);
@@ -1350,13 +1863,16 @@
       if (S && fresh && fresh !== lastLogSeen && ns.turn !== myPid) toast(fresh);
       lastLogSeen = fresh;
       S = ns; showGame();
+      playRemoteFx();
       applyBankOps();
       if (S.over) showRanking();
     });
   }
   function leaveRoom(gone) {
     if (unsub) { unsub(); unsub = null; }
-    if (!gone && roomCode && room && !room.started) {
+    if (roomCode && spectator) set(ref(db, `bankRooms/${roomCode}/viewers/${myKey}`), null).catch(() => {});
+    spectator = false;
+    if (!gone && roomCode && room && !room.started && myPid >= 0) {
       runTransaction(roomRef(roomCode), r => { if (!r) return r; r.lobby = JSON.stringify(JSON.parse(r.lobby || "[]").filter(x => x.key !== myKey)); return r; }).catch(() => {});
     }
     roomCode = null; room = null; S = null; localStorage.removeItem("bank_room"); document.body.classList.remove("in-game");
@@ -1373,7 +1889,19 @@
     const isHost = room.host === myKey;
     $("lobbyPlayers").innerHTML = room.lobby.map((x, i) => `<div class="player-setup-row"><span style="font-size:1.3rem;">${PLAYER_EMOJIS[i]}</span>
       <span style="width:14px;height:14px;border-radius:50%;background:${PLAYER_COLORS[i]};display:inline-block;"></span>
-      <b>${esc(x.name)}</b>${x.key === room.host ? " 👑 الهوست" : ""}${x.key === myKey ? " (إنت)" : ""}${room.online && room.online[x.key] === false ? " 📴" : ""}</div>`).join("");
+      <b>${esc(x.name)}</b>${x.key === room.host ? " 👑 المشرف" : ""}${x.key === myKey ? " (إنت)" : ""}${room.online && room.online[x.key] === false ? " 📴" : ""}
+      ${isHost && x.key !== myKey ? `<button class="btn btn-outline btn-sm" style="margin-inline-start:auto;" onclick="transferHost(${i})">👑 خليه المشرف</button>` : ""}</div>`).join("");
+    const st = room.settings || { turnSec: 90, gameMin: 0 };
+    const TS = [[0, "من غير وقت"], [60, "60 ثانية"], [90, "90 ثانية"], [120, "دقيقتين"]];
+    const GM = [[0, "لحد ما حد يكسب"], [30, "30 دقيقة"], [45, "45 دقيقة"], [60, "ساعة"]];
+    $("lobbySettings").innerHTML = isHost
+      ? `<div class="row" style="justify-content:center; gap:6px;">⏳ وقت الدور <select id="setTurn">${TS.map(([v, l]) => `<option value="${v}" ${v === st.turnSec ? "selected" : ""}>${l}</option>`).join("")}</select></div>
+         <div class="row" style="justify-content:center; gap:6px; margin-top:6px;">⏱️ مدة الجيم <select id="setGame">${GM.map(([v, l]) => `<option value="${v}" ${v === st.gameMin ? "selected" : ""}>${l}</option>`).join("")}</select></div>`
+      : `<div>⏳ وقت الدور: ${(TS.find(x => x[0] === st.turnSec) || TS[0])[1]} · ⏱️ مدة الجيم: ${(GM.find(x => x[0] === st.gameMin) || GM[0])[1]}</div>${myPid < 0 ? `<div class="spect-badge" style="display:inline-block; margin-top:6px;">👀 الغرفة مليانة، إنت بتتفرج</div>` : ""}`;
+    if (isHost) {
+      const saveSet = () => update(roomRef(roomCode), { settings: { turnSec: Number($("setTurn").value), gameMin: Number($("setGame").value) } }).catch(() => {});
+      $("setTurn").onchange = saveSet; $("setGame").onchange = saveSet;
+    }
     $("startBankBtn").classList.toggle("hidden", !isHost);
     $("startBankBtn").disabled = room.lobby.length < 2;
     $("lobbyNote").textContent = isHost ? (room.lobby.length < 2 ? "مستنيين لاعب واحد على الأقل يدخل (من 2 لـ 4)" : `جاهزين: ${room.lobby.length} لاعيبة`) : "مستنيين الهوست يبدأ اللعبة...";
@@ -1389,8 +1917,8 @@
     if (offerWaiter && o.id === offerWaiter.id && o.answer) { offerWaiter.res(o.answer === "yes"); return; }
     if (o.to === myPid && !o.answer && answeredOffer !== o.id && S) {
       answeredOffer = o.id;
-      const seller = S.players[o.from];
-      const ok = await ask(`<h3>🤝 عرض بيع</h3><p style="font-weight:800;">${esc(seller.name)} عايز يبيعلك «${TILES[o.tile].n}» بـ ${fmt(o.price)} جنيه. معاك ${fmt(S.players[myPid].money)}. موافق؟</p>`,
+      if (askPending) autoAnswer();
+      const ok = await ask(`<h3>🤝 عرض من ${esc(S.players[o.from].name)}</h3><p style="font-weight:800;">${esc(tradeText(o))}</p><p style="font-weight:700;">معاك ${fmt(S.players[myPid].money)} جنيه. موافق؟</p>`,
         [{ label: "✅ موافق", value: true, cls: "btn-success" }, { label: "❌ لأ", value: false, cls: "btn-outline" }]);
       set(ref(db, `bankRooms/${roomCode}/offer`), JSON.stringify({ ...o, answer: ok ? "yes" : "no" })).catch(() => {});
     }
@@ -1423,10 +1951,15 @@
       beep(500 + (k % 4) * 60, 0.04, "square", 0.04); await sleep(70 + k * 12);
     }
     G.turn = (13 + first) % G.players.length;
+    G.settings = room.settings || { turnSec: 90, gameMin: 0 };
+    G.startedAt = now();
+    G.endsAt = G.settings.gameMin ? now() + G.settings.gameMin * 60000 : null;
+    G.turnEnds = G.settings.turnSec ? now() + G.settings.turnSec * 1000 : null;
+    G.stats = {};
     document.getElementById("modalBackdrop").classList.add("hidden");
     G.log = [`🎮 بدأت اللعبة! كل لاعب معاه ${fmt(RULES.startCash)} جنيه، والعجلة اختارت ${G.players[G.turn].name} يبدأ.`];
     rankingShown = false;
-    try { await update(roomRef(roomCode), { started: true, state: JSON.stringify(G), offer: null, bankOps: null }); }
+    try { await update(roomRef(roomCode), { started: true, state: JSON.stringify(G), offer: null, bankOps: null, auction: null }); }
     catch (e) { toast("مشكلة في الاتصال: " + e.message); }
     starting = false;
   };
@@ -1442,6 +1975,7 @@
     if (ok) { logEvent(`⏭️ الهوست عدّى دور ${cur().name}.`); nextTurn(true); }
   };
   document.getElementById("managePropsBtn").onclick = manage;
+  document.getElementById("loanBtn").onclick = loanMenu;
   document.getElementById("adminBankBtn").onclick = () => adminBank();
   document.getElementById("showWalletBtn").onclick = () => {
     if (busy || myPid < 0) return; const p = S.players[myPid];
@@ -1458,14 +1992,23 @@
     • من 2 لـ 4 لاعيبة، وكل واحد بياخد ${fmt(RULES.startCash)} جنيه، وعجلة بتختار مين يبدأ.<br>
     • ارمي النرد (نرد واحد) وامشي. كل ما تعدّي على البداية بتقبض ${RULES.passStart}.<br>
     • مدينة فاضية: تشتريها أو تسيبها. مدينة حد تاني: تدفعله الإيجار المكتوب في السند.<br>
-    • التطوير بالفلوس بس: أي مدينة بتاعتك تقدر تطوّرها جراج ← استراحة ← سوق وبتدفع الفرق بس، من غير ما تملك اللون كله. ولما تقف على مدينتك اللعبة بتسألك لو عايز تطوّرها.<br>
+    • التطوير بالفلوس بس: أي مدينة بتاعتك تقدر تحط فيها لحد 4 جراجات (كل جراج بيعلّي الإيجار) وبعدها سوق، من غير ما تملك اللون كله. ولما تقف على مدينتك اللعبة بتسألك لو عايز تطوّرها.<br>
     • ترجيع المبنى للبنك بـ 75% من تمنه. لو رهنت مدينة، مبناها بيرجع للبنك.<br>
     • 🏦 بنك المشرف: صاحب الغرفة (المشرف) يقدر يدّي أو ياخد فلوس من أي لاعب في أي وقت.<br>
     • الرهن بنص التمن، والمرهونة بتاخد ربع الإيجار، وفك الرهن بالنص + ${RULES.unmortgageFee(1)} أو ${RULES.unmortgageFee(999)} جنيه.<br>
     • النادي: اتنين بس يشتركوا بـ ${RULES.clubFee}، والباقي يدفع ${RULES.clubVisit}. محطة البنزين بـ ${RULES.petrolPrice} وإيجارها ${RULES.petrolRent}. الأتوبيس السريع: الرمية الجاية بالضعف.<br>
     • حظك والمحاكمة: الكارت بيتنفذ وينزل آخر الكوتشينة.<br>
-    • السجن: بتفوّت دور، والدور اللي بعده بتخرج عادي. بطاقة الأمان بتخرّجك.<br>
+    • القسم: بتفوّت دور، والدور اللي بعده بتخرج عادي. بطاقة الأمان بتخرّجك.<br>
     • اللي ميقدرش يدفع، البنك بيسيّل مبانيه ويرهن مدنه، ولو برضو مكفاش يفلس ويخرج.<br>
+    • 🔨 المزاد: لو حد مشتراش المدينة اللي وقف عليها، بتنزل مزاد لكل اللاعيبة 12 ثانية، وكل مزايدة بتزوّد الوقت 5 ثواني.<br>
+    • 🤝 البيع والتبديل: من «مدني وتطويرها» تقدر تعرض مدن أو فلوس أو كارت الخروج من القسم قصاد حاجة من لاعب تاني.<br>
+    • ⏱️ وقت الدور: لو الهوست حط وقت، الدور بيعدّي لوحده لما الوقت يخلص. ولو الجيم بوقت محدد، الأغنى بيكسب لما الوقت يخلص.<br>
+    • 👀 أي حد يدخل غرفة مليانة أو بدأت يقدر يتفرج ويبعت إيموجي.<br>
+    • 💳 السلفة: تقدر تاخد سلفة من البنك في دورك (لحد 1000 جنيه دين) والبنك بياخد 10% زيادة. نص أي فلوس تدخلك بيروح للسداد لوحده لحد ما تخلص.<br>
+    • 🏷️ المدينة المرهونة: اللي يقف عليها يقدر يشتريها بتمنها من البنك، وصاحبها القديم ياخد 20% من التمن.<br>
+    • 🎨 كل مدينة متشترية بتتلوّن بلون صاحبها وعليها عربيته.<br>
+    • 👑 المشرف يقدر يدّي الإشراف لأي لاعب تاني من «بنك المشرف» أو من اللوبي.<br>
+    • 📍 صور المدن لأشهر مكان في كل مدينة، من ويكيبيديا وويكيميديا كومنز.<br>
     • الجيم بيخلص لما يفضل لاعب واحد أو تدوسوا «خلّص الجيم»، والأغنى ياخد «المعلم» والأخير ياخد «الكوز».</div>
     <button class="btn btn-outline" style="margin-top:10px;" onclick="closeModal()">قفل</button>`);
   </script>
