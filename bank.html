@@ -362,6 +362,14 @@
     .die3d .pip { width: 72%; height: 72%; margin: auto; border-radius: 50%; background: #b91c1c; box-shadow: inset 0 -2px 2px rgba(0,0,0,.35); }
     .die3d .face.f1 .pip { background: #b91c1c; width: 95%; height: 95%; }
     /* إيموجي وردود */
+    .chat-card { padding: 8px; margin: 6px 0 0; }
+    .chat-log { max-height: 110px; overflow-y: auto; font-size: .82rem; font-weight: 700; display: flex; flex-direction: column; gap: 3px; margin-bottom: 6px; }
+    .chat-log:empty::before { content: "💬 اكتب رسالة لصحابك..."; color: #94a3b8; }
+    .chat-log .m b { margin-inline-end: 4px; }
+    .chat-row { display: flex; gap: 6px; }
+    .chat-row input { flex: 1; min-width: 0; padding: 7px 10px; border: 2px solid #e2e8f0; border-radius: 10px; font-family: inherit; font-weight: 700; }
+    @keyframes turnFlash { 0%,100% { box-shadow: 0 0 0 0 rgba(245,158,11,0); } 50% { box-shadow: 0 0 0 8px rgba(245,158,11,.55); } }
+    .turn-flash { animation: turnFlash .6s ease-in-out 4; border-radius: 14px; }
     .react-bar { display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; margin-top: 6px; }
     .react-bar button { border: 2px solid #e2e8f0; background: #fff; border-radius: 999px; padding: 4px 10px; font-size: 1rem; font-weight: 900; cursor: pointer; font-family: inherit; }
     .react-bar button:active { transform: scale(.92); }
@@ -485,6 +493,10 @@
             <button class="btn btn-outline btn-sm" id="rotateBtn">📱 العب بالعرض</button>
           </div>
           <div class="react-bar" id="reactBar"></div>
+          <div class="card chat-card">
+            <div class="chat-log" id="chatLog"></div>
+            <div class="chat-row"><input id="chatInput" maxlength="120" placeholder="اكتب رسالة..." autocomplete="off"><button class="btn btn-primary btn-sm" id="chatSend">ابعت</button></div>
+          </div>
           <div class="card hud-card"><div class="players-grid" id="playersHud"></div></div>
           <div class="card log-card">
             <div style="font-size:.78rem; font-weight:900; color:#475569; margin-bottom:4px;">📋 اللي حصل · غرفة <span id="gameRoomCode"></span></div>
@@ -565,6 +577,8 @@
     },
     // فلوس خارجة من جيبك
     pay() { tone(0, 880, 0.12, "triangle", 0.06, 520); tone(0.1, 660, 0.18, "triangle", 0.05, 330); noise(0, 0.12, 5000, 0.05, 0.8); },
+    turn() { [784, 988, 1175, 1568].forEach((f, k) => tone(k * 0.11, f, 0.28, "triangle", 0.09)); },
+    pop() { tone(0, 600, 0.07, "sine", 0.07, 1100); },
     gavel() { noise(0, 0.06, 1200, 0.25, 1); tone(0, 180, 0.18, "sine", 0.25, 80); }
   };
   function beep(freq, dur = 0.08, type = "sine", vol = 0.07) {
@@ -827,6 +841,9 @@
   const propsOf = pid => Object.keys(S.owner).map(Number).filter(i => S.owner[i] === pid).sort((a, b) => a - b);
   const alive = () => S.players.filter(p => !p.bankrupt);
   const cur = () => S.players[S.turn];
+  const amHost = () => !!(room && room.host === myKey);
+  const botActor = () => !!(S && cur() && cur().bot && amHost());   // جهاز المشرف بيلعب دور الكمبيوتر
+  let botTurnRunning = false;
   function netWorth(p) {
     let w = p.money - (p.loan || 0);
     propsOf(p.id).forEach(i => { w += isMort(i) ? priceOf(i) - mortgageValue(i) : priceOf(i); w += levelCost(i, lvl(i)); });
@@ -861,7 +878,24 @@
   }
   window.closeModal = closeModal;
   // buttons: [{label, value, cls}]
+  function botDecide(buttons) {
+    const p = cur(), ok = buttons.filter(b => !b.disabled);
+    if (!ok.length) return buttons[0] ? buttons[0].value : null;
+    if (ok.length === 1) return ok[0].value;
+    const has = v => ok.find(b => b.value === v);
+    const m = p.money;
+    if (has("buy")) return m >= 320 ? "buy" : (has("rent") ? "rent" : "skip");
+    if (has("up")) return m >= 650 ? "up" : "no";
+    if (has("join")) return m >= 500 ? "join" : "pay";
+    if (has("pay") && has("jail")) return m >= 300 ? "pay" : "jail";
+    if (has("luck") && has("court")) return Math.random() < 0.5 ? "luck" : "court";
+    const nums = ok.filter(b => typeof b.value === "number" && b.value >= 0);
+    if (nums.length) return nums[Math.floor(Math.random() * nums.length)].value;
+    const safe = ok.find(b => b.def) || ok.find(b => b.cls === "btn-outline") || ok[0];
+    return safe.value;
+  }
   function ask(html, buttons) {
+    if (botTurnRunning && botActor()) return sleep(700).then(() => botDecide(buttons));
     return new Promise(resolve => {
       openModal(html + `<div class="row" style="justify-content:center; margin-top:12px;">` +
         buttons.map((b, k) => `<button class="btn ${b.cls || "btn-primary"}" data-k="${k}" ${b.disabled ? "disabled" : ""}>${b.label}</button>`).join("") + `</div>`);
@@ -1216,7 +1250,7 @@
   // ===================== الدور =====================
   async function roll() {
     if (busy || S.over) return;
-    const p = cur(); if (p.bankrupt || S.hasRolled || p.id !== myPid) return;
+    const p = cur(); if (p.bankrupt || S.hasRolled || (p.id !== myPid && !(botTurnRunning && botActor()))) return;
     busy = true; renderControls();
     try {
     const d1 = 1 + Math.floor(Math.random() * 6);
@@ -1246,6 +1280,8 @@
     S.hasRolled = false;
     let tries = 0;
     do { S.turn = (S.turn + 1) % S.players.length; tries++; } while (cur().bankrupt && tries <= S.players.length);
+    S.turnNo = (S.turnNo || 0) + 1;
+    if (S.turnNo % TAX_EVERY === 0) wealthTax();
     const p = cur();
     if (p.skip > 0) {
       p.skip--;
@@ -1259,6 +1295,19 @@
     save(); renderAll();
   }
 
+  // ===================== ضريبة الأغنى =====================
+  // كل 10 أدوار، الأغنى (كاش + مدن + مباني) بيدفع 10% من الكاش اللي معاه للبنك (بحد أقصى 300)
+  const TAX_EVERY = 10, TAX_RATE = 0.1, TAX_MAX = 300;
+  function wealthTax() {
+    const list = alive(); if (list.length < 2) return;
+    const rich = list.slice().sort((a, b) => netWorth(b) - netWorth(a))[0];
+    const amt = Math.min(TAX_MAX, r5_(Math.max(0, rich.money) * TAX_RATE), Math.max(0, rich.money));
+    if (amt <= 0) { logEvent(`💰 دور ضريبة الأغنى: ${rich.name} هو الأغنى بس مفيش معاه كاش.`); return; }
+    spend(rich, amt); S.taxPaid = S.taxPaid || {}; S.taxPaid[rich.id] = (S.taxPaid[rich.id] || 0) + amt;
+    logEvent(`💰 ضريبة الأغنى: ${rich.name} الأغنى في اللعبة ودفع ${fmt(amt)} جنيه للبنك.`);
+    toast(`💰 ${rich.name} دفع ضريبة الأغنى ${fmt(amt)} جنيه`);
+  }
+
   // ===================== بنك المشرف =====================
   // المشرف بيبعت العملية، واللي دوره هو اللي يطبّقها على اللعبة عشان محدش يمسح تعديل التاني
   let pendingOps = null, applyingOps = false;
@@ -1268,6 +1317,7 @@
     const c = cur(); if (!c) return false;
     if (c.id === myPid) return true;
     const isHost = room.host === myKey;
+    if (isHost && c.bot) return true;
     const lp = room.lobby && room.lobby[c.id];
     const curOffline = !lp || (room.online && room.online[lp.key] === false);
     return isHost && curOffline;
@@ -1335,7 +1385,7 @@
   }
 
   window.transferHost = async k => {
-    if (!room || room.host !== myKey || !room.lobby[k]) return;
+    if (!room || room.host !== myKey || !room.lobby[k] || room.lobby[k].bot) return;
     const x = room.lobby[k];
     const ok = await ask(`<h3>👑 تدّي الإشراف لـ ${esc(x.name)}؟</h3><p style="font-weight:700;">هو اللي هيبقى معاه بنك المشرف وتعدية الأدوار وتخليص الجيم، وإنت هتبقى لاعب عادي.</p>`,
       [{ label: "👑 أيوه ادّيله", value: true, cls: "btn-primary" }, { label: "لأ", value: false, cls: "btn-outline" }]);
@@ -1514,10 +1564,11 @@
     }
     logEvent(`🔨 محدش اشترى «${TILES[i].n}» في المزاد، فضلت مع البنك.`);
   }
-  async function bid(add) {
-    const a0 = room && room.auction; if (!a0 || !a0.open || myPid < 0 || !S) return;
-    const me = S.players[myPid]; if (!me || me.bankrupt) return;
-    if (a0.out && a0.out[outKey(myPid)]) return toast("إنت انسحبت من المزاد ده");
+  async function bid(add, pid = myPid) {
+    const a0 = room && room.auction; if (!a0 || !a0.open || pid < 0 || !S) return;
+    const me = S.players[pid]; if (!me || me.bankrupt) return;
+    const myPid_ = myPid; { const myPid = pid; // نفس الكود للاعب أو للكمبيوتر
+    if (a0.out && a0.out[outKey(myPid)]) return pid === myPid_ ? toast("إنت انسحبت من المزاد ده") : null;
     try {
       const res = await runTransaction(ref(db, `bankRooms/${roomCode}/auction`), a => {
         if (!a) return a;
@@ -1527,9 +1578,31 @@
         if (amt > me.money || a.by === myPid) return;
         a.high = amt; a.by = myPid; a.ends = Math.max(a.ends, now() + 5000); return a;
       });
+      if (pid !== myPid_) return;
       if (!res.committed) toast("المزايدة متمّتش");
       else sfx.coin(1.1);
-    } catch (e) { toast("مشكلة في الاتصال"); }
+    } catch (e) { if (pid === myPid_) toast("مشكلة في الاتصال"); }
+    }
+  }
+  async function auctionOut(pid, id) {
+    await runTransaction(ref(db, `bankRooms/${roomCode}/auction`), x => {
+      if (!x || x.id !== id || !x.open) return x;
+      x.out = x.out || {}; x.out[outKey(pid)] = true; return x;
+    });
+  }
+  // الكمبيوتر بيزايد لحد 140% من تمن المدينة لو معاه فلوس كفاية
+  let botBidAt = 0;
+  async function botAuction() {
+    const a = room && room.auction; if (!a || !a.open || !S) return;
+    if (Date.now() < botBidAt) return; botBidAt = Date.now() + 1200 + Math.random() * 1000;
+    for (const b of alive().filter(p => p.bot)) {
+      if ((a.out && a.out[outKey(b.id)]) || a.by === b.id) continue;
+      const base = a.base || a.high, next = a.by >= 0 ? a.high + 10 : base;
+      const cap = Math.min(Math.round(base * 1.4), b.money - 150);
+      if (next <= cap) await bid(a.by >= 0 ? 10 : 0, b.id);
+      else await auctionOut(b.id, a.id);
+      return;
+    }
   }
   // زرار ✕: بيقفل المزاد عندك، ولو إنت مشارك بتنسحب منه
   async function auctionX() {
@@ -1538,10 +1611,7 @@
     if (!a.open || myPid < 0 || !S) return;
     if (a.by === myPid) return toast("قفلت المزاد عندك، وعرضك لسه شغال");
     try {
-      await runTransaction(ref(db, `bankRooms/${roomCode}/auction`), x => {
-        if (!x || x.id !== a.id || !x.open) return x;
-        x.out = x.out || {}; x.out[outKey(myPid)] = true; return x;
-      });
+      await auctionOut(myPid, a.id);
       toast("انسحبت من المزاد");
     } catch (e) {}
   }
@@ -1707,6 +1777,7 @@
     if (S.dice && S.rollId !== lastRollShown) { lastRollShown = S.rollId; spinDie(S.dice[0], !firstPaint); }
     else if (S.dice && firstPaint) spinDie(S.dice[0], false);
     firstPaint = false;
+    checkMyTurn();
     renderTimers();
     document.getElementById("centerLast").textContent = (S.log && S.log[0]) || "";
   }
@@ -1819,6 +1890,7 @@
     const line = document.getElementById("timerLine"); if (!S || S.over) { line.innerHTML = ""; return; }
     const t = now(), parts = [];
     if (S.turnEnds) { const left = S.turnEnds - t; parts.push(`<span class="${left < 11000 ? "low" : ""}">⏳ الدور: ${mmss(left)}</span>`); }
+    { const left = TAX_EVERY - ((S.turnNo || 0) % TAX_EVERY); parts.push(`<span>💰 الضريبة بعد ${left} ${left === 1 ? "دور" : "أدوار"}</span>`); }
     if (S.endsAt) { const left = S.endsAt - t; parts.push(`<span class="${left < 60000 ? "low" : ""}">⏱️ الجيم: ${mmss(left)}</span>`); }
     if (spectator || myPid < 0) parts.push(`<span class="spect-badge">👀 بتتفرج</span>`);
     const v = room && room.viewers ? Object.keys(room.viewers).length : 0;
@@ -1834,7 +1906,7 @@
     const mine = c.id === myPid;
     const lp = room.lobby[c.id];
     const curOffline = !lp || (room.online && room.online[lp.key] === false);
-    const actor = mine || (room.host === myKey && curOffline);
+    const actor = mine || (room.host === myKey && (curOffline || c.bot));
     if (mine && S.turnEnds && S.turnEnds - t < 10500 && S.turnEnds - t > 9500 && warned !== S.turnEnds) { warned = S.turnEnds; beep(440, .15); toast("فاضل 10 ثواني على دورك!"); }
     if (!actor) return;
     if (S.endsAt && t > S.endsAt && !busy) {
@@ -1850,6 +1922,69 @@
       nextTurn(true);
     }
   }, 500);
+
+  // ===================== لاعب الكمبيوتر =====================
+  // جهاز المشرف هو اللي بيلعب أدوار الكمبيوتر
+  setInterval(async () => {
+    if (!S || S.over || !room || !room.started || !amHost()) return;
+    botAuction();
+    const c = cur(); if (!c || !c.bot || c.bankrupt || busy || botTurnRunning || applyingOps || askPending) return;
+    botTurnRunning = true;
+    try {
+      await sleep(1100);
+      if (S && !S.over && cur() === c && !busy) {
+        if (!S.hasRolled) await roll();
+        else { await sleep(500); if (cur() === c && !busy) await nextTurn(true); }
+      }
+    } catch (e) { console.error(e); }
+    botTurnRunning = false;
+  }, 800);
+
+  // ===================== تنبيه دورك =====================
+  let lastTurnAlert = null;
+  const baseTitle = document.title;
+  function checkMyTurn() {
+    if (!S || S.over || myPid < 0) return;
+    const key = S.turn + "|" + (S.turnNo || 0);
+    if (lastTurnAlert === null) { lastTurnAlert = key; return; }
+    if (key === lastTurnAlert) return;
+    lastTurnAlert = key;
+    if (cur().id !== myPid || S.hasRolled) return;
+    sfx.turn();
+    try { navigator.vibrate && navigator.vibrate([250, 120, 250]); } catch (e) {}
+    toast("🔔 دورك! ارمي النرد");
+    const btn = document.getElementById("rollDiceBtn");
+    btn.classList.remove("turn-flash"); void btn.offsetWidth; btn.classList.add("turn-flash");
+    if (document.hidden) document.title = "🔔 دورك! — " + baseTitle;
+  }
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) document.title = baseTitle; });
+
+  // ===================== الشات =====================
+  let lastChatSeen = null;
+  function handleChat(chat) {
+    const box = document.getElementById("chatLog");
+    const list = Object.entries(chat || {}).map(([id, m]) => ({ id, ...m })).filter(m => m && m.m).sort((a, b) => (a.ts || 0) - (b.ts || 0)).slice(-40);
+    const newest = list.length ? list[list.length - 1] : null;
+    const html = list.map(m => `<div class="m"><b style="color:${esc(m.c || "#334155")};">${esc(m.n || "")}:</b>${esc(m.m)}</div>`).join("");
+    if (box.dataset.h !== html) { box.dataset.h = html; box.innerHTML = html; box.scrollTop = box.scrollHeight; }
+    if (newest && lastChatSeen !== null && newest.id !== lastChatSeen && newest.k !== myKey) sfx.pop();
+    lastChatSeen = newest ? newest.id : "";
+  }
+  async function sendChat() {
+    const inp = document.getElementById("chatInput"), m = inp.value.trim().slice(0, 120);
+    if (!m || !roomCode) return;
+    inp.value = "";
+    const pl = myPid >= 0 && S ? S.players[myPid] : null;
+    const id = "c" + now() + Math.random().toString(36).slice(2, 5);
+    const msg = { m, n: pl ? pl.emoji + " " + pl.name : "👀 " + (myName() || "متفرج"), c: pl ? pl.color : "#0ea5e9", k: myKey, ts: now() };
+    try {
+      await set(ref(db, `bankRooms/${roomCode}/chat/${id}`), msg);
+      const all = room && room.chat ? Object.entries(room.chat).sort((a, b) => (a[1].ts || 0) - (b[1].ts || 0)) : [];
+      if (all.length > 40) { const upd = {}; all.slice(0, all.length - 40).forEach(([k]) => upd[`chat/${k}`] = null); update(roomRef(roomCode), upd).catch(() => {}); }
+    } catch (e) { toast("الرسالة موصلتش"); inp.value = m; }
+  }
+  document.getElementById("chatSend").onclick = sendChat;
+  document.getElementById("chatInput").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); sendChat(); } });
 
   // ===================== اللعب بالعرض =====================
   document.getElementById("rotateBtn").onclick = async () => {
@@ -1927,7 +2062,7 @@
 
   function enterRoom(code, asViewer) {
     roomCode = code; localStorage.setItem("bank_room", code);
-    spectator = !!asViewer; lastFxSeen = null; lastRollShown = null; firstPaint = true;
+    spectator = !!asViewer; lastFxSeen = null; lastRollShown = null; firstPaint = true; lastTurnAlert = null; lastChatSeen = null;
     history.replaceState(null, "", `?room=${code}`);
     if (spectator) {
       const vRef = ref(db, `bankRooms/${code}/viewers/${myKey}`);
@@ -1945,11 +2080,12 @@
       if (myPid >= 0) spectator = false;
       handleOffer(r.offer);
       handleReacts(r.reactions);
+      handleChat(r.chat);
       pendingOps = r.bankOps || null;
       if (!r.started || !r.state) { if (starting) return; S = null; rankingShown = false; showLobby(); return; }
       const ns = JSON.parse(r.state);
       if (applyingOps) return;                                  // بطبّق فلوس المشرف دلوقتي
-      if (S && busy && cur().id === myPid) {                    // أنا اللي بلعب دلوقتي
+      if (S && ((busy && cur().id === myPid) || botTurnRunning)) { // أنا (أو الكمبيوتر على جهازي) بلعب دلوقتي
         if (ns.over && !S.over) { S.over = true; S.overReason = ns.overReason; showRanking(); }
         return;
       }
@@ -1985,7 +2121,9 @@
     $("lobbyPlayers").innerHTML = room.lobby.map((x, i) => `<div class="player-setup-row"><span style="font-size:1.3rem;">${PLAYER_EMOJIS[i]}</span>
       <span style="width:14px;height:14px;border-radius:50%;background:${PLAYER_COLORS[i]};display:inline-block;"></span>
       <b>${esc(x.name)}</b>${x.key === room.host ? " 👑 المشرف" : ""}${x.key === myKey ? " (إنت)" : ""}${room.online && room.online[x.key] === false ? " 📴" : ""}
-      ${isHost && x.key !== myKey ? `<button class="btn btn-outline btn-sm" style="margin-inline-start:auto;" onclick="transferHost(${i})">👑 خليه المشرف</button>` : ""}</div>`).join("");
+      ${isHost && x.bot ? `<button class="btn btn-outline btn-sm" style="margin-inline-start:auto;" onclick="removeBot('${x.key}')">✕ شيله</button>`
+        : isHost && x.key !== myKey ? `<button class="btn btn-outline btn-sm" style="margin-inline-start:auto;" onclick="transferHost(${i})">👑 خليه المشرف</button>` : ""}</div>`).join("")
+      + (isHost && room.lobby.length < 4 ? `<div class="row" style="justify-content:center; margin-top:8px;"><button class="btn btn-secondary btn-sm" onclick="addBot()">🤖 ضيف لاعب كمبيوتر</button></div>` : "");
     const st = room.settings || { turnSec: 90, gameMin: 0 };
     const TS = [[0, "من غير وقت"], [60, "60 ثانية"], [90, "90 ثانية"], [120, "دقيقتين"]];
     const GM = [[0, "لحد ما حد يكسب"], [30, "30 دقيقة"], [45, "45 دقيقة"], [60, "ساعة"]];
@@ -2001,6 +2139,23 @@
     $("startBankBtn").disabled = room.lobby.length < 2;
     $("lobbyNote").textContent = isHost ? (room.lobby.length < 2 ? "مستنيين لاعب واحد على الأقل يدخل (من 2 لـ 4)" : `جاهزين: ${room.lobby.length} لاعيبة`) : "مستنيين الهوست يبدأ اللعبة...";
   }
+  window.addBot = async () => {
+    if (!room || !amHost() || room.started) return;
+    try {
+      await runTransaction(roomRef(roomCode), r => {
+        if (!r || r.started) return r;
+        const l = JSON.parse(r.lobby || "[]"); if (l.length >= 4) return r;
+        const used = l.filter(x => x.bot).map(x => x.name);
+        let n = 1; while (used.includes(`🤖 كمبيوتر ${n}`)) n++;
+        l.push({ key: "bot" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), name: `🤖 كمبيوتر ${n}`, bot: true });
+        r.lobby = JSON.stringify(l); return r;
+      });
+    } catch (e) { toast("معرفناش نضيف الكمبيوتر"); }
+  };
+  window.removeBot = async key => {
+    if (!room || !amHost() || room.started) return;
+    try { await runTransaction(roomRef(roomCode), r => { if (!r || r.started) return r; r.lobby = JSON.stringify(JSON.parse(r.lobby || "[]").filter(x => x.key !== key)); return r; }); } catch (e) {}
+  };
   $("copyLinkBtn").onclick = async () => {
     const link = `${location.origin}${location.pathname}?room=${roomCode}`;
     try { await navigator.clipboard.writeText(link); toast("اتنسخ اللينك، ابعته لصحابك"); } catch (e) { prompt("انسخ اللينك:", link); }
@@ -2010,6 +2165,17 @@
     if (!raw) return;
     let o; try { o = JSON.parse(raw); } catch (e) { return; }
     if (offerWaiter && o.id === offerWaiter.id && o.answer) { offerWaiter.res(o.answer === "yes"); return; }
+    if (S && amHost() && S.players[o.to] && S.players[o.to].bot && !o.answer && answeredOffer !== o.id) {
+      answeredOffer = o.id;
+      const b = S.players[o.to];
+      const worth = i => priceOf(i) + levelCost(i, lvl(i));
+      const get = (o.give || []).reduce((s, i) => s + worth(i), 0) + (o.giveMoney || 0) + (o.giveCard ? 50 : 0);
+      const lose = (o.take || []).reduce((s, i) => s + worth(i), 0) + (o.takeMoney || 0) + (o.takeCard ? 50 : 0);
+      const ok = get >= lose * 1.2 && get > 0 && b.money >= (o.takeMoney || 0);
+      await sleep(1200);
+      set(ref(db, `bankRooms/${roomCode}/offer`), JSON.stringify({ ...o, answer: ok ? "yes" : "no" })).catch(() => {});
+      return;
+    }
     if (o.to === myPid && !o.answer && answeredOffer !== o.id && S) {
       answeredOffer = o.id;
       if (askPending) autoAnswer();
@@ -2032,7 +2198,7 @@
     if (starting) return;
     const lobby = room.lobby.slice(0, 4);
     const G = {
-      players: lobby.map((x, i) => ({ id: i, name: x.name || `لاعب ${i + 1}`, emoji: PLAYER_EMOJIS[i], color: PLAYER_COLORS[i], money: RULES.startCash, pos: 0, skip: 0, jailFree: 0, shield: 0, doubleNext: false, bankrupt: false })),
+      players: lobby.map((x, i) => ({ id: i, name: x.name || `لاعب ${i + 1}`, emoji: PLAYER_EMOJIS[i], color: PLAYER_COLORS[i], money: RULES.startCash, pos: 0, skip: 0, jailFree: 0, shield: 0, doubleNext: false, bankrupt: false, bot: !!x.bot })),
       owner: {}, lvl: {}, mort: {}, club: [],
       decks: { luck: shuffle(CARDS.luck.map((_, i) => i)), court: shuffle(CARDS.court.map((_, i) => i)) },
       turn: 0, hasRolled: false, over: false, log: [], rev: 1
@@ -2096,6 +2262,9 @@
     • القسم: بتفوّت دور، والدور اللي بعده بتخرج عادي. بطاقة الأمان بتخرّجك.<br>
     • اللي ميقدرش يدفع، البنك بيسيّل مبانيه ويرهن مدنه، ولو برضو مكفاش يفلس ويخرج.<br>
     • 🔨 المزاد: كل 5 مرات حد يسيب مدينة من غير ما يشتريها، المدينة الخامسة بتنزل مزاد لكل اللاعيبة. المزاد بيبدأ بتمن المدينة واللاعيبة تزوّد عليه (+10 / +50 / +100)، مدته 15 ثانية وكل مزايدة بتزوّد 5 ثواني. زرار ✕ بيقفل المزاد عندك وبيخرجك منه.<br>
+    • 🤖 لاعب الكمبيوتر: المشرف يقدر يضيف لاعيبة كمبيوتر من اللوبي، وجهاز المشرف هو اللي بيلعب أدوارهم.<br>
+    • 💰 ضريبة الأغنى: كل 10 أدوار، أغنى لاعب بيدفع 10% من الكاش اللي معاه للبنك (بحد أقصى 300 جنيه).<br>
+    • 💬 الشات: اكتبوا لبعض رسايل جوه الغرفة. و🔔 لما ييجي دورك الموبايل بيرن ويهتز.<br>
     • 🤝 البيع والتبديل: من «مدني وتطويرها» تقدر تعرض مدن أو فلوس أو كارت الخروج من القسم قصاد حاجة من لاعب تاني.<br>
     • ⏱️ وقت الدور: لو الهوست حط وقت، الدور بيعدّي لوحده لما الوقت يخلص. ولو الجيم بوقت محدد، الأغنى بيكسب لما الوقت يخلص.<br>
     • 👀 أي حد يدخل غرفة مليانة أو بدأت يقدر يتفرج ويبعت إيموجي.<br>
