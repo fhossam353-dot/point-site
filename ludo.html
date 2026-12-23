@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>لودو 3D - لمة الصحاب</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; font-family: 'Cairo', sans-serif; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: radial-gradient(circle at 30% 20%, #312e81, #0f172a 70%); color: #fff; }
+  #scene { position: fixed; inset: 0; }
+  .hidden { display: none !important; }
+  .topbar { position: fixed; top: 0; left: 0; right: 0; display: flex; gap: 8px; align-items: center; justify-content: space-between; padding: 10px 12px; z-index: 5; pointer-events: none; }
+  .topbar > * { pointer-events: auto; }
+  .btn { border: 0; border-radius: 14px; padding: 8px 14px; font-weight: 800; font-size: .95rem; cursor: pointer; color: #fff; background: rgba(255,255,255,.14); backdrop-filter: blur(6px); text-decoration: none; }
+  .btn:active { transform: scale(.96); }
+  .players { position: fixed; top: 58px; left: 0; right: 0; display: flex; gap: 6px; z-index: 5; flex-wrap: wrap; justify-content: center; padding: 0 8px; pointer-events: none; }
+  .pl { white-space: nowrap; display: flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px; background: rgba(15,23,42,.7); border: 2px solid transparent; font-weight: 800; font-size: .9rem; transition: .2s; }
+  .pl .dot { width: 14px; height: 14px; border-radius: 50%; }
+  .pl.active { border-color: #fff; transform: scale(1.08); box-shadow: 0 0 18px rgba(255,255,255,.35); }
+  .pl.out { opacity: .55; }
+  .bottom { position: fixed; bottom: 18px; left: 0; right: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; z-index: 5; pointer-events: none; }
+  .msg { background: rgba(15,23,42,.78); padding: 6px 16px; border-radius: 14px; font-weight: 800; font-size: 1rem; text-align: center; max-width: 92vw; }
+  #rollBtn { pointer-events: auto; border: 0; border-radius: 20px; padding: 12px 34px; font-size: 1.35rem; font-weight: 900; color: #fff; cursor: pointer; box-shadow: 0 10px 24px rgba(0,0,0,.4); border: 3px solid rgba(255,255,255,.35); }
+  #rollBtn:disabled { opacity: .45; cursor: default; }
+  .overlay { position: fixed; inset: 0; z-index: 10; display: flex; align-items: center; justify-content: center; background: rgba(2,6,23,.72); padding: 16px; }
+  .card { width: 100%; max-width: 440px; background: linear-gradient(160deg, #1e1b4b, #0f172a); border: 3px solid rgba(255,255,255,.18); border-radius: 24px; padding: 22px 18px; text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,.5); }
+  .card h1 { margin: 0; font-size: 2rem; font-weight: 900; }
+  .card p { color: #cbd5e1; margin: 4px 0 16px; font-weight: 600; }
+  .seg { display: flex; gap: 8px; justify-content: center; margin-bottom: 14px; }
+  .seg button { flex: 1; border: 2px solid rgba(255,255,255,.2); background: rgba(255,255,255,.06); color: #fff; border-radius: 14px; padding: 8px; font-weight: 900; font-size: 1.05rem; cursor: pointer; }
+  .seg button.on { background: #fff; color: #1e1b4b; }
+  .slot { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
+  .slot .dot { width: 26px; height: 26px; border-radius: 50%; flex: none; border: 3px solid rgba(255,255,255,.6); }
+  .slot input { flex: 1; min-width: 0; border-radius: 12px; border: 2px solid rgba(255,255,255,.15); background: rgba(255,255,255,.08); color: #fff; padding: 8px 10px; font-weight: 800; font-size: 1rem; }
+  .slot button { border: 0; border-radius: 12px; padding: 8px 10px; font-weight: 800; cursor: pointer; min-width: 92px; }
+  .slot button.human { background: #22c55e; color: #052e16; }
+  .slot button.bot { background: #a78bfa; color: #2e1065; }
+  .start { width: 100%; margin-top: 10px; border: 0; border-radius: 18px; padding: 12px; font-size: 1.3rem; font-weight: 900; cursor: pointer; color: #fff; background: linear-gradient(135deg, #f97316, #e11d48); }
+  .rules { text-align: right; font-size: .85rem; color: #cbd5e1; margin-top: 12px; line-height: 1.7; }
+  .toast { position: fixed; top: 110px; left: 50%; transform: translateX(-50%); background: #fff; color: #1e1b4b; font-weight: 900; padding: 8px 18px; border-radius: 14px; z-index: 20; animation: pop .25s ease; box-shadow: 0 10px 30px rgba(0,0,0,.4); }
+  @keyframes pop { from { transform: translateX(-50%) scale(.7); opacity: 0; } }
+  .win-list { text-align: right; margin: 12px 0; font-size: 1.1rem; font-weight: 800; }
+  .win-list div { padding: 6px 10px; border-radius: 12px; background: rgba(255,255,255,.07); margin-bottom: 6px; }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<div id="scene"></div>
+
+<div class="topbar">
+  <a class="btn" href="index.html">⬅ الألعاب</a>
+  <div style="display:flex;gap:8px">
+    <button class="btn" id="viewBtn">🎥 زاوية</button>
+    <button class="btn" id="soundBtn">🔊</button>
+    <button class="btn" id="newBtn">🔄 جديدة</button>
+  </div>
+</div>
+<div class="players" id="players"></div>
+<div class="bottom">
+  <div class="msg" id="msg">...</div>
+  <button id="rollBtn">🎲 ارمي الزهر</button>
+</div>
+
+<div class="overlay" id="setup">
+  <div class="card">
+    <h1>🎲 لودو 3D</h1>
+    <p>العبوا على نفس الجهاز أو ضد الكمبيوتر</p>
+    <div class="seg" id="countSeg">
+      <button data-n="2">2 لاعبين</button><button data-n="3">3</button><button data-n="4" class="on">4</button>
+    </div>
+    <div id="slots"></div>
+    <button class="start" id="startBtn">يلا نلعب!</button>
+    <div class="rules">
+      • لازم <b>6</b> عشان تطلّع قطعة من البيت.<br>
+      • الـ 6 بتديك رمية زيادة، وتلات 6 ورا بعض بيضيعوا الدور.<br>
+      • لو وقفت على قطعة خصم بتأكلها وترجعها بيتها وتاخد رمية زيادة.<br>
+      • المربعات اللي عليها ⭐ ومربعات البداية أمان، محدش بيتاكل فيها.<br>
+      • وصّل الـ 4 قطع للنص بالظبط عشان تكسب.
+    </div>
+  </div>
+</div>
+
+<div class="overlay hidden" id="winBox">
+  <div class="card">
+    <h1>🏆 خلصت اللعبة!</h1>
+    <div class="win-list" id="winList"></div>
+    <button class="start" id="againBtn">جولة كمان</button>
+    <a class="btn" href="index.html" style="display:inline-block;margin-top:10px">⬅ رجوع للألعاب</a>
+  </div>
+</div>
+
+<script type="module">
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+
+// ===================== إعدادات =====================
+const COLORS = [
+  { key: "red", name: "الأحمر", hex: 0xef4444, css: "#ef4444", dark: 0xb91c1c },
+  { key: "green", name: "الأخضر", hex: 0x22c55e, css: "#22c55e", dark: 0x15803d },
+  { key: "yellow", name: "الأصفر", hex: 0xfacc15, css: "#facc15", dark: 0xca8a04 },
+  { key: "blue", name: "الأزرق", hex: 0x3b82f6, css: "#3b82f6", dark: 0x1d4ed8 },
+];
+const SEATS = { 2: [0, 2], 3: [0, 1, 2], 4: [0, 1, 2, 3] };
+const SAFE = new Set([0, 8, 13, 21, 26, 34, 39, 47]);
+const FINISH = 56;
+
+// المسار الرئيسي (52 مربع) على شبكة 15×15، بادئ من مربع بداية الأحمر
+const TRACK = (() => {
+  const t = [];
+  for (let x = 1; x <= 5; x++) t.push([x, 6]);
+  for (let y = 5; y >= 0; y--) t.push([6, y]);
+  t.push([7, 0], [8, 0]);
+  const quarter = t.slice();
+  const rot = ([x, y]) => [14 - y, x];
+  let q = quarter;
+  for (let k = 1; k < 4; k++) { q = q.map(rot); t.push(...q); }
+  return t;
+})();
+const rotN = ([x, y], n) => { for (let k = 0; k < n; k++) [x, y] = [14 - y, x]; return [x, y]; };
+const YARD = [[1.5, 1.5], [3.5, 1.5], [1.5, 3.5], [3.5, 3.5]];
+const W = ([x, y]) => new THREE.Vector3(x - 7, 0, y - 7);
+
+function cellOf(c, p, i) {
+  if (p < 0) return rotN(YARD[i], c);
+  if (p <= 50) return TRACK[(13 * c + p) % 52];
+  if (p < FINISH) return rotN([p - 50, 7], c);
+  const f = [[6.25, 6.65], [6.25, 7.35], [6.6, 6.8], [6.6, 7.2]][i];
+  return rotN(f, c);
+}
+
+// ===================== صوت =====================
+let soundOn = localStorage.getItem("ludo_sound") !== "off";
+let actx = null;
+function tone(at, f, d, type = "sine", v = .08, slide) {
+  if (!soundOn) return;
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === "suspended") actx.resume();
+    const t = actx.currentTime + at, o = actx.createOscillator(), g = actx.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t);
+    if (slide) o.frequency.exponentialRampToValueAtTime(slide, t + d);
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(v, t + .008); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+    o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t + d + .03);
+  } catch (e) {}
+}
+const sfx = {
+  dice() { for (let k = 0; k < 7; k++) tone(k * .07, 300 + Math.random() * 500, .05, "triangle", .06); tone(.55, 140, .15, "sine", .2, 70); },
+  step() { tone(0, 620, .07, "sine", .06, 900); },
+  out() { [523, 659, 784].forEach((f, k) => tone(k * .08, f, .18, "triangle", .08)); },
+  kill() { tone(0, 400, .35, "sawtooth", .07, 90); tone(.05, 200, .3, "square", .04, 60); },
+  home() { [784, 988, 1175, 1568].forEach((f, k) => tone(k * .09, f, .3, "triangle", .08)); },
+  turn() { tone(0, 880, .12, "sine", .05); },
+  win() { [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, k) => tone(k * .12, f, .35, "triangle", .09)); },
+};
+const soundBtn = document.getElementById("soundBtn");
+const paintSound = () => soundBtn.textContent = soundOn ? "🔊" : "🔇";
+paintSound();
+soundBtn.onclick = () => { soundOn = !soundOn; localStorage.setItem("ludo_sound", soundOn ? "on" : "off"); paintSound(); };
+
+function toast(m) { const t = document.createElement("div"); t.className = "toast"; t.textContent = m; document.body.appendChild(t); setTimeout(() => t.remove(), 1600); }
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+// ===================== المشهد =====================
+const host = document.getElementById("scene");
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+host.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(50, 1, .1, 300);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true; controls.enablePan = false;
+controls.minDistance = 12; controls.maxDistance = 90; controls.maxPolarAngle = Math.PI * .44;
+
+scene.add(new THREE.HemisphereLight(0xffffff, 0x334155, 1.1));
+const sun = new THREE.DirectionalLight(0xffffff, 1.6);
+sun.position.set(6, 18, 8); sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -12, right: 12, top: 12, bottom: -12 });
+scene.add(sun);
+
+const mat = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: .55, metalness: .05, ...o });
+const board = new THREE.Group(); scene.add(board);
+
+// الخشب تحت اللوحة
+const frame = new THREE.Mesh(new THREE.BoxGeometry(16.4, .8, 16.4), mat(0x7c4a1e, { roughness: .8 }));
+frame.position.y = -.45; frame.receiveShadow = true; frame.castShadow = true; board.add(frame);
+const base = new THREE.Mesh(new THREE.BoxGeometry(15.2, .1, 15.2), mat(0xf8fafc));
+base.position.y = -.02; base.receiveShadow = true; board.add(base);
+
+function tile(x, y, color, h = .08) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(.92, h, .92), mat(color));
+  m.position.copy(W([x, y])); m.position.y = h / 2; m.receiveShadow = true; board.add(m); return m;
+}
+function starMesh(x, y) {
+  const s = new THREE.Shape();
+  for (let k = 0; k < 10; k++) { const r = k % 2 ? .14 : .34, a = k * Math.PI / 5 - Math.PI / 2; k ? s.lineTo(Math.cos(a) * r, Math.sin(a) * r) : s.moveTo(Math.cos(a) * r, Math.sin(a) * r); }
+  const m = new THREE.Mesh(new THREE.ExtrudeGeometry(s, { depth: .03, bevelEnabled: false }), mat(0x94a3b8));
+  m.rotation.x = -Math.PI / 2; m.position.copy(W([x, y])); m.position.y = .085; board.add(m);
+}
+TRACK.forEach(([x, y], i) => {
+  const c = i % 13 === 0 ? COLORS[i / 13].hex : 0xffffff;
+  tile(x, y, c);
+  if (i % 13 === 8) starMesh(x, y);
+});
+COLORS.forEach((col, c) => {
+  for (let k = 1; k <= 5; k++) { const [x, y] = rotN([k, 7], c); tile(x, y, col.hex); }
+  const [ex, ey] = rotN([0, 7], c); tile(ex, ey, 0xffffff);
+  // البيت
+  const [cx, cy] = rotN([2.5, 2.5], c);
+  const yard = new THREE.Mesh(new THREE.BoxGeometry(5.7, .14, 5.7), mat(col.hex));
+  yard.position.copy(W([cx, cy])); yard.position.y = .07; yard.receiveShadow = true; board.add(yard);
+  const inner = new THREE.Mesh(new THREE.BoxGeometry(4.1, .06, 4.1), mat(0xffffff));
+  inner.position.copy(W([cx, cy])); inner.position.y = .17; inner.receiveShadow = true; board.add(inner);
+  YARD.forEach(s => {
+    const [sx, sy] = rotN(s, c);
+    const ring = new THREE.Mesh(new THREE.CylinderGeometry(.62, .62, .05, 32), mat(col.hex));
+    ring.position.copy(W([sx, sy])); ring.position.y = .21; ring.receiveShadow = true; board.add(ring);
+  });
+  // مثلث النص
+  const tri = new THREE.Shape();
+  const pts = [[-1.5, -1.5], [-1.5, 1.5], [0, 0]].map(p => rotN([p[0] + 7, p[1] + 7], c)).map(([x, y]) => [x - 7, y - 7]);
+  tri.moveTo(pts[0][0], -pts[0][1]); tri.lineTo(pts[1][0], -pts[1][1]); tri.lineTo(pts[2][0], -pts[2][1]);
+  const tm = new THREE.Mesh(new THREE.ExtrudeGeometry(tri, { depth: .1, bevelEnabled: false }), mat(col.hex));
+  tm.rotation.x = -Math.PI / 2; tm.position.y = .0; tm.receiveShadow = true; board.add(tm);
+});
+// ترابيزة
+const table = new THREE.Mesh(new THREE.CylinderGeometry(22, 22, .5, 64), mat(0x1e293b, { roughness: .9 }));
+table.position.y = -1.1; table.receiveShadow = true; scene.add(table);
+
+// ===================== الزهر =====================
+function faceTex(n) {
+  const cv = document.createElement("canvas"); cv.width = cv.height = 128;
+  const g = cv.getContext("2d");
+  g.fillStyle = "#fff"; g.fillRect(0, 0, 128, 128);
+  g.fillStyle = n === 1 ? "#dc2626" : "#111827";
+  const P = { 1: [[64, 64]], 2: [[34, 34], [94, 94]], 3: [[30, 30], [64, 64], [98, 98]], 4: [[34, 34], [94, 34], [34, 94], [94, 94]],
+    5: [[30, 30], [98, 30], [64, 64], [30, 98], [98, 98]], 6: [[34, 28], [94, 28], [34, 64], [94, 64], [34, 100], [94, 100]] }[n];
+  P.forEach(([x, y]) => { g.beginPath(); g.arc(x, y, n === 1 ? 17 : 12, 0, 7); g.fill(); });
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+// ترتيب الوجوه: +x -x +y -y +z -z
+const FACE_VALS = [1, 6, 2, 5, 3, 4];
+const dice = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.1, 1.1), FACE_VALS.map(v => new THREE.MeshStandardMaterial({ map: faceTex(v), roughness: .35 })));
+dice.rotation.order = "YXZ"; dice.castShadow = true; dice.position.set(0, 1.2, 0); scene.add(dice);
+const UP_ROT = { 2: [0, 0], 5: [Math.PI, 0], 1: [0, Math.PI / 2], 6: [0, -Math.PI / 2], 3: [-Math.PI / 2, 0], 4: [Math.PI / 2, 0] };
+
+// ===================== القطع =====================
+function makePawn(col) {
+  const g = new THREE.Group();
+  const m = mat(col.hex, { roughness: .3, metalness: .15 });
+  const baseM = new THREE.Mesh(new THREE.CylinderGeometry(.34, .4, .16, 28), mat(col.dark, { roughness: .4 }));
+  baseM.position.y = .08;
+  const body = new THREE.Mesh(new THREE.CylinderGeometry(.14, .3, .55, 28), m); body.position.y = .42;
+  const neck = new THREE.Mesh(new THREE.CylinderGeometry(.2, .2, .06, 28), mat(col.dark)); neck.position.y = .7;
+  const head = new THREE.Mesh(new THREE.SphereGeometry(.21, 28, 20), m); head.position.y = .88;
+  [baseM, body, neck, head].forEach(x => { x.castShadow = true; g.add(x); });
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(.5, .05, 10, 40), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+  ring.rotation.x = -Math.PI / 2; ring.position.y = .05; ring.visible = false; g.add(ring);
+  g.userData.ring = ring;
+  return g;
+}
+
+// ===================== حالة اللعبة =====================
+let G = null;
+const pawnGroup = new THREE.Group(); scene.add(pawnGroup);
+let busy = false;
+
+function baseHeight(p) { return p < 0 ? .24 : p >= FINISH ? .1 : .08; }
+function slotPositions() {
+  // توزيع القطع اللي واقفة على نفس المربع
+  const map = new Map();
+  G.players.forEach((pl, pi) => pl.tokens.forEach((p, i) => {
+    const key = cellOf(pl.c, p, i).join(",");
+    if (!map.has(key)) map.set(key, []);
+    map.get(key).push([pi, i]);
+  }));
+  const out = {};
+  map.forEach(list => list.forEach(([pi, i], k) => {
+    const pl = G.players[pi], p = pl.tokens[i];
+    const v = W(cellOf(pl.c, p, i)); v.y = baseHeight(p);
+    if (list.length > 1 && p >= 0 && p < FINISH) { const a = k / list.length * Math.PI * 2; v.x += Math.cos(a) * .22; v.z += Math.sin(a) * .22; }
+    const s = list.length > 1 && p >= 0 && p < FINISH ? .72 : p >= FINISH ? .7 : 1;
+    out[pi + ":" + i] = { v, s };
+  }));
+  return out;
+}
+function layout(skip) {
+  const pos = slotPositions();
+  G.players.forEach((pl, pi) => pl.meshes.forEach((m, i) => {
+    if (skip && skip === m) return;
+    const { v, s } = pos[pi + ":" + i];
+    m.userData.target = v; m.userData.scale = s;
+  }));
+}
+
+const playersEl = document.getElementById("players");
+const msgEl = document.getElementById("msg");
+const rollBtn = document.getElementById("rollBtn");
+function renderHud() {
+  playersEl.innerHTML = G.players.map((pl, i) => `<div class="pl ${i === G.turn && !G.over ? "active" : ""} ${pl.rank ? "out" : ""}">
+    <span class="dot" style="background:${COLORS[pl.c].css}"></span>${pl.bot ? "🤖 " : ""}${pl.name.replace(/[<>&]/g, "")}
+    <span style="opacity:.8">${pl.rank ? "🏅" + pl.rank : pl.tokens.filter(p => p === FINISH).length + "/4"}</span></div>`).join("");
+  const cur = G.players[G.turn];
+  rollBtn.style.background = `linear-gradient(135deg, ${COLORS[cur.c].css}, #1e1b4b)`;
+  rollBtn.disabled = busy || G.phase !== "roll" || cur.bot || G.over;
+}
+function say(t) { msgEl.textContent = t; }
+
+function newGame(cfg) {
+  pawnGroup.clear();
+  G = { players: cfg.map(s => ({ ...s, tokens: [-1, -1, -1, -1], meshes: [], rank: 0 })), turn: 0, phase: "roll", dice: 0, sixes: 0, ranks: 0, over: false };
+  G.players.forEach(pl => {
+    for (let i = 0; i < 4; i++) {
+      const m = makePawn(COLORS[pl.c]); m.userData.owner = pl; m.userData.idx = i;
+      pawnGroup.add(m); pl.meshes.push(m);
+    }
+  });
+  layout();
+  G.players.forEach(pl => pl.meshes.forEach(m => { m.position.copy(m.userData.target); m.position.y += 3 + Math.random() * 2; }));
+  busy = false;
+  aimCamera(G.players[0].c);
+  startTurn();
+}
+
+function canMove(p, d) { return p < 0 ? d === 6 : p + d <= FINISH; }
+function movable() { const pl = G.players[G.turn]; return pl.tokens.map((p, i) => canMove(p, G.dice) ? i : -1).filter(i => i >= 0); }
+function absOf(c, p) { return p >= 0 && p <= 50 ? (13 * c + p) % 52 : -1; }
+
+function startTurn() {
+  const pl = G.players[G.turn];
+  G.phase = "roll"; renderHud(); sfx.turn();
+  say(pl.bot ? `🤖 ${pl.name} بيفكّر...` : `دور ${pl.name} — ارمي الزهر`);
+  if (pl.bot) setTimeout(roll, 800);
+}
+
+async function roll() {
+  if (busy || G.phase !== "roll" || G.over) return;
+  busy = true; renderHud();
+  const v = 1 + Math.floor(Math.random() * 6);
+  await animateDice(v);
+  G.dice = v;
+  const pl = G.players[G.turn];
+  if (v === 6) G.sixes++; else G.sixes = 0;
+  if (G.sixes === 3) { toast("تلات 6 ورا بعض! الدور راح 😅"); say("تلات 6 — الدور ضاع"); G.sixes = 0; await sleep(900); busy = false; return nextTurn(); }
+  const ms = movable();
+  if (!ms.length) { say(`طلع ${v} — مفيش حركة متاحة`); await sleep(1000); busy = false; return v === 6 ? startTurn() : nextTurn(); }
+  G.phase = "move"; busy = false;
+  if (ms.length === 1 || new Set(ms.map(i => pl.tokens[i])).size === 1) { await sleep(pl.bot ? 450 : 350); return moveToken(ms[0]); }
+  if (pl.bot) { await sleep(600); return moveToken(botPick(ms)); }
+  say(`طلع ${v} — اختار قطعة تحركها`);
+  highlight(ms); renderHud();
+}
+
+function highlight(ms) {
+  G.players.forEach(pl => pl.meshes.forEach(m => m.userData.ring.visible = false));
+  if (ms) ms.forEach(i => G.players[G.turn].meshes[i].userData.ring.visible = true);
+}
+
+function botPick(ms) {
+  const pl = G.players[G.turn], d = G.dice;
+  let best = ms[0], bestS = -1e9;
+  ms.forEach(i => {
+    const p = pl.tokens[i], np = p < 0 ? 0 : p + d; let s = 0;
+    const a = absOf(pl.c, np);
+    if (a >= 0 && !SAFE.has(a)) G.players.forEach(o => { if (o !== pl) o.tokens.forEach(op => { if (absOf(o.c, op) === a) s += 60; }); });
+    if (np === FINISH) s += 50;
+    if (p < 0) s += 35;
+    if (np > 50 && p <= 50) s += 25;
+    if (a >= 0 && SAFE.has(a)) s += 15;
+    // خطر: خصم ورايا بمسافة 1-6
+    if (a >= 0 && !SAFE.has(a)) G.players.forEach(o => { if (o !== pl) o.tokens.forEach(op => { const oa = absOf(o.c, op); if (oa >= 0) { const dist = (a - oa + 52) % 52; if (dist >= 1 && dist <= 6) s -= 20; } }); });
+    s += np * .3 + Math.random() * 3;
+    if (s > bestS) { bestS = s; best = i; }
+  });
+  return best;
+}
+
+async function moveToken(i) {
+  if (busy || G.phase !== "move") return;
+  busy = true; highlight(null); G.phase = "anim"; renderHud();
+  const pl = G.players[G.turn], m = pl.meshes[i], d = G.dice;
+  let extra = d === 6;
+  if (pl.tokens[i] < 0) {
+    pl.tokens[i] = 0; sfx.out();
+    await hop(m, W(cellOf(pl.c, 0, i)), 1.4);
+  } else {
+    for (let k = 0; k < d; k++) {
+      pl.tokens[i]++; sfx.step();
+      const v = W(cellOf(pl.c, pl.tokens[i], i)); v.y = baseHeight(pl.tokens[i]);
+      await hop(m, v, .7);
+    }
+  }
+  const p = pl.tokens[i], a = absOf(pl.c, p);
+  if (a >= 0 && !SAFE.has(a)) {
+    let killed = 0;
+    G.players.forEach(o => { if (o !== pl) o.tokens.forEach((op, j) => { if (absOf(o.c, op) === a) { o.tokens[j] = -1; killed++; } }); });
+    if (killed) { sfx.kill(); toast(`💥 ${pl.name} أكل ${killed > 1 ? killed + " قطع" : "قطعة"}!`); extra = true; }
+  }
+  if (p === FINISH) { sfx.home(); toast("🏠 قطعة وصلت!"); extra = true; }
+  layout(); await sleep(350);
+  if (pl.tokens.every(t => t === FINISH) && !pl.rank) {
+    pl.rank = ++G.ranks; sfx.win(); toast(`🏆 ${pl.name} خلّص في المركز ${pl.rank}!`);
+    const left = G.players.filter(x => !x.rank);
+    if (left.length <= 1) { if (left[0]) left[0].rank = ++G.ranks; return endGame(); }
+    extra = false;
+  }
+  busy = false;
+  if (extra) { G.sixes = extra && d !== 6 ? 0 : G.sixes; startTurn(); } else nextTurn();
+}
+
+function nextTurn() {
+  G.sixes = 0;
+  do { G.turn = (G.turn + 1) % G.players.length; } while (G.players[G.turn].rank);
+  startTurn();
+}
+
+function endGame() {
+  G.over = true; busy = false; renderHud(); say("خلصت اللعبة 🎉");
+  const medals = ["🥇", "🥈", "🥉", "🎖️"];
+  document.getElementById("winList").innerHTML = G.players.slice().sort((a, b) => a.rank - b.rank)
+    .map(p => `<div>${medals[p.rank - 1]} <span style="color:${COLORS[p.c].css}">●</span> ${p.name.replace(/[<>&]/g, "")}</div>`).join("");
+  setTimeout(() => document.getElementById("winBox").classList.remove("hidden"), 900);
+}
+
+// ===================== حركات =====================
+function hop(m, to, height) {
+  return new Promise(res => {
+    const from = m.position.clone(), t0 = performance.now(), dur = height > 1 ? 420 : 230;
+    m.userData.anim = t => {
+      const k = Math.min(1, (t - t0) / dur), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+      m.position.lerpVectors(from, to, e); m.position.y = from.y + (to.y - from.y) * e + Math.sin(k * Math.PI) * height * .6;
+      if (k >= 1) { m.userData.anim = null; m.userData.target = to.clone(); res(); }
+    };
+  });
+}
+function animateDice(v) {
+  sfx.dice();
+  return new Promise(res => {
+    const t0 = performance.now(), dur = 900;
+    const start = dice.rotation.clone();
+    const [tx, tz] = UP_ROT[v];
+    const spins = () => (2 + Math.floor(Math.random() * 2)) * Math.PI * 2;
+    const ex = tx + spins(), ez = tz + spins(), ey = Math.random() * Math.PI * 2;
+    const sx = start.x % (Math.PI * 2), sz = start.z % (Math.PI * 2);
+    dice.userData.anim = t => {
+      const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+      dice.rotation.set(sx + (ex - sx) * e, start.y + (ey - start.y) * e, sz + (ez - sz) * e);
+      dice.position.y = 1.2 + Math.abs(Math.sin(k * Math.PI * 3)) * (1 - k) * 2.2;
+      if (k >= 1) { dice.userData.anim = null; dice.rotation.set(tx, ey, tz); res(); }
+    };
+  });
+}
+
+// ===================== كاميرا =====================
+let camGoal = null, followSeat = true;
+function aimCamera(c) {
+  // الكاميرا بتقف ورا جنب اللاعب وبيته تحت على الشمال
+  const ang = Math.PI + c * Math.PI / 2;
+  const vf = camera.fov * Math.PI / 360, hf = Math.atan(Math.tan(vf) * camera.aspect);
+  const dist = Math.max(11 / Math.tan(vf), 11.2 / Math.tan(hf));
+  const tilt = 0.62; // زاوية الميل من فوق
+  camGoal = new THREE.Vector3(Math.cos(ang) * dist * Math.sin(tilt), dist * Math.cos(tilt), Math.sin(ang) * dist * Math.sin(tilt));
+}
+document.getElementById("viewBtn").onclick = () => {
+  followSeat = !followSeat;
+  toast(followSeat ? "🎥 الكاميرا بتلف مع الدور" : "🎥 الكاميرا ثابتة — لفها بصباعك");
+  if (followSeat && G) aimCamera(G.players[G.turn].c);
+};
+controls.addEventListener("start", () => { camGoal = null; });
+
+function resize() {
+  const w = innerWidth, h = innerHeight;
+  renderer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix();
+  if (G && followSeat) aimCamera(G.players[G.turn].c);
+}
+addEventListener("resize", resize); resize();
+camera.position.set(0, 20, 18); camera.lookAt(0, 0, 0);
+
+// ===================== لمس =====================
+const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
+let downAt = null;
+renderer.domElement.addEventListener("pointerdown", e => { downAt = [e.clientX, e.clientY]; });
+renderer.domElement.addEventListener("pointerup", e => {
+  if (!downAt || Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 8 || !G) return;
+  ptr.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
+  ray.setFromCamera(ptr, camera);
+  const pl = G.players[G.turn];
+  if (ray.intersectObject(dice, false).length && !pl.bot) return roll();
+  if (G.phase !== "move" || pl.bot) return;
+  const ms = movable();
+  const hits = ray.intersectObjects(pl.meshes, true);
+  if (hits.length) {
+    let o = hits[0].object; while (o.parent && !pl.meshes.includes(o)) o = o.parent;
+    const i = pl.meshes.indexOf(o);
+    if (ms.includes(i)) moveToken(i); else toast("القطعة دي مش هتتحرك بالرقم ده");
+    return;
+  }
+  // لو داس جنب قطعة متاحة
+  let best = -1, bd = 1.2;
+  const hp = ray.intersectObject(base)[0];
+  if (hp) ms.forEach(i => { const d = pl.meshes[i].position.distanceTo(hp.point); if (d < bd) { bd = d; best = i; } });
+  if (best >= 0) moveToken(best);
+});
+rollBtn.onclick = roll;
+addEventListener("keydown", e => { if (e.code === "Space" && G && !G.players[G.turn].bot) { e.preventDefault(); roll(); } });
+
+// ===================== اللوب =====================
+let lastTurnC = -1;
+renderer.setAnimationLoop(t => {
+  if (G) {
+    G.players.forEach(pl => pl.meshes.forEach(m => {
+      if (m.userData.anim) m.userData.anim(t);
+      else if (m.userData.target) m.position.lerp(m.userData.target, .18);
+      const s = m.userData.scale || 1; m.scale.lerp(new THREE.Vector3(s, s, s), .2);
+      const r = m.userData.ring; if (r.visible) { const k = 1 + Math.sin(t / 160) * .12; r.scale.set(k, k, k); m.position.y = (m.userData.target?.y || 0) + Math.abs(Math.sin(t / 220)) * .25; }
+    }));
+    const c = G.players[G.turn].c;
+    if (followSeat && c !== lastTurnC) { lastTurnC = c; aimCamera(c); }
+  }
+  if (dice.userData.anim) dice.userData.anim(t); else dice.rotation.y += .004;
+  if (camGoal) { camera.position.lerp(camGoal, .04); if (camera.position.distanceTo(camGoal) < .05) camGoal = null; }
+  controls.update();
+  renderer.render(scene, camera);
+});
+
+// ===================== شاشة البداية =====================
+let count = +(localStorage.getItem("ludo_count") || 4);
+let saved = JSON.parse(localStorage.getItem("ludo_slots") || "null") || COLORS.map((c, i) => ({ name: i ? "الكمبيوتر " + i : "أنا", bot: i > 0 }));
+const slotsEl = document.getElementById("slots");
+function renderSetup() {
+  document.querySelectorAll("#countSeg button").forEach(b => b.classList.toggle("on", +b.dataset.n === count));
+  slotsEl.innerHTML = SEATS[count].map(c => `<div class="slot"><span class="dot" style="background:${COLORS[c].css}"></span>
+    <input data-c="${c}" maxlength="14" value="${(saved[c].name || COLORS[c].name).replace(/"/g, "")}" />
+    <button data-c="${c}" class="${saved[c].bot ? "bot" : "human"}">${saved[c].bot ? "🤖 كمبيوتر" : "🙋 لاعب"}</button></div>`).join("");
+  slotsEl.querySelectorAll("button").forEach(b => b.onclick = () => { readNames(); saved[b.dataset.c].bot = !saved[b.dataset.c].bot; renderSetup(); });
+}
+function readNames() { slotsEl.querySelectorAll("input").forEach(i => saved[i.dataset.c].name = i.value.trim() || COLORS[i.dataset.c].name); }
+document.querySelectorAll("#countSeg button").forEach(b => b.onclick = () => { readNames(); count = +b.dataset.n; renderSetup(); });
+renderSetup();
+document.getElementById("startBtn").onclick = () => {
+  readNames();
+  localStorage.setItem("ludo_count", count); localStorage.setItem("ludo_slots", JSON.stringify(saved));
+  document.getElementById("setup").classList.add("hidden");
+  newGame(SEATS[count].map(c => ({ c, name: saved[c].name, bot: saved[c].bot })));
+};
+const openSetup = () => { document.getElementById("winBox").classList.add("hidden"); document.getElementById("setup").classList.remove("hidden"); };
+document.getElementById("newBtn").onclick = openSetup;
+document.getElementById("againBtn").onclick = openSetup;
+</script>
+</body>
+</html>
