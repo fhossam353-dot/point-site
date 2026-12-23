@@ -42,6 +42,13 @@
   @keyframes pop { from { transform: translateX(-50%) scale(.7); opacity: 0; } }
   .win-list { text-align: right; margin: 12px 0; font-size: 1.1rem; font-weight: 800; }
   .win-list div { padding: 6px 10px; border-radius: 12px; background: rgba(255,255,255,.07); margin-bottom: 6px; }
+  .online-btn { width: 100%; margin-top: 8px; border: 2px solid #38bdf8; border-radius: 18px; padding: 10px; font-size: 1.15rem; font-weight: 900; cursor: pointer; color: #fff; background: rgba(56,189,248,.15); }
+  .field { width: 100%; border-radius: 12px; border: 2px solid rgba(255,255,255,.15); background: rgba(255,255,255,.08); color: #fff; padding: 10px 12px; font-weight: 800; font-size: 1.05rem; margin-bottom: 10px; text-align: center; }
+  .row { display: flex; gap: 8px; }
+  .row .field { margin: 0; }
+  .code-big { font-size: 2.4rem; font-weight: 900; letter-spacing: 6px; direction: ltr; background: rgba(255,255,255,.08); border-radius: 16px; padding: 4px; margin: 6px 0 10px; }
+  .small { font-size: .85rem; color: #94a3b8; margin-top: 8px; }
+  .link { background: none; border: 0; color: #94a3b8; font-weight: 800; cursor: pointer; margin-top: 10px; text-decoration: underline; }
 </style>
 <script type="importmap">
 { "imports": {
@@ -64,7 +71,7 @@
 <div class="players" id="players"></div>
 <div class="bottom">
   <div class="msg" id="msg">...</div>
-  <button id="rollBtn">🎲 ارمي الزهر</button>
+  <button id="rollBtn" disabled>🎲 ارمي الزهر</button>
 </div>
 
 <div class="overlay" id="setup">
@@ -76,6 +83,7 @@
     </div>
     <div id="slots"></div>
     <button class="start" id="startBtn">يلا نلعب!</button>
+    <button class="online-btn" id="goOnline">🌐 العب أونلاين مع صحابك</button>
     <div class="rules">
       • لازم <b>6</b> عشان تطلّع قطعة من البيت.<br>
       • الـ 6 بتديك رمية زيادة، وتلات 6 ورا بعض بيضيعوا الدور.<br>
@@ -83,6 +91,37 @@
       • المربعات اللي عليها ⭐ ومربعات البداية أمان، محدش بيتاكل فيها.<br>
       • وصّل الـ 4 قطع للنص بالظبط عشان تكسب.
     </div>
+  </div>
+</div>
+
+<div class="overlay hidden" id="onlineBox">
+  <div class="card">
+    <h1>🌐 لودو أونلاين</h1>
+    <p>كل واحد يلعب من موبايله</p>
+    <input class="field" id="onName" maxlength="14" placeholder="اكتب اسمك" />
+    <div class="seg" id="onCount">
+      <button data-n="2">2 لاعبين</button><button data-n="3">3</button><button data-n="4" class="on">4</button>
+    </div>
+    <button class="start" id="createRoom">➕ اعمل غرفة جديدة</button>
+    <div class="small">أو ادخل غرفة صاحبك بالكود</div>
+    <div class="row" style="margin-top:8px">
+      <input class="field" id="joinCode" maxlength="6" placeholder="الكود" style="direction:ltr;text-transform:uppercase" />
+      <button class="btn" id="joinRoom" style="background:#22c55e;color:#052e16;min-width:90px">دخول</button>
+    </div>
+    <button class="link" id="backLocal">↩ رجوع للعب على نفس الجهاز</button>
+  </div>
+</div>
+
+<div class="overlay hidden" id="lobbyBox">
+  <div class="card">
+    <h1>🎲 الغرفة</h1>
+    <p>ابعت الكود أو اللينك لصحابك</p>
+    <div class="code-big" id="lobbyCode"></div>
+    <button class="btn" id="shareBtn" style="width:100%;margin-bottom:12px">🔗 انسخ لينك الدعوة</button>
+    <div id="lobbySeats"></div>
+    <button class="start" id="lobbyStart">ابدأ اللعبة</button>
+    <div class="small" id="lobbyNote"></div>
+    <button class="link" id="leaveRoom">خروج من الغرفة</button>
   </div>
 </div>
 
@@ -98,6 +137,8 @@
 <script type="module">
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getDatabase, ref, set, get, update, push, onValue, onChildAdded, onDisconnect, runTransaction } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
 // ===================== إعدادات =====================
 const COLORS = [
@@ -138,7 +179,7 @@ function cellOf(c, p, i) {
 let soundOn = localStorage.getItem("ludo_sound") !== "off";
 let actx = null;
 function tone(at, f, d, type = "sine", v = .08, slide) {
-  if (!soundOn) return;
+  if (!soundOn || FAST) return;
   try {
     actx = actx || new (window.AudioContext || window.webkitAudioContext)();
     if (actx.state === "suspended") actx.resume();
@@ -163,8 +204,9 @@ const paintSound = () => soundBtn.textContent = soundOn ? "🔊" : "🔇";
 paintSound();
 soundBtn.onclick = () => { soundOn = !soundOn; localStorage.setItem("ludo_sound", soundOn ? "on" : "off"); paintSound(); };
 
-function toast(m) { const t = document.createElement("div"); t.className = "toast"; t.textContent = m; document.body.appendChild(t); setTimeout(() => t.remove(), 1600); }
-const sleep = ms => new Promise(r => setTimeout(r, ms));
+let FAST = false; // بيتفعل وقت إعادة تشغيل حركات أونلاين قديمة
+function toast(m) { if (FAST) return; const t = document.createElement("div"); t.className = "toast"; t.textContent = m; document.body.appendChild(t); setTimeout(() => t.remove(), 1600); }
+const sleep = ms => FAST ? Promise.resolve() : new Promise(r => setTimeout(r, ms));
 
 // ===================== المشهد =====================
 const host = document.getElementById("scene");
@@ -306,11 +348,11 @@ const msgEl = document.getElementById("msg");
 const rollBtn = document.getElementById("rollBtn");
 function renderHud() {
   playersEl.innerHTML = G.players.map((pl, i) => `<div class="pl ${i === G.turn && !G.over ? "active" : ""} ${pl.rank ? "out" : ""}">
-    <span class="dot" style="background:${COLORS[pl.c].css}"></span>${pl.bot ? "🤖 " : ""}${pl.name.replace(/[<>&]/g, "")}
+    <span class="dot" style="background:${COLORS[pl.c].css}"></span>${pl.bot ? "🤖 " : ""}${ON && pl.owner === PID ? "⭐ " : ""}${pl.name.replace(/[<>&]/g, "")}
     <span style="opacity:.8">${pl.rank ? "🏅" + pl.rank : pl.tokens.filter(p => p === FINISH).length + "/4"}</span></div>`).join("");
   const cur = G.players[G.turn];
   rollBtn.style.background = `linear-gradient(135deg, ${COLORS[cur.c].css}, #1e1b4b)`;
-  rollBtn.disabled = busy || G.phase !== "roll" || cur.bot || G.over;
+  rollBtn.disabled = busy || G.phase !== "roll" || !canAct() || G.over;
 }
 function say(t) { msgEl.textContent = t; }
 
@@ -326,7 +368,7 @@ function newGame(cfg) {
   layout();
   G.players.forEach(pl => pl.meshes.forEach(m => { m.position.copy(m.userData.target); m.position.y += 3 + Math.random() * 2; }));
   busy = false;
-  aimCamera(G.players[0].c);
+  aimCamera(ON ? mySeatColor() : G.players[0].c);
   startTurn();
 }
 
@@ -337,14 +379,30 @@ function absOf(c, p) { return p >= 0 && p <= 50 ? (13 * c + p) % 52 : -1; }
 function startTurn() {
   const pl = G.players[G.turn];
   G.phase = "roll"; renderHud(); sfx.turn();
-  say(pl.bot ? `🤖 ${pl.name} بيفكّر...` : `دور ${pl.name} — ارمي الزهر`);
-  if (pl.bot) setTimeout(roll, 800);
+  const mine = ON && pl.owner === PID && !pl.bot;
+  say(pl.bot ? `🤖 ${pl.name} بيفكّر...` : mine ? "دورك! ارمي الزهر 🎲" : ON ? `دور ${pl.name} — استنى...` : `دور ${pl.name} — ارمي الزهر`);
+  if (mine && !FAST && navigator.vibrate) navigator.vibrate(80);
+  if (pl.bot && !ON) setTimeout(roll, 800);
 }
 
-async function roll() {
+function canAct() {
+  if (!G) return false;
+  const pl = G.players[G.turn];
+  return ON ? (!pl.bot && pl.owner === PID) : !pl.bot;
+}
+function roll() {
+  if (!G || busy || G.phase !== "roll" || G.over) return;
+  const v = 1 + Math.floor(Math.random() * 6);
+  if (ON) { if (!canAct() || sentFor === actionCount) return; sentFor = actionCount; return sendAction({ t: "r", s: G.turn, v }); }
+  return doRoll(v);
+}
+function pick(i) {
+  if (ON) { if (!canAct() || sentFor === actionCount) return; sentFor = actionCount; return sendAction({ t: "m", s: G.turn, i }); }
+  return moveToken(i);
+}
+async function doRoll(v) {
   if (busy || G.phase !== "roll" || G.over) return;
   busy = true; renderHud();
-  const v = 1 + Math.floor(Math.random() * 6);
   await animateDice(v);
   G.dice = v;
   const pl = G.players[G.turn];
@@ -354,7 +412,9 @@ async function roll() {
   if (!ms.length) { say(`طلع ${v} — مفيش حركة متاحة`); await sleep(1000); busy = false; return v === 6 ? startTurn() : nextTurn(); }
   G.phase = "move"; busy = false;
   if (ms.length === 1 || new Set(ms.map(i => pl.tokens[i])).size === 1) { await sleep(pl.bot ? 450 : 350); return moveToken(ms[0]); }
-  if (pl.bot) { await sleep(600); return moveToken(botPick(ms)); }
+  if (pl.bot && !ON) { await sleep(600); return moveToken(botPick(ms)); }
+  if (pl.bot) { say(`🤖 طلع ${v}...`); renderHud(); return; }
+  if (ON && pl.owner !== PID) { say(`${pl.name} طلّع ${v} وبيختار...`); renderHud(); return; }
   say(`طلع ${v} — اختار قطعة تحركها`);
   highlight(ms); renderHud();
 }
@@ -433,6 +493,7 @@ function endGame() {
 // ===================== حركات =====================
 function hop(m, to, height) {
   return new Promise(res => {
+    if (FAST) { m.position.copy(to); m.userData.target = to.clone(); return res(); }
     const from = m.position.clone(), t0 = performance.now(), dur = height > 1 ? 420 : 230;
     m.userData.anim = t => {
       const k = Math.min(1, (t - t0) / dur), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
@@ -444,6 +505,7 @@ function hop(m, to, height) {
 function animateDice(v) {
   sfx.dice();
   return new Promise(res => {
+    if (FAST) { const [a, b] = UP_ROT[v]; dice.rotation.set(a, 0, b); dice.position.y = 1.2; return res(); }
     const t0 = performance.now(), dur = 900;
     const start = dice.rotation.clone();
     const [tx, tz] = UP_ROT[v];
@@ -472,14 +534,14 @@ function aimCamera(c) {
 document.getElementById("viewBtn").onclick = () => {
   followSeat = !followSeat;
   toast(followSeat ? "🎥 الكاميرا بتلف مع الدور" : "🎥 الكاميرا ثابتة — لفها بصباعك");
-  if (followSeat && G) aimCamera(G.players[G.turn].c);
+  if (followSeat && G) aimCamera(ON ? mySeatColor() : G.players[G.turn].c);
 };
 controls.addEventListener("start", () => { camGoal = null; });
 
 function resize() {
   const w = innerWidth, h = innerHeight;
   renderer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix();
-  if (G && followSeat) aimCamera(G.players[G.turn].c);
+  if (G && followSeat) aimCamera(ON ? mySeatColor() : G.players[G.turn].c);
 }
 addEventListener("resize", resize); resize();
 camera.position.set(0, 20, 18); camera.lookAt(0, 0, 0);
@@ -493,24 +555,24 @@ renderer.domElement.addEventListener("pointerup", e => {
   ptr.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
   ray.setFromCamera(ptr, camera);
   const pl = G.players[G.turn];
-  if (ray.intersectObject(dice, false).length && !pl.bot) return roll();
-  if (G.phase !== "move" || pl.bot) return;
+  if (ray.intersectObject(dice, false).length && canAct()) return roll();
+  if (G.phase !== "move" || !canAct()) return;
   const ms = movable();
   const hits = ray.intersectObjects(pl.meshes, true);
   if (hits.length) {
     let o = hits[0].object; while (o.parent && !pl.meshes.includes(o)) o = o.parent;
     const i = pl.meshes.indexOf(o);
-    if (ms.includes(i)) moveToken(i); else toast("القطعة دي مش هتتحرك بالرقم ده");
+    if (ms.includes(i)) pick(i); else toast("القطعة دي مش هتتحرك بالرقم ده");
     return;
   }
   // لو داس جنب قطعة متاحة
   let best = -1, bd = 1.2;
   const hp = ray.intersectObject(base)[0];
   if (hp) ms.forEach(i => { const d = pl.meshes[i].position.distanceTo(hp.point); if (d < bd) { bd = d; best = i; } });
-  if (best >= 0) moveToken(best);
+  if (best >= 0) pick(best);
 });
 rollBtn.onclick = roll;
-addEventListener("keydown", e => { if (e.code === "Space" && G && !G.players[G.turn].bot) { e.preventDefault(); roll(); } });
+addEventListener("keydown", e => { if (e.code === "Space" && G && canAct()) { e.preventDefault(); roll(); } });
 
 // ===================== اللوب =====================
 let lastTurnC = -1;
@@ -522,7 +584,7 @@ renderer.setAnimationLoop(t => {
       const s = m.userData.scale || 1; m.scale.lerp(new THREE.Vector3(s, s, s), .2);
       const r = m.userData.ring; if (r.visible) { const k = 1 + Math.sin(t / 160) * .12; r.scale.set(k, k, k); m.position.y = (m.userData.target?.y || 0) + Math.abs(Math.sin(t / 220)) * .25; }
     }));
-    const c = G.players[G.turn].c;
+    const c = ON ? mySeatColor() : G.players[G.turn].c;
     if (followSeat && c !== lastTurnC) { lastTurnC = c; aimCamera(c); }
   }
   if (dice.userData.anim) dice.userData.anim(t); else dice.rotation.y += .004;
@@ -552,8 +614,197 @@ document.getElementById("startBtn").onclick = () => {
   newGame(SEATS[count].map(c => ({ c, name: saved[c].name, bot: saved[c].bot })));
 };
 const openSetup = () => { document.getElementById("winBox").classList.add("hidden"); document.getElementById("setup").classList.remove("hidden"); };
-document.getElementById("newBtn").onclick = openSetup;
-document.getElementById("againBtn").onclick = openSetup;
+document.getElementById("newBtn").onclick = () => { if (ON) { if (confirm("تخرج من الغرفة الأونلاين؟")) leaveRoom(); } else openSetup(); };
+document.getElementById("againBtn").onclick = () => {
+  if (!ON) return openSetup();
+  if (room.meta && room.meta.host === PID) update(ref(db, ROOT()), { [`actions/${room.meta.round}`]: null, "meta/round": (room.meta.round || 0) + 1, "meta/t": Date.now() });
+  else toast("صاحب الغرفة هو اللي يبدأ جولة جديدة");
+};
+
+// ===================== أونلاين =====================
+const fbApp = initializeApp({
+  apiKey: "AIzaSyDtNPRK7WpYzPthSYyefpLg6XkXWvVYokA",
+  authDomain: "otobis-complete.firebaseapp.com",
+  databaseURL: "https://otobis-complete-default-rtdb.firebaseio.com",
+  projectId: "otobis-complete",
+  storageBucket: "otobis-complete.firebasestorage.app",
+  messagingSenderId: "949424601746",
+  appId: "1:949424601746:web:388075bd5eb6f27ff3444b"
+}, "ludo");
+const db = getDatabase(fbApp);
+const PID = localStorage.getItem("ludo_pid") || (() => { const p = "p" + Math.random().toString(36).slice(2, 10); localStorage.setItem("ludo_pid", p); return p; })();
+const $ = id => document.getElementById(id);
+let ON = false, code = "", room = { meta: null, seats: {}, online: {} };
+let actionCount = 0, sentFor = -1, queue = [], running = false, seenKeys = new Set(), actUnsub = null, subs = [];
+let loadedRound = -1, botTimer = null, offlineSince = {};
+const ROOT = () => `rooms/LD${code}`;
+const touch = () => set(ref(db, `roomIndex/LD${code}`), Date.now()).catch(() => {});
+const esc = t => String(t || "").replace(/[<>&"]/g, "");
+function mySeatColor() { const me = G && G.players.find(p => p.owner === PID); return me ? me.c : 0; }
+
+const show = id => ["setup", "onlineBox", "lobbyBox", "winBox"].forEach(x => $(x).classList.toggle("hidden", x !== id));
+$("goOnline").onclick = () => { show("onlineBox"); };
+$("backLocal").onclick = () => { show("setup"); };
+$("onName").value = localStorage.getItem("ludo_online_name") || "";
+let onCount = 4;
+document.querySelectorAll("#onCount button").forEach(b => b.onclick = () => { onCount = +b.dataset.n; document.querySelectorAll("#onCount button").forEach(x => x.classList.toggle("on", x === b)); });
+const myName = () => { const n = $("onName").value.trim().slice(0, 14); if (n) localStorage.setItem("ludo_online_name", n); return n; };
+
+$("createRoom").onclick = async () => {
+  const name = myName(); if (!name) return toast("اكتب اسمك الأول");
+  $("createRoom").disabled = true;
+  try {
+    let c = "";
+    for (let k = 0; k < 6; k++) { c = String(1000 + Math.floor(Math.random() * 9000)); if (!(await get(ref(db, `rooms/LD${c}/meta`))).exists()) break; }
+    code = c;
+    const seats = {}; seats[SEATS[onCount][0]] = { pid: PID, name };
+    await set(ref(db, ROOT()), { meta: { count: onCount, host: PID, status: "lobby", round: 0, t: Date.now() }, seats });
+    touch(); enterRoom();
+  } catch (e) { console.error(e); toast("مقدرتش أعمل غرفة، جرّب تاني"); }
+  $("createRoom").disabled = false;
+};
+$("joinRoom").onclick = () => joinRoom($("joinCode").value.trim().toUpperCase());
+
+async function joinRoom(c) {
+  const name = myName(); if (!name) { show("onlineBox"); $("joinCode").value = c; return toast("اكتب اسمك الأول"); }
+  if (!/^\d{4}$/.test(c)) return toast("الكود 4 أرقام");
+  const metaSnap = await get(ref(db, `rooms/LD${c}/meta`));
+  if (!metaSnap.exists()) return toast("الغرفة دي مش موجودة");
+  const meta = metaSnap.val(); code = c;
+  if (meta.status === "playing") {
+    if ((meta.cfg || []).some(p => p.owner === PID)) return enterRoom();
+    return toast("اللعبة بدأت خلاص في الغرفة دي");
+  }
+  let ok = false;
+  await runTransaction(ref(db, `${ROOT()}/seats`), seats => {
+    seats = seats || {}; ok = false;
+    const mine = Object.keys(seats).find(k => seats[k] && seats[k].pid === PID);
+    if (mine) { seats[mine].name = name; ok = true; return seats; }
+    const free = SEATS[meta.count].find(k => !seats[k]);
+    if (free === undefined) return;
+    seats[free] = { pid: PID, name }; ok = true; return seats;
+  });
+  if (!ok) return toast("الغرفة كاملة");
+  touch(); enterRoom();
+}
+
+function enterRoom() {
+  ON = true; history.replaceState(null, "", `?room=${code}`);
+  const onRef = ref(db, `${ROOT()}/online/${PID}`);
+  set(onRef, true); onDisconnect(onRef).remove();
+  subs.push(onValue(ref(db, ".info/connected"), s => { if (s.val()) { set(onRef, true); onDisconnect(onRef).remove(); } }));
+  subs.push(onValue(ref(db, `${ROOT()}/meta`), s => { room.meta = s.val(); onRoom(); }));
+  subs.push(onValue(ref(db, `${ROOT()}/seats`), s => { room.seats = s.val() || {}; onRoom(); }));
+  subs.push(onValue(ref(db, `${ROOT()}/online`), s => { room.online = s.val() || {}; onRoom(); }));
+  $("lobbyCode").textContent = code;
+  show("lobbyBox");
+}
+function leaveRoom() {
+  subs.forEach(u => u()); subs = []; if (actUnsub) actUnsub();
+  const s = Object.keys(room.seats).find(k => room.seats[k]?.pid === PID);
+  const upd = { [`online/${PID}`]: null };
+  if (room.meta?.status === "lobby" && s !== undefined) upd[`seats/${s}`] = null;
+  update(ref(db, ROOT()), upd).finally(() => { location.href = "ludo.html"; });
+}
+$("leaveRoom").onclick = leaveRoom;
+$("shareBtn").onclick = async () => {
+  const url = location.origin + location.pathname + "?room=" + code;
+  try { if (navigator.share) await navigator.share({ title: "تعالى نلعب لودو", text: `ادخل غرفة اللودو ${code}`, url }); else { await navigator.clipboard.writeText(url); toast("اتنسخ اللينك ✅"); } } catch (e) {}
+};
+
+function onRoom() {
+  const m = room.meta; if (!m) return;
+  if (m.status === "lobby") return renderLobby();
+  if (m.status === "playing" && m.cfg && loadedRound !== m.round) startOnline();
+  if (G) renderHud();
+}
+function renderLobby() {
+  const m = room.meta, isHost = m.host === PID;
+  $("lobbySeats").innerHTML = SEATS[m.count].map(c => {
+    const s = room.seats[c];
+    const on = s && room.online[s.pid];
+    return `<div class="slot"><span class="dot" style="background:${COLORS[c].css}"></span>
+      <div class="field" style="margin:0;text-align:right;flex:1">${s ? esc(s.name) + (s.pid === PID ? " (أنت)" : "") + (on ? "" : " 💤") : "<span style='opacity:.5'>مستني حد... (أو 🤖 كمبيوتر)</span>"}</div></div>`;
+  }).join("");
+  const n = Object.keys(room.seats).length;
+  $("lobbyStart").classList.toggle("hidden", !isHost);
+  $("lobbyStart").disabled = n < 2 && m.count === 2 && false;
+  $("lobbyNote").textContent = isHost ? (n < m.count ? "لو بدأت دلوقتي، الأماكن الفاضية هيلعبها الكمبيوتر" : "الكل جاهز!") : "مستنيين صاحب الغرفة يبدأ...";
+}
+$("lobbyStart").onclick = async () => {
+  const m = room.meta;
+  const cfg = SEATS[m.count].map((c, k) => {
+    const s = room.seats[c];
+    return s ? { c, name: s.name, bot: false, owner: s.pid } : { c, name: "الكمبيوتر " + (k + 1), bot: true, owner: "" };
+  });
+  await update(ref(db, `${ROOT()}/meta`), { status: "playing", cfg, round: 0, t: Date.now() });
+  touch();
+};
+
+async function startOnline() {
+  const m = room.meta; loadedRound = m.round;
+  if (actUnsub) { actUnsub(); actUnsub = null; }
+  queue = []; seenKeys = new Set(); actionCount = 0; sentFor = -1; offlineSince = {};
+  show(null);
+  followSeat = true;
+  while (running) await sleep(50);
+  newGame(m.cfg.map(p => ({ ...p })));
+  const r = m.round, aRef = ref(db, `${ROOT()}/actions/${r}`);
+  const snap = await get(aRef);
+  if (loadedRound !== r) return;
+  const old = [];
+  snap.forEach(ch => { seenKeys.add(ch.key); old.push(ch.val()); });
+  if (old.length) { FAST = true; for (const a of old) await applyAction(a); FAST = false; layout(); renderHud(); }
+  actUnsub = onChildAdded(aRef, ch => { if (loadedRound !== r || seenKeys.has(ch.key)) return; seenKeys.add(ch.key); queue.push(ch.val()); pump(); });
+  afterIdle();
+}
+function sendAction(a) { touch(); return push(ref(db, `${ROOT()}/actions/${room.meta.round}`), a); }
+async function pump() {
+  if (running) return; running = true;
+  while (queue.length) { await applyAction(queue.shift()); }
+  running = false; afterIdle();
+}
+async function applyAction(a) {
+  try {
+    if (!G || G.over) return;
+    if (a.t === "b") { const p = G.players[a.s]; if (p) { p.bot = true; toast(`🤖 الكمبيوتر هيلعب مكان ${p.name}`); renderHud(); } }
+    else if (a.t === "r" && G.phase === "roll" && G.turn === a.s && !busy) await doRoll(a.v);
+    else if (a.t === "m" && G.phase === "move" && G.turn === a.s && !busy && movable().includes(a.i)) await moveToken(a.i);
+  } catch (e) { console.error(e); busy = false; }
+  actionCount++;
+}
+// اللاعب اللي بيتحكم في الكمبيوتر: أول لاعب أونلاين في الترتيب
+function controller() {
+  if (!G) return null;
+  const h = G.players.find(p => !p.bot && p.owner && room.online[p.owner]);
+  return h ? h.owner : null;
+}
+function afterIdle() {
+  clearTimeout(botTimer);
+  if (!ON || !G || G.over || running || busy || controller() !== PID) return;
+  const pl = G.players[G.turn], at = actionCount;
+  if (!pl.bot) return;
+  botTimer = setTimeout(() => {
+    if (at !== actionCount || running || busy || !G.players[G.turn].bot || sentFor === at) return;
+    sentFor = at;
+    if (G.phase === "roll") sendAction({ t: "r", s: G.turn, v: 1 + Math.floor(Math.random() * 6) });
+    else if (G.phase === "move") sendAction({ t: "m", s: G.turn, i: botPick(movable()) });
+  }, G.phase === "roll" ? 800 : 600);
+}
+// لو لاعب فصل أكتر من 20 ثانية في دوره، الكمبيوتر يكمل مكانه
+setInterval(() => {
+  if (!ON || !G || G.over) return;
+  if (!running && !busy) afterIdle();
+  if (controller() !== PID) return;
+  const pl = G.players[G.turn];
+  if (pl.bot || room.online[pl.owner]) { delete offlineSince[G.turn]; return; }
+  offlineSince[G.turn] = offlineSince[G.turn] || Date.now();
+  if (Date.now() - offlineSince[G.turn] > 20000 && sentFor !== actionCount) { sentFor = actionCount; sendAction({ t: "b", s: G.turn }); }
+}, 2000);
+
+const urlRoom = new URLSearchParams(location.search).get("room");
+if (urlRoom) { $("joinCode").value = urlRoom; if (myName()) joinRoom(urlRoom); else show("onlineBox"); }
+
 </script>
 </body>
 </html>
