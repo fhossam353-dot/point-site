@@ -8,7 +8,19 @@
 <style>
   * { box-sizing: border-box; font-family: 'Cairo', sans-serif; -webkit-tap-highlight-color: transparent; }
   html, body { margin: 0; height: 100%; overflow: hidden; background: radial-gradient(circle at 30% 20%, #312e81, #0f172a 70%); color: #fff; }
-  #scene { position: fixed; inset: 0; }
+  #boardWrap { position: fixed; left: 50%; transform: translateX(-50%); touch-action: manipulation; font-size: var(--cell, 24px); }
+  #boardRot { position: absolute; inset: 0; border-radius: 3%; background: #0f172a; padding: 1.6%; box-shadow: 0 18px 50px rgba(0,0,0,.55), 0 0 0 3px rgba(255,255,255,.12); }
+  #board { width: 100%; height: 100%; display: block; border-radius: 2.4%; shape-rendering: geometricPrecision; }
+  #pawns { position: absolute; inset: 1.6%; }
+  .pawn { position: absolute; width: 0; height: 0; cursor: pointer; }
+  .pawn .pin { position: absolute; width: .74em; height: 1em; left: -.37em; top: -.84em; filter: drop-shadow(0 .05em .05em rgba(0,0,0,.35)); }
+  .pawn .shadow { position: absolute; left: 0; top: .1em; width: .62em; height: .26em; border-radius: 50%; background: rgba(0,0,0,.55); filter: blur(.04em); transform: translate(-50%,-50%); }
+  .pawn .ring { position: absolute; left: -.5em; top: -.5em; width: 1em; height: 1em; border-radius: 50%; border: .08em solid #fff; box-shadow: 0 0 .25em var(--rc), inset 0 0 .2em var(--rc); animation: pulse .8s ease-in-out infinite alternate; }
+  @keyframes pulse { from { transform: scale(.8); opacity: .7; } to { transform: scale(1.12); opacity: 1; } }
+  .play-row { display: flex; align-items: center; gap: 14px; pointer-events: auto; }
+  #diceBox { width: 92px; height: 92px; border-radius: 24px; cursor: pointer; background: radial-gradient(circle at 50% 60%, rgba(255,255,255,.16), rgba(15,23,42,.75)); box-shadow: 0 0 0 3px var(--glow, #fff), 0 0 24px var(--glow, transparent); transition: box-shadow .3s; }
+  #diceBox canvas { width: 100% !important; height: 100% !important; display: block; }
+  #diceBox.wait { box-shadow: 0 0 0 2px rgba(255,255,255,.18); }
   .hidden { display: none !important; }
   .topbar { position: fixed; top: 0; left: 0; right: 0; display: flex; gap: 8px; align-items: center; justify-content: space-between; padding: 10px 12px; z-index: 5; pointer-events: none; }
   .topbar > * { pointer-events: auto; }
@@ -58,12 +70,12 @@
 </script>
 </head>
 <body>
-<div id="scene"></div>
+<div id="boardWrap"><div id="boardRot"><svg id="board" viewBox="0 0 15 15" xmlns="http://www.w3.org/2000/svg"></svg><div id="pawns"></div></div></div>
 
 <div class="topbar">
   <a class="btn" href="index.html">⬅ الألعاب</a>
   <div style="display:flex;gap:8px">
-    <button class="btn" id="viewBtn">🎥 زاوية</button>
+    <button class="btn" id="viewBtn">🔄 لف</button>
     <button class="btn" id="soundBtn">🔊</button>
     <button class="btn" id="newBtn">🔄 جديدة</button>
   </div>
@@ -71,7 +83,7 @@
 <div class="players" id="players"></div>
 <div class="bottom">
   <div class="msg" id="msg">...</div>
-  <button id="rollBtn" disabled>🎲 ارمي الزهر</button>
+  <div class="play-row"><div id="diceBox" class="wait"></div><button id="rollBtn" disabled>🎲 ارمي</button></div>
 </div>
 
 <div class="overlay" id="setup">
@@ -136,7 +148,7 @@
 
 <script type="module">
 import * as THREE from "three";
-import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getDatabase, ref, set, get, update, push, onValue, onChildAdded, onDisconnect, runTransaction } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
@@ -208,114 +220,117 @@ let FAST = false; // بيتفعل وقت إعادة تشغيل حركات أون
 function toast(m) { if (FAST) return; const t = document.createElement("div"); t.className = "toast"; t.textContent = m; document.body.appendChild(t); setTimeout(() => t.remove(), 1600); }
 const sleep = ms => FAST ? Promise.resolve() : new Promise(r => setTimeout(r, ms));
 
-// ===================== المشهد =====================
-const host = document.getElementById("scene");
-const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-host.appendChild(renderer.domElement);
-const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(50, 1, .1, 300);
-const controls = new OrbitControls(camera, renderer.domElement);
-controls.enableDamping = true; controls.enablePan = false;
-controls.minDistance = 12; controls.maxDistance = 90; controls.maxPolarAngle = Math.PI * .44;
-
-scene.add(new THREE.HemisphereLight(0xffffff, 0x334155, 1.1));
-const sun = new THREE.DirectionalLight(0xffffff, 1.6);
-sun.position.set(6, 18, 8); sun.castShadow = true;
-sun.shadow.mapSize.set(2048, 2048);
-Object.assign(sun.shadow.camera, { left: -12, right: 12, top: 12, bottom: -12 });
-scene.add(sun);
-
-const mat = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: .55, metalness: .05, ...o });
-const board = new THREE.Group(); scene.add(board);
-
-// الخشب تحت اللوحة
-const frame = new THREE.Mesh(new THREE.BoxGeometry(16.4, .8, 16.4), mat(0x7c4a1e, { roughness: .8 }));
-frame.position.y = -.45; frame.receiveShadow = true; frame.castShadow = true; board.add(frame);
-const base = new THREE.Mesh(new THREE.BoxGeometry(15.2, .1, 15.2), mat(0xf8fafc));
-base.position.y = -.02; base.receiveShadow = true; board.add(base);
-
-function tile(x, y, color, h = .08) {
-  const m = new THREE.Mesh(new THREE.BoxGeometry(.92, h, .92), mat(color));
-  m.position.copy(W([x, y])); m.position.y = h / 2; m.receiveShadow = true; board.add(m); return m;
+// ===================== اللوحة (2D) =====================
+const boardWrap = document.getElementById("boardWrap");
+const boardEl = document.getElementById("board");
+const pawnLayer = document.getElementById("pawns");
+const SVGNS = "http://www.w3.org/2000/svg";
+function starPts(cx, cy, R, r) {
+  const p = [];
+  for (let k = 0; k < 10; k++) { const rr = k % 2 ? r : R, a = k * Math.PI / 5 - Math.PI / 2; p.push((cx + Math.cos(a) * rr).toFixed(3) + "," + (cy + Math.sin(a) * rr).toFixed(3)); }
+  return p.join(" ");
 }
-function starMesh(x, y) {
-  const s = new THREE.Shape();
-  for (let k = 0; k < 10; k++) { const r = k % 2 ? .14 : .34, a = k * Math.PI / 5 - Math.PI / 2; k ? s.lineTo(Math.cos(a) * r, Math.sin(a) * r) : s.moveTo(Math.cos(a) * r, Math.sin(a) * r); }
-  const m = new THREE.Mesh(new THREE.ExtrudeGeometry(s, { depth: .03, bevelEnabled: false }), mat(0x94a3b8));
-  m.rotation.x = -Math.PI / 2; m.position.copy(W([x, y])); m.position.y = .085; board.add(m);
-}
-TRACK.forEach(([x, y], i) => {
-  const c = i % 13 === 0 ? COLORS[i / 13].hex : 0xffffff;
-  tile(x, y, c);
-  if (i % 13 === 8) starMesh(x, y);
-});
-COLORS.forEach((col, c) => {
-  for (let k = 1; k <= 5; k++) { const [x, y] = rotN([k, 7], c); tile(x, y, col.hex); }
-  const [ex, ey] = rotN([0, 7], c); tile(ex, ey, 0xffffff);
-  // البيت
-  const [cx, cy] = rotN([2.5, 2.5], c);
-  const yard = new THREE.Mesh(new THREE.BoxGeometry(5.7, .14, 5.7), mat(col.hex));
-  yard.position.copy(W([cx, cy])); yard.position.y = .07; yard.receiveShadow = true; board.add(yard);
-  const inner = new THREE.Mesh(new THREE.BoxGeometry(4.1, .06, 4.1), mat(0xffffff));
-  inner.position.copy(W([cx, cy])); inner.position.y = .17; inner.receiveShadow = true; board.add(inner);
-  YARD.forEach(s => {
-    const [sx, sy] = rotN(s, c);
-    const ring = new THREE.Mesh(new THREE.CylinderGeometry(.62, .62, .05, 32), mat(col.hex));
-    ring.position.copy(W([sx, sy])); ring.position.y = .21; ring.receiveShadow = true; board.add(ring);
+(function drawBoard() {
+  let s = `<defs>
+    <filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy=".06" stdDeviation=".06" flood-opacity=".25"/></filter>
+    ${COLORS.map((c, i) => `<linearGradient id="yg${i}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c.css}"/><stop offset="1" stop-color="#${c.dark.toString(16).padStart(6, "0")}"/></linearGradient>`).join("")}
+  </defs>
+  <rect x="0" y="0" width="15" height="15" rx=".35" fill="#ffffff"/>`;
+  const Q = TRACK.slice(0, 13);
+  COLORS.forEach((col, c) => {
+    const dark = "#" + col.dark.toString(16).padStart(6, "0");
+    let g = `<g transform="rotate(${c * 90} 7.5 7.5)">`;
+    // البيت
+    g += `<rect x=".08" y=".08" width="5.84" height="5.84" rx=".45" fill="url(#yg${c})"/>`;
+    g += `<rect x=".85" y=".85" width="4.3" height="4.3" rx=".55" fill="#fff" filter="url(#soft)"/>`;
+    YARD.forEach(([x, y]) => {
+      g += `<circle cx="${x + .5}" cy="${y + .5}" r=".66" fill="${col.css}" opacity=".18"/>`;
+      g += `<circle cx="${x + .5}" cy="${y + .5}" r=".56" fill="#fff" stroke="${col.css}" stroke-width=".12"/>`;
+    });
+    // مربعات المسار
+    Q.forEach(([x, y], i) => {
+      const start = i === 0;
+      g += `<rect x="${x}" y="${y}" width="1" height="1" fill="${start ? col.css : "#fff"}" stroke="#cbd5e1" stroke-width=".035"/>`;
+      if (i === 8) g += `<polygon points="${starPts(x + .5, y + .5, .36, .15)}" fill="#cbd5e1"/>`;
+      if (start) g += `<polygon points="${starPts(x + .5, y + .5, .36, .15)}" fill="#fff" opacity=".9"/>`;
+    });
+    // الطريق للنص
+    for (let k = 1; k <= 5; k++) g += `<rect x="${k}" y="7" width="1" height="1" fill="${col.css}" stroke="${dark}" stroke-opacity=".35" stroke-width=".035"/>`;
+    g += `<rect x="0" y="7" width="1" height="1" fill="#fff" stroke="#cbd5e1" stroke-width=".035"/>`;
+    g += `<path d="M.22 7.5 H.62 M.48 7.32 L.72 7.5 L.48 7.68" stroke="${col.css}" stroke-width=".1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+    // مثلث النص
+    g += `<polygon points="6,6 6,9 7.5,7.5" fill="url(#yg${c})" stroke="#fff" stroke-width=".04"/>`;
+    g += `</g>`;
+    s += g;
   });
-  // مثلث النص
-  const tri = new THREE.Shape();
-  const pts = [[-1.5, -1.5], [-1.5, 1.5], [0, 0]].map(p => rotN([p[0] + 7, p[1] + 7], c)).map(([x, y]) => [x - 7, y - 7]);
-  tri.moveTo(pts[0][0], -pts[0][1]); tri.lineTo(pts[1][0], -pts[1][1]); tri.lineTo(pts[2][0], -pts[2][1]);
-  const tm = new THREE.Mesh(new THREE.ExtrudeGeometry(tri, { depth: .1, bevelEnabled: false }), mat(col.hex));
-  tm.rotation.x = -Math.PI / 2; tm.position.y = .0; tm.receiveShadow = true; board.add(tm);
-});
-// ترابيزة
-const table = new THREE.Mesh(new THREE.CylinderGeometry(22, 22, .5, 64), mat(0x1e293b, { roughness: .9 }));
-table.position.y = -1.1; table.receiveShadow = true; scene.add(table);
+  s += `<rect x="6" y="6" width="3" height="3" fill="none" stroke="#fff" stroke-width=".05"/>`;
+  boardEl.innerHTML = s;
+})();
 
-// ===================== الزهر =====================
+// ===================== القطع =====================
+const pinDefs = document.createElementNS(SVGNS, "svg");
+pinDefs.setAttribute("width", "0"); pinDefs.setAttribute("height", "0"); pinDefs.style.position = "absolute";
+pinDefs.innerHTML = `<defs>${COLORS.map((c, i) => `
+  <radialGradient id="pg${i}" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".25" stop-color="${c.css}"/><stop offset="1" stop-color="#${c.dark.toString(16).padStart(6, "0")}"/></radialGradient>`).join("")}</defs>`;
+document.body.appendChild(pinDefs);
+class Pawn {
+  constructor(col) {
+    const i = COLORS.indexOf(col);
+    this.position = new THREE.Vector3(); this.scale = new THREE.Vector3(1, 1, 1);
+    this.userData = { ring: { visible: false } };
+    const el = document.createElement("div"); el.className = "pawn";
+    el.innerHTML = `<div class="ring" style="--rc:${col.css}"></div><div class="shadow"></div>
+      <svg class="pin" viewBox="0 0 40 54"><path d="M20 52 C11 40 4 31 4 20 A16 16 0 1 1 36 20 C36 31 29 40 20 52 Z" fill="url(#pg${i})" stroke="#fff" stroke-width="2.6"/>
+      <path d="M20 52 C11 40 4 31 4 20 A16 16 0 1 1 36 20 C36 31 29 40 20 52 Z" fill="none" stroke="rgba(0,0,0,.35)" stroke-width=".8"/>
+      <circle cx="20" cy="19.5" r="8" fill="#fff"/><circle cx="20" cy="19.5" r="4.6" fill="${col.css}"/></svg>`;
+    this.el = el; this.pin = el.querySelector(".pin"); this.ringEl = el.querySelector(".ring"); this.shadow = el.querySelector(".shadow");
+  }
+}
+function makePawn(col) { return new Pawn(col); }
+const pawnGroup = {
+  list: [],
+  add(p) { this.list.push(p); pawnLayer.appendChild(p.el); },
+  clear() { this.list.forEach(p => p.el.remove()); this.list = []; },
+};
+
+// ===================== الزهر (3D) =====================
+const diceBox = document.getElementById("diceBox");
+const dr = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+dr.setPixelRatio(Math.min(devicePixelRatio || 1, 3));
+diceBox.appendChild(dr.domElement);
+const dscene = new THREE.Scene();
+const dcam = new THREE.PerspectiveCamera(30, 1, .1, 50);
+dcam.position.set(0, 4.6, 3.3); dcam.lookAt(0, .45, 0);
+dscene.add(new THREE.HemisphereLight(0xffffff, 0x64748b, 1.4));
+const dl = new THREE.DirectionalLight(0xffffff, 1.6); dl.position.set(2, 6, 4); dscene.add(dl);
 function faceTex(n) {
-  const cv = document.createElement("canvas"); cv.width = cv.height = 128;
+  const S = 256, cv = document.createElement("canvas"); cv.width = cv.height = S;
   const g = cv.getContext("2d");
-  g.fillStyle = "#fff"; g.fillRect(0, 0, 128, 128);
-  g.fillStyle = n === 1 ? "#dc2626" : "#111827";
-  const P = { 1: [[64, 64]], 2: [[34, 34], [94, 94]], 3: [[30, 30], [64, 64], [98, 98]], 4: [[34, 34], [94, 34], [34, 94], [94, 94]],
-    5: [[30, 30], [98, 30], [64, 64], [30, 98], [98, 98]], 6: [[34, 28], [94, 28], [34, 64], [94, 64], [34, 100], [94, 100]] }[n];
-  P.forEach(([x, y]) => { g.beginPath(); g.arc(x, y, n === 1 ? 17 : 12, 0, 7); g.fill(); });
-  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t;
+  const bg = g.createRadialGradient(S * .4, S * .35, S * .1, S / 2, S / 2, S * .75);
+  bg.addColorStop(0, "#ffffff"); bg.addColorStop(1, "#e5e7eb");
+  g.fillStyle = bg; g.fillRect(0, 0, S, S);
+  const P = { 1: [[.5, .5]], 2: [[.27, .27], [.73, .73]], 3: [[.25, .25], [.5, .5], [.75, .75]], 4: [[.27, .27], [.73, .27], [.27, .73], [.73, .73]],
+    5: [[.25, .25], [.75, .25], [.5, .5], [.25, .75], [.75, .75]], 6: [[.28, .23], [.72, .23], [.28, .5], [.72, .5], [.28, .77], [.72, .77]] }[n];
+  const r = n === 1 ? S * .13 : S * .085;
+  P.forEach(([x, y]) => {
+    const px = x * S, py = y * S, gr = g.createRadialGradient(px - r * .3, py - r * .3, r * .1, px, py, r);
+    if (n === 1) { gr.addColorStop(0, "#f87171"); gr.addColorStop(1, "#b91c1c"); } else { gr.addColorStop(0, "#475569"); gr.addColorStop(1, "#0f172a"); }
+    g.fillStyle = gr; g.beginPath(); g.arc(px, py, r, 0, 7); g.fill();
+  });
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
 }
 // ترتيب الوجوه: +x -x +y -y +z -z
 const FACE_VALS = [1, 6, 2, 5, 3, 4];
-const dice = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.1, 1.1), FACE_VALS.map(v => new THREE.MeshStandardMaterial({ map: faceTex(v), roughness: .35 })));
-dice.rotation.order = "YXZ"; dice.castShadow = true; dice.position.set(0, 1.2, 0); scene.add(dice);
+const dice = new THREE.Mesh(new RoundedBoxGeometry(1.1, 1.1, 1.1, 6, .17), FACE_VALS.map(v => new THREE.MeshStandardMaterial({ map: faceTex(v), roughness: .3, metalness: 0 })));
+dice.rotation.order = "YXZ"; dice.position.set(0, .55, 0); dscene.add(dice);
 const UP_ROT = { 2: [0, 0], 5: [Math.PI, 0], 1: [0, Math.PI / 2], 6: [0, -Math.PI / 2], 3: [-Math.PI / 2, 0], 4: [Math.PI / 2, 0] };
-
-// ===================== القطع =====================
-function makePawn(col) {
-  const g = new THREE.Group();
-  const m = mat(col.hex, { roughness: .3, metalness: .15 });
-  const baseM = new THREE.Mesh(new THREE.CylinderGeometry(.34, .4, .16, 28), mat(col.dark, { roughness: .4 }));
-  baseM.position.y = .08;
-  const body = new THREE.Mesh(new THREE.CylinderGeometry(.14, .3, .55, 28), m); body.position.y = .42;
-  const neck = new THREE.Mesh(new THREE.CylinderGeometry(.2, .2, .06, 28), mat(col.dark)); neck.position.y = .7;
-  const head = new THREE.Mesh(new THREE.SphereGeometry(.21, 28, 20), m); head.position.y = .88;
-  [baseM, body, neck, head].forEach(x => { x.castShadow = true; g.add(x); });
-  const ring = new THREE.Mesh(new THREE.TorusGeometry(.5, .05, 10, 40), new THREE.MeshBasicMaterial({ color: 0xffffff }));
-  ring.rotation.x = -Math.PI / 2; ring.position.y = .05; ring.visible = false; g.add(ring);
-  g.userData.ring = ring;
-  return g;
-}
+dice.rotation.set(UP_ROT[6][0], .5, UP_ROT[6][1]);
 
 // ===================== حالة اللعبة =====================
 let G = null;
-const pawnGroup = new THREE.Group(); scene.add(pawnGroup);
 let busy = false;
 
-function baseHeight(p) { return p < 0 ? .24 : p >= FINISH ? .1 : .08; }
+function baseHeight() { return .08; }
 function slotPositions() {
   // توزيع القطع اللي واقفة على نفس المربع
   const map = new Map();
@@ -353,6 +368,8 @@ function renderHud() {
   const cur = G.players[G.turn];
   rollBtn.style.background = `linear-gradient(135deg, ${COLORS[cur.c].css}, #1e1b4b)`;
   rollBtn.disabled = busy || G.phase !== "roll" || !canAct() || G.over;
+  diceBox.style.setProperty("--glow", COLORS[cur.c].css);
+  diceBox.classList.toggle("wait", rollBtn.disabled);
 }
 function say(t) { msgEl.textContent = t; }
 
@@ -505,7 +522,7 @@ function hop(m, to, height) {
 function animateDice(v) {
   sfx.dice();
   return new Promise(res => {
-    if (FAST) { const [a, b] = UP_ROT[v]; dice.rotation.set(a, 0, b); dice.position.y = 1.2; return res(); }
+    if (FAST) { const [a, b] = UP_ROT[v]; dice.rotation.set(a, 0, b); dice.position.y = .55; return res(); }
     const t0 = performance.now(), dur = 900;
     const start = dice.rotation.clone();
     const [tx, tz] = UP_ROT[v];
@@ -515,83 +532,103 @@ function animateDice(v) {
     dice.userData.anim = t => {
       const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3);
       dice.rotation.set(sx + (ex - sx) * e, start.y + (ey - start.y) * e, sz + (ez - sz) * e);
-      dice.position.y = 1.2 + Math.abs(Math.sin(k * Math.PI * 3)) * (1 - k) * 2.2;
+      dice.position.y = .55 + Math.abs(Math.sin(k * Math.PI * 3)) * (1 - k) * .9;
       if (k >= 1) { dice.userData.anim = null; dice.rotation.set(tx, ey, tz); res(); }
     };
   });
 }
 
-// ===================== كاميرا =====================
-let camGoal = null, followSeat = true;
+// ===================== اتجاه اللوحة =====================
+let followSeat = false, rotNow = 0, rotGoal = 0;
 function aimCamera(c) {
-  // الكاميرا بتقف ورا جنب اللاعب وبيته تحت على الشمال
-  const ang = Math.PI + c * Math.PI / 2;
-  const vf = camera.fov * Math.PI / 360, hf = Math.atan(Math.tan(vf) * camera.aspect);
-  const dist = Math.max(11 / Math.tan(vf), 11.2 / Math.tan(hf));
-  const tilt = 0.62; // زاوية الميل من فوق
-  camGoal = new THREE.Vector3(Math.cos(ang) * dist * Math.sin(tilt), dist * Math.cos(tilt), Math.sin(ang) * dist * Math.sin(tilt));
+  // لون اللاعب يبقى تحت على الشمال
+  let g = -(c + 1) * 90;
+  while (g - rotNow > 180) g -= 360;
+  while (g - rotNow < -180) g += 360;
+  rotGoal = g;
 }
-document.getElementById("viewBtn").onclick = () => {
+const viewBtn = document.getElementById("viewBtn");
+viewBtn.onclick = () => {
   followSeat = !followSeat;
-  toast(followSeat ? "🎥 الكاميرا بتلف مع الدور" : "🎥 الكاميرا ثابتة — لفها بصباعك");
+  toast(followSeat ? (ON ? "🔄 بيتك دايمًا تحت" : "🔄 اللوحة بتلف مع الدور") : "🔒 اللوحة ثابتة");
   if (followSeat && G) aimCamera(ON ? mySeatColor() : G.players[G.turn].c);
 };
-controls.addEventListener("start", () => { camGoal = null; });
 
 function resize() {
-  const w = innerWidth, h = innerHeight;
-  renderer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix();
-  if (G && followSeat) aimCamera(ON ? mySeatColor() : G.players[G.turn].c);
+  const top = playersEl.getBoundingClientRect().bottom + 8;
+  const bottomH = document.querySelector(".bottom").getBoundingClientRect().height + 26;
+  const avail = innerHeight - top - bottomH;
+  const size = Math.max(240, Math.min(innerWidth - 16, avail, 760));
+  boardWrap.style.width = boardWrap.style.height = size + "px";
+  boardWrap.style.top = (top + Math.max(0, (avail - size) / 2)) + "px";
+  boardWrap.style.setProperty("--cell", size / 15 + "px");
+  const ds = diceBox.clientWidth; dr.setSize(ds, ds, false);
 }
-addEventListener("resize", resize); resize();
-camera.position.set(0, 20, 18); camera.lookAt(0, 0, 0);
+addEventListener("resize", resize);
+new ResizeObserver(() => resize()).observe(playersEl);
+new ResizeObserver(() => resize()).observe(document.querySelector(".bottom"));
 
 // ===================== لمس =====================
-const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
-let downAt = null;
-renderer.domElement.addEventListener("pointerdown", e => { downAt = [e.clientX, e.clientY]; });
-renderer.domElement.addEventListener("pointerup", e => {
-  if (!downAt || Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 8 || !G) return;
-  ptr.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
-  ray.setFromCamera(ptr, camera);
-  const pl = G.players[G.turn];
-  if (ray.intersectObject(dice, false).length && canAct()) return roll();
-  if (G.phase !== "move" || !canAct()) return;
+function tapPawn(i) {
+  if (!G || G.phase !== "move" || !canAct()) return;
   const ms = movable();
-  const hits = ray.intersectObjects(pl.meshes, true);
-  if (hits.length) {
-    let o = hits[0].object; while (o.parent && !pl.meshes.includes(o)) o = o.parent;
-    const i = pl.meshes.indexOf(o);
-    if (ms.includes(i)) pick(i); else toast("القطعة دي مش هتتحرك بالرقم ده");
-    return;
-  }
-  // لو داس جنب قطعة متاحة
-  let best = -1, bd = 1.2;
-  const hp = ray.intersectObject(base)[0];
-  if (hp) ms.forEach(i => { const d = pl.meshes[i].position.distanceTo(hp.point); if (d < bd) { bd = d; best = i; } });
+  if (ms.includes(i)) return pick(i);
+  // لو فيه قطعة متاحة واقفة على نفس المربع
+  const pl = G.players[G.turn], cell = cellOf(pl.c, pl.tokens[i], i).join(",");
+  const same = ms.find(j => cellOf(pl.c, pl.tokens[j], j).join(",") === cell);
+  if (same !== undefined && pl.tokens[i] >= 0) return pick(same);
+  toast("القطعة دي مش هتتحرك بالرقم ده");
+}
+boardWrap.addEventListener("click", e => {
+  if (!G || G.phase !== "move" || !canAct()) return;
+  const pl = G.players[G.turn];
+  const hit = e.target.closest(".pawn");
+  if (hit) { const i = pl.meshes.findIndex(m => m.el === hit); if (i >= 0) return tapPawn(i); }
+  // داس جنب قطعة متاحة
+  const cell = boardWrap.clientWidth / 15;
+  let best = -1, bd = cell * 1.3;
+  movable().forEach(i => { const r = pl.meshes[i].pin.getBoundingClientRect(); const d = Math.hypot(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height * .6)); if (d < bd) { bd = d; best = i; } });
   if (best >= 0) pick(best);
 });
+diceBox.addEventListener("click", () => { if (canAct()) roll(); });
 rollBtn.onclick = roll;
 addEventListener("keydown", e => { if (e.code === "Space" && G && canAct()) { e.preventDefault(); roll(); } });
 
 // ===================== اللوب =====================
 let lastTurnC = -1;
-renderer.setAnimationLoop(t => {
+const tmpS = new THREE.Vector3();
+function frame(t) {
+  rotNow += (rotGoal - rotNow) * .12;
+  if (Math.abs(rotGoal - rotNow) < .05) rotNow = rotGoal;
+  boardEl.parentElement.style.transform = `rotate(${rotNow}deg)`;
   if (G) {
+    const R = rotNow * Math.PI / 180, sn = Math.sin(R), cs = Math.cos(R);
     G.players.forEach(pl => pl.meshes.forEach(m => {
       if (m.userData.anim) m.userData.anim(t);
-      else if (m.userData.target) m.position.lerp(m.userData.target, .18);
-      const s = m.userData.scale || 1; m.scale.lerp(new THREE.Vector3(s, s, s), .2);
-      const r = m.userData.ring; if (r.visible) { const k = 1 + Math.sin(t / 160) * .12; r.scale.set(k, k, k); m.position.y = (m.userData.target?.y || 0) + Math.abs(Math.sin(t / 220)) * .25; }
+      else if (m.userData.target) m.position.lerp(m.userData.target, .2);
+      const s = m.userData.scale || 1; m.scale.lerp(tmpS.set(s, s, s), .2);
+      const x = m.position.x, z = m.position.z, lift = Math.max(0, m.position.y - .08);
+      const ringOn = m.userData.ring.visible;
+      const bob = ringOn ? Math.abs(Math.sin(t / 220)) * .18 : 0;
+      const el = m.el;
+      el.style.left = ((x + 7.5) / 15 * 100) + "%";
+      el.style.top = ((z + 7.5) / 15 * 100) + "%";
+      el.style.transform = `rotate(${-rotNow}deg) scale(${m.scale.x})`;
+      el.style.zIndex = Math.round(1000 + (x * sn + z * cs) * 20 + lift * 400 + (ringOn ? 300 : 0));
+      m.pin.style.transform = `translateY(${-(lift * .8 + bob)}em)`;
+      m.shadow.style.opacity = Math.max(.15, .55 - lift * .25);
+      m.shadow.style.transform = `translate(-50%,-50%) scale(${Math.max(.5, 1 - lift * .2)})`;
+      m.ringEl.style.display = ringOn ? "block" : "none";
     }));
     const c = ON ? mySeatColor() : G.players[G.turn].c;
     if (followSeat && c !== lastTurnC) { lastTurnC = c; aimCamera(c); }
   }
-  if (dice.userData.anim) dice.userData.anim(t); else dice.rotation.y += .004;
-  if (camGoal) { camera.position.lerp(camGoal, .04); if (camera.position.distanceTo(camGoal) < .05) camGoal = null; }
-  controls.update();
-  renderer.render(scene, camera);
-});
+  if (dice.userData.anim) dice.userData.anim(t); else dice.rotation.y += .003;
+  dr.render(dscene, dcam);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+resize();
 
 // ===================== شاشة البداية =====================
 let count = +(localStorage.getItem("ludo_count") || 4);
