@@ -1,0 +1,1346 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>كوتشينة | طرنيب واستيميشن والشايب وبصرة وجوفش</title>
+<meta name="theme-color" content="#14293a">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+<style>
+:root { --paper: #f6f1e4; --paper2: #ece4d0; --ink: #211f1c; --ink2: #6b6356; --red: #ba2624; --felt: #14293a; --felt2: #24566a; --gold: #f6c453; --cw: 70px; --ch: 100px; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; overflow: hidden; font-family: "Cairo", system-ui, sans-serif; background: var(--felt); color: var(--ink); user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+button { font-family: inherit; cursor: pointer; }
+.hidden { display: none !important; }
+/* ---------- شاشات الورق ---------- */
+.screen { position: fixed; inset: 0; overflow-y: auto; background: var(--paper); background-image: radial-gradient(circle at 20% 10%, rgba(255,255,255,.7), transparent 40%), radial-gradient(circle at 80% 90%, rgba(0,0,0,.04), transparent 40%); z-index: 50; padding: 18px 16px 30px; }
+.screen::before { content: ""; position: fixed; inset: 10px; border: 2px solid rgba(40,35,30,.55); border-radius: 6px; pointer-events: none; box-shadow: inset 0 0 0 4px rgba(40,35,30,.08); }
+.wrap { max-width: 980px; margin: 0 auto; position: relative; }
+.logo { text-align: center; margin: 4px 0 16px; }
+.logo h1 { font-size: clamp(42px, 8vw, 70px); margin: 0; font-weight: 900; line-height: 1; letter-spacing: -1px; }
+.logo h1 span { color: var(--red); }
+.logo .suits { font-size: 24px; letter-spacing: 8px; color: var(--ink2); }
+.logo .suits b { color: var(--red); font-weight: 400; }
+.h2 { text-align: center; font-size: 30px; font-weight: 900; margin: 2px 0 2px; }
+.h2::after { content: ""; display: block; width: 110px; height: 4px; margin: 2px auto 0; border-radius: 4px; background: var(--red); opacity: .8; }
+.sub { text-align: center; color: var(--ink2); font-weight: 700; margin: 6px 0 18px; }
+.big2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; max-width: 720px; margin: 0 auto; }
+.pcard { background: #fbf8f1; border: 2px solid #2b2723; border-radius: 14px; padding: 18px 12px; text-align: center; box-shadow: 0 4px 0 rgba(0,0,0,.18); transition: transform .12s; color: var(--ink); width: 100%; }
+.pcard:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0,0,0,.2); }
+.pcard .ic { font-size: 46px; line-height: 1.1; }
+.pcard .t { font-size: 30px; font-weight: 900; }
+.pcard .d { color: var(--ink2); font-size: 15px; }
+.games { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 14px; }
+.gcard { position: relative; padding-top: 22px; }
+.gcard::before { content: ""; position: absolute; top: 8px; left: 10px; right: 10px; height: 5px; border-radius: 3px; background: var(--c); }
+.gcard .ic { font-size: 40px; height: 56px; display: flex; align-items: center; justify-content: center; gap: 2px; }
+.gcard .t { font-size: 28px; }
+.redbtn { display: block; width: min(560px, 100%); margin: 18px auto 0; background: var(--red); color: #fff; border: 2px solid #2b2723; border-radius: 14px; font-size: 26px; font-weight: 900; padding: 12px; box-shadow: 0 4px 0 rgba(0,0,0,.25); }
+.redbtn:disabled { opacity: .5; }
+.ghost { background: #fbf8f1; border: 2px solid #2b2723; border-radius: 12px; padding: 6px 18px; font-size: 18px; font-weight: 800; box-shadow: 0 3px 0 rgba(0,0,0,.18); color: var(--ink); }
+.back { position: absolute; top: 0; right: 0; z-index: 2; }
+.opt { max-width: 620px; margin: 0 auto 14px; text-align: center; }
+.opt label { display: block; font-weight: 800; font-size: 18px; margin-bottom: 6px; }
+.seg { display: inline-flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.seg button { min-width: 64px; padding: 8px 14px; font-size: 18px; font-weight: 800; border: 2px solid #2b2723; border-radius: 10px; background: #fbf8f1; color: var(--ink); }
+.seg button.on { background: #2b2723; color: #fbf8f1; }
+.inp { width: min(360px, 100%); font: inherit; font-size: 20px; font-weight: 700; padding: 8px 14px; border: 2px solid #2b2723; border-radius: 10px; background: #fff; text-align: center; }
+.row2 { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; align-items: center; }
+.note { text-align: center; color: var(--ink2); font-size: 15px; margin-top: 8px; }
+.code { font-size: 56px; font-weight: 900; letter-spacing: 10px; text-align: center; direction: ltr; }
+.lseat { display: flex; align-items: center; gap: 10px; background: #fbf8f1; border: 2px solid #2b2723; border-radius: 12px; padding: 8px 12px; margin: 8px auto; max-width: 460px; font-weight: 800; font-size: 18px; }
+.lseat .av { width: 40px; height: 40px; font-size: 24px; }
+.toplinks { position: absolute; top: 0; left: 0; display: flex; gap: 8px; }
+/* ---------- الترابيزة ---------- */
+#table { position: fixed; inset: 0; background: radial-gradient(ellipse at 50% 42%, #2f6a7d 0%, #1d4658 45%, #0f2533 100%); overflow: hidden; }
+#table::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: repeating-radial-gradient(circle at 30% 30%, rgba(255,255,255,.012) 0 2px, transparent 2px 4px); }
+#stage { position: absolute; inset: 0; direction: ltr; }
+.card { position: absolute; left: 0; top: 0; width: var(--cw); height: var(--ch); border-radius: calc(var(--cw) * .1); transition: transform .38s cubic-bezier(.2,.8,.25,1), opacity .38s, filter .2s; will-change: transform; cursor: default; }
+.card.nt { transition: none !important; }
+.card.click { cursor: pointer; }
+.card.dim .face { filter: brightness(.72) saturate(.7); }
+.card .back { position: absolute; inset: 0; border-radius: inherit; background: #8e1f1d; border: calc(var(--cw) * .05) solid #f6f1e4; box-shadow: 0 2px 5px rgba(0,0,0,.45); background-image: repeating-linear-gradient(45deg, rgba(255,255,255,.13) 0 3px, transparent 3px 7px), repeating-linear-gradient(-45deg, rgba(255,255,255,.13) 0 3px, transparent 3px 7px); }
+.card .back::after { content: "♠"; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: rgba(246,241,228,.75); font-size: calc(var(--cw) * .42); }
+.card .face { position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(160deg, #fffdf6, #f1ead8); border: 1px solid rgba(0,0,0,.25); box-shadow: 0 2px 6px rgba(0,0,0,.45); color: #1b1b1b; overflow: hidden; direction: ltr; }
+.card .face.r { color: #c8171e; }
+.card .cr { position: absolute; display: flex; flex-direction: column; align-items: center; line-height: .9; font-weight: 900; font-family: "Cairo", Arial, sans-serif; }
+.card .cr b { font-size: calc(var(--cw) * .36); letter-spacing: -1px; }
+.card .cr i { font-style: normal; font-size: calc(var(--cw) * .3); margin-top: 1px; }
+.card .tl { top: calc(var(--cw) * .05); left: calc(var(--cw) * .07); }
+.card .br { bottom: calc(var(--cw) * .05); right: calc(var(--cw) * .07); transform: rotate(180deg); }
+.card .mid { position: absolute; right: 8%; bottom: 10%; font-size: calc(var(--cw) * .66); line-height: 1; }
+.card .mid.fc { font-size: calc(var(--cw) * .5); bottom: auto; top: 24%; right: 9%; display: flex; flex-direction: column; align-items: center; }
+.card .mid.fc small { font-size: calc(var(--cw) * .3); color: #c9a227; filter: drop-shadow(0 1px 0 rgba(0,0,0,.3)); }
+.card.hl .face { box-shadow: 0 0 0 3px var(--gold), 0 0 18px var(--gold); }
+.card.win .face { box-shadow: 0 0 0 3px #7CFC8a, 0 0 18px #7CFC8a; }
+.seat { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; pointer-events: auto; z-index: 300; direction: rtl; transition: left .3s, top .3s; }
+.av { width: 58px; height: 58px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ffe8b0, #d99c4a); border: 4px solid #c9a27b; display: flex; align-items: center; justify-content: center; font-size: 34px; box-shadow: 0 4px 10px rgba(0,0,0,.4); position: relative; }
+.seat.t1 .av { border-color: #7ea6d8; } .seat.t0 .av { border-color: #e08a62; }
+.seat.turn .av { box-shadow: 0 0 0 4px var(--gold), 0 0 24px var(--gold); animation: glow 1s ease-in-out infinite alternate; }
+.seat.off .av { filter: grayscale(1) brightness(.7); }
+@keyframes glow { to { box-shadow: 0 0 0 6px var(--gold), 0 0 34px var(--gold); } }
+.seat .nm { color: #fff; font-weight: 800; font-size: 15px; text-shadow: 0 2px 3px rgba(0,0,0,.7); white-space: nowrap; max-width: 130px; overflow: hidden; text-overflow: ellipsis; }
+.seat .inf { background: #e8dcbf; color: #2b2723; font-weight: 900; font-size: 14px; border-radius: 8px; padding: 0 9px; margin-top: 2px; min-height: 22px; white-space: nowrap; box-shadow: 0 2px 4px rgba(0,0,0,.35); }
+.seat .inf:empty { display: none; }
+.seat .cnt { position: absolute; bottom: -4px; left: -6px; background: #111; color: #fff; border-radius: 10px; font-size: 12px; padding: 0 6px; font-weight: 800; border: 2px solid #fff; }
+.seat.ask { cursor: pointer; } .seat.ask .av { box-shadow: 0 0 0 4px #7CFC8a, 0 0 20px #7CFC8a; }
+.bubble { position: absolute; top: -10px; left: 50%; transform: translate(-50%, -100%); background: #fff; color: #222; font-weight: 900; padding: 3px 12px; border-radius: 12px; font-size: 16px; white-space: nowrap; animation: pop .25s; box-shadow: 0 3px 8px rgba(0,0,0,.4); }
+@keyframes pop { from { transform: translate(-50%, -100%) scale(.4); } }
+#hud { position: absolute; top: 8px; left: 8px; right: 8px; display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; z-index: 400; pointer-events: none; direction: rtl; }
+#hud > * { pointer-events: auto; }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; direction: ltr; max-width: 60vw; }
+.chip { background: rgba(30,60,80,.85); border: 2px solid #7ea6d8; border-radius: 10px; color: #fff; padding: 2px 10px; text-align: center; min-width: 64px; }
+.chip.t0 { background: rgba(90,50,35,.85); border-color: #e08a62; }
+.chip small { display: block; font-size: 11px; opacity: .85; max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chip b { font-size: 20px; line-height: 1.1; }
+.hbtn { background: #24304a; color: #f6e7b8; border: 2px solid rgba(255,255,255,.15); border-radius: 10px; padding: 4px 14px; font-weight: 900; font-size: 16px; box-shadow: 0 3px 8px rgba(0,0,0,.4); }
+#topInfo { position: absolute; top: 6px; left: 50%; transform: translateX(-50%); color: #f6e7b8; font-weight: 800; font-size: 14px; background: rgba(0,0,0,.35); padding: 2px 14px; border-radius: 10px; z-index: 390; white-space: nowrap; pointer-events: none; direction: rtl; }
+#status { position: absolute; left: 50%; transform: translateX(-50%); color: #f6e7b8; font-weight: 900; font-size: 18px; text-shadow: 0 2px 4px rgba(0,0,0,.6); z-index: 380; white-space: nowrap; pointer-events: none; direction: rtl; }
+#panel { position: absolute; left: 50%; top: 44%; transform: translate(-50%, -50%); background: rgba(5,10,16,.93); border: 1px solid rgba(255,255,255,.1); border-radius: 18px; padding: 14px 16px 12px; z-index: 500; color: #f6e7b8; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,.6); max-width: 96vw; direction: rtl; }
+#panel .pt { font-weight: 900; font-size: 18px; margin-bottom: 8px; }
+#panel .pr { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; margin: 6px 0; direction: ltr; }
+#panel .nb { min-width: 42px; height: 42px; font-size: 22px; font-weight: 900; border-radius: 10px; border: 2px solid transparent; background: transparent; color: #fff; }
+#panel .nb.on { border-color: var(--gold); background: rgba(246,196,83,.15); }
+#panel .nb:disabled { opacity: .25; }
+#panel .sb { width: 52px; height: 48px; font-size: 30px; border-radius: 10px; border: 2px solid transparent; background: rgba(255,255,255,.06); color: #111; line-height: 1; }
+#panel .sb.r { color: #e0262e; } #panel .sb.k { color: #f1f1f1; } #panel .sb.sun { color: var(--gold); }
+#panel .sb:disabled { opacity: .2; }
+#panel .ab { padding: 6px 22px; font-size: 20px; font-weight: 900; border-radius: 12px; border: none; margin: 4px; color: #2b1a05; background: linear-gradient(#e7c063, #c99a35); box-shadow: 0 3px 0 rgba(0,0,0,.4); }
+#panel .ab.b { background: linear-gradient(#4f7fc2, #345e9c); color: #fff; }
+#panel .ab.g { background: linear-gradient(#e8dcbf, #cdbf9b); }
+#panel .ab:disabled { opacity: .35; }
+#panel .tip { font-size: 13px; opacity: .7; margin-top: 4px; }
+.ov { position: fixed; inset: 0; background: rgba(0,0,0,.55); z-index: 900; display: flex; align-items: center; justify-content: center; padding: 14px; }
+.box { background: #0d131c; color: #f6e7b8; border: 2px solid #6b5a34; border-radius: 18px; padding: 18px 20px; width: min(520px, 100%); text-align: center; box-shadow: 0 10px 40px rgba(0,0,0,.7); max-height: 92vh; overflow-y: auto; direction: rtl; }
+.box h3 { margin: 0 0 10px; font-size: 24px; color: var(--gold); }
+.box table { width: 100%; border-collapse: collapse; font-size: 16px; }
+.box td { padding: 6px 4px; border-bottom: 1px solid rgba(255,255,255,.08); }
+.box td:nth-child(2) { font-weight: 900; color: #9be59b; direction: ltr; } .box td.neg { color: #ff8a80; }
+.box td:nth-child(3) { font-weight: 900; font-size: 18px; }
+.box .ab { padding: 8px 22px; font-size: 18px; font-weight: 900; border-radius: 12px; border: none; margin: 10px 4px 0; color: #2b1a05; background: linear-gradient(#e7c063, #c99a35); }
+.box .ab.g { background: linear-gradient(#e8dcbf, #cdbf9b); }
+.rules { text-align: right; font-size: 15px; line-height: 1.75; color: #eee; }
+.rules h4 { color: var(--gold); margin: 12px 0 2px; font-size: 17px; border-right: 4px solid var(--red); padding-right: 8px; }
+.rtabs { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; margin-bottom: 8px; }
+.rtabs button { background: #222b38; color: #eee; border: 1px solid #444; border-radius: 10px; padding: 4px 12px; font-weight: 800; }
+.rtabs button.on { background: var(--red); border-color: var(--red); }
+.toast { position: fixed; left: 50%; top: 24%; transform: translateX(-50%); background: rgba(10,14,20,.92); color: var(--gold); padding: 8px 20px; border-radius: 14px; font-weight: 900; font-size: 20px; z-index: 950; animation: toast 2s forwards; pointer-events: none; white-space: nowrap; border: 1px solid rgba(246,196,83,.35); }
+.toast.big { font-size: 34px; color: #fff; background: linear-gradient(#c8171e, #8e1f1d); border-color: var(--gold); }
+@keyframes toast { 0% { opacity: 0; transform: translate(-50%, 10px) scale(.9); } 10%, 80% { opacity: 1; transform: translate(-50%, 0) scale(1); } 100% { opacity: 0; } }
+#drawHint { position: absolute; left: 50%; transform: translateX(-50%); color: #fff; font-weight: 900; z-index: 380; pointer-events: none; text-shadow: 0 2px 4px #000; white-space: nowrap; }
+.smallbtn { position: absolute; z-index: 420; }
+@media (max-width: 600px) { .pcard .t { font-size: 24px; } .gcard .t { font-size: 22px; } .av { width: 46px; height: 46px; font-size: 26px; border-width: 3px; } .seat .nm { font-size: 13px; } .seat .inf { font-size: 12px; } .chip b { font-size: 16px; } #panel .nb { min-width: 34px; height: 36px; font-size: 18px; } #panel .sb { width: 44px; height: 42px; font-size: 26px; } }
+</style>
+</head>
+<body>
+<!-- الشاشة الرئيسية -->
+<div class="screen" id="home"><div class="wrap">
+  <div class="toplinks"><a class="ghost" href="index.html" style="text-decoration:none">🏠 الألعاب</a></div>
+  <div class="logo"><div class="suits">♠<b>♥</b>♣<b>♦</b></div><h1>قعدة <span>كوتشينة</span></h1></div>
+  <div class="big2">
+    <button class="pcard" id="goLocal"><div class="ic">🤖</div><div class="t">كمبيوتر</div><div class="d">العب ضد الكمبيوتر</div></button>
+    <button class="pcard" id="goOnline"><div class="ic">🌐</div><div class="t">أونلاين</div><div class="d">العب مع صحابك من أي مكان</div></button>
+  </div>
+  <button class="redbtn" id="quick">▶ العب بسرعة <small style="font-size:16px;opacity:.85">· طرنيب · كمبيوتر</small></button>
+  <div class="row2" style="margin-top:16px"><button class="ghost" id="rulesBtn">❓ إزاي تلعب</button></div>
+</div></div>
+
+<!-- أونلاين -->
+<div class="screen hidden" id="onlineScr"><div class="wrap">
+  <button class="ghost back" data-go="home">رجوع</button>
+  <div class="h2">أونلاين</div><div class="sub">اعمل غرفة وابعت الكود لصحابك، أو ادخل بكود</div>
+  <div class="opt"><label>اسمك</label><input class="inp" id="onName" maxlength="14" placeholder="اكتب اسمك"></div>
+  <button class="redbtn" id="createBtn">➕ اعمل غرفة</button>
+  <div class="opt" style="margin-top:22px"><label>أو ادخل غرفة</label>
+    <div class="row2"><input class="inp" id="joinCode" inputmode="numeric" maxlength="4" placeholder="الكود (4 أرقام)" style="width:200px"><button class="ghost" id="joinBtn" style="font-size:20px">ادخل</button></div></div>
+</div></div>
+
+<!-- اختيار اللعبة -->
+<div class="screen hidden" id="pickScr"><div class="wrap">
+  <button class="ghost back" id="pickBack">رجوع</button>
+  <div class="h2" id="pickTitle">كمبيوتر</div><div class="sub">اختار اللعبة</div>
+  <div class="games" id="gameList"></div>
+</div></div>
+
+<!-- الإعدادات -->
+<div class="screen hidden" id="optScr"><div class="wrap">
+  <button class="ghost back" data-go="pickScr">رجوع</button>
+  <div class="h2" id="optTitle"></div><div class="sub" id="optSub"></div>
+  <div id="optBox"></div>
+  <div class="opt"><label>سرعة الكمبيوتر</label><div class="seg" id="spdSeg"><button data-v="1.6">×1</button><button data-v="1" class="on">×2</button><button data-v=".6">×3</button></div></div>
+  <div class="opt" id="localNameBox"><label>اسمك</label><input class="inp" id="locName" maxlength="14" placeholder="انت"></div>
+  <button class="redbtn" id="startBtn">ابدأ</button>
+</div></div>
+
+<!-- الغرفة -->
+<div class="screen hidden" id="lobbyScr"><div class="wrap">
+  <button class="ghost back" id="leaveLobby">اخرج</button>
+  <div class="h2" id="lobbyGame"></div><div class="sub">كود الغرفة</div>
+  <div class="code" id="lobbyCode">----</div>
+  <div class="row2"><button class="ghost" id="shareBtn">📤 ابعت اللينك</button></div>
+  <div id="lobbySeats" style="margin-top:14px"></div>
+  <div class="note" id="lobbyNote"></div>
+  <button class="redbtn hidden" id="lobbyStart">ابدأ اللعب</button>
+</div></div>
+
+<!-- الترابيزة -->
+<div id="table" class="hidden">
+  <div id="stage"></div>
+  <div id="hud"><div class="chips" id="chips"></div><div class="row2" style="gap:6px"><button class="hbtn" id="menuBtn">القائمة</button></div></div>
+  <div id="topInfo"></div>
+  <div id="status"></div>
+  <div id="drawHint"></div>
+  <div id="panel" class="hidden"></div>
+</div>
+
+<div class="ov hidden" id="resOv"><div class="box" id="resBox"></div></div>
+<div class="ov hidden" id="menuOv"><div class="box">
+  <h3>القائمة</h3>
+  <button class="ab" id="mRules">❓ إزاي تلعب</button>
+  <button class="ab g hidden" id="mBack">🙋 ارجع العب بنفسك</button>
+  <button class="ab g" id="mSound">🔊 الصوت</button><br>
+  <button class="ab g" id="mExit">🚪 اخرج من اللعبة</button>
+  <button class="ab" id="mClose">كمّل</button>
+</div></div>
+<div class="ov hidden" id="rulesOv"><div class="box" style="width:min(720px,100%)"><h3>إزاي تلعب</h3><div class="rtabs" id="rTabs"></div><div class="rules" id="rText"></div><button class="ab" id="rClose">تمام</button></div></div>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getDatabase, ref, set, get, update, push, onValue, onChildAdded, onDisconnect, runTransaction } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+// ===================== المحرك =====================
+const SU = c => Math.floor((c % 52) / 13), RK = c => c % 13 + 2;
+const CID = (su, r) => su * 13 + r - 2;
+const SUIT_SYM = ["♣", "♦", "♥", "♠"], SUIT_AR = ["سباتي", "ديناري", "كبة", "بستوني"];
+const RN = r => ({ 11: "J", 12: "Q", 13: "K", 14: "A" })[r] || String(r);
+const RED = c => SU(c) === 1 || SU(c) === 2;
+const TR_NAME = t => t === 4 ? "صن" : SUIT_SYM[t];
+function rnd(s) { let t = s.rs = (s.rs + 0x6D2B79F5) | 0; t = Math.imul(t ^ t >>> 15, 1 | t); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }
+function shuffle(s, a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd(s) * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+const range = n => [...Array(n).keys()];
+const SORD = [2, 1, 3, 0]; // ترتيب الألوان في الإيد: بستوني كبة سباتي ديناري
+const sortSuit = h => h.sort((a, b) => SORD[SU(a)] - SORD[SU(b)] || RK(b) - RK(a));
+const evt = (s, k, m, x) => s.ev.push({ k, m, ...x });
+const nm = (s, p) => s.players[p].name;
+
+// ---------- لمات (طرنيب واستيميشن) ----------
+const Trick = {
+  start(s) {
+    const d = shuffle(s, range(52));
+    s.hands = range(4).map(p => sortSuit(d.slice(p * 13, p * 13 + 13)));
+    s.trick = []; s.lastTrick = []; s.tricks = [0, 0, 0, 0]; s.played = {}; s.wonBy = {}; s.trump = -1;
+    evt(s, "deal");
+  },
+  legal(s, p) {
+    const h = s.hands[p]; if (!s.trick.length) return h.slice();
+    const led = SU(s.trick[0].c), f = h.filter(c => SU(c) === led); return f.length ? f : h.slice();
+  },
+  winner(s, trick) {
+    let b = trick[0];
+    for (const x of trick.slice(1)) { const bs = SU(b.c), xs = SU(x.c); if (xs === bs) { if (RK(x.c) > RK(b.c)) b = x; } else if (xs === s.trump) b = x; }
+    return b.s;
+  },
+  play(s, a) {
+    if (s.phase !== "play" || a.s !== s.turn) return false;
+    const h = s.hands[a.s], i = h.indexOf(a.c);
+    if (i < 0 || !Trick.legal(s, a.s).includes(a.c)) return false;
+    h.splice(i, 1); s.trick.push({ s: a.s, c: a.c }); s.played[a.c] = 1; evt(s, "card");
+    if (s.trick.length === 4) { s.phase = "collect"; s.cw = Trick.winner(s, s.trick); s.turn = -1; }
+    else s.turn = (a.s + 1) % 4;
+    return true;
+  },
+  collect(s) {
+    const w = s.cw; s.tricks[w]++; for (const t of s.trick) s.wonBy[t.c] = w;
+    s.lastTrick = s.trick; s.trick = []; s.turn = w; evt(s, "sweep");
+    s.phase = s.hands[w].length ? "play" : "score";
+  },
+  // تقييم الإيد: عدد اللمات المتوقع لو الحكم ده
+  eval(h, tr) {
+    let t = 0; const L = su => h.filter(c => SU(c) === su).length, tl = tr < 4 ? L(tr) : 0;
+    for (let su = 0; su < 4; su++) {
+      const rs = h.filter(c => SU(c) === su).map(RK), n = rs.length, has = r => rs.includes(r);
+      if (su === tr) { t += (has(14) ? 1 : 0) + (has(13) ? .85 : 0) + (has(12) && n >= 3 ? .6 : 0) + Math.max(0, n - 3) * .95; }
+      else {
+        if (has(14)) t += .95; if (has(13) && n >= 2) t += .7; if (has(12) && n >= 3) t += .3;
+        if (tr === 4) { if (n >= 5) t += (n - 4) * .55; }
+        else if (tl >= 3 && n <= 1) t += n === 0 ? .7 : .35;
+      }
+    }
+    return t;
+  },
+  botPlay(s, p, want, partner) {
+    const legal = Trick.legal(s, p), tr = s.trump, mine = s.hands[p];
+    const v = c => RK(c) + (SU(c) === tr ? 20 : 0);
+    const low = a => a.slice().sort((x, y) => v(x) - v(y))[0], high = a => a.slice().sort((x, y) => v(y) - v(x))[0];
+    const topLeft = c => { for (let r = RK(c) + 1; r <= 14; r++) { const id = CID(SU(c), r); if (!s.played[id] && !mine.includes(id)) return false; } return true; };
+    const wins = c => Trick.winner(s, [...s.trick, { s: p, c }]) === p;
+    if (!s.trick.length) {
+      if (!want) return low(legal);
+      const tops = legal.filter(c => SU(c) !== tr && topLeft(c)); if (tops.length) return high(tops);
+      const nt = legal.filter(c => SU(c) !== tr); return low(nt.length ? nt : legal);
+    }
+    const cur = Trick.winner(s, s.trick), last = s.trick.length === 3;
+    if (!want) { const lo = legal.filter(c => !wins(c)); return lo.length ? high(lo) : high(legal); }
+    if (partner !== undefined && cur === partner) {
+      const pc = s.trick.find(t => t.s === cur).c;
+      if (last || topLeft(pc) && SU(pc) === SU(s.trick[0].c) || SU(pc) === tr) return low(legal);
+    }
+    const bt = legal.filter(wins);
+    if (bt.length) { if (last) return low(bt); const sure = bt.filter(c => topLeft(c) && SU(c) !== tr); return sure.length ? low(sure) : low(bt); }
+    return low(legal);
+  }
+};
+
+// ---------- طرنيب ----------
+const TARNEEB = {
+  id: "tarneeb", name: "طرنيب", seats: [4], sub: "4 لاعيبة · فرق",
+  team: p => p % 2,
+  init(s) { s.score = [0, 0]; s.dealer = 3; s.handNo = 0; s.target = s.opts.target || 41; s.phase = "deal"; },
+  auto(s) {
+    if (s.phase === "deal") return { d: 350, f: () => {
+      Trick.start(s); s.handNo++; s.phase = "bid"; s.turn = (s.dealer + 1) % 4; s.high = null; s.passes = 0; s.mult = 1; s.bids = [null, null, null, null]; s.res = null;
+      s.msg = "الكول بيبدأ"; } };
+    if (s.phase === "redeal") return { d: 1400, f: () => { s.phase = "deal"; } };
+    if (s.phase === "collect") return { d: 1000, f: () => Trick.collect(s) };
+    if (s.phase === "score") return { d: 500, f: () => TARNEEB.score(s) };
+    if (s.phase === "end") return { d: 5000, f: () => { s.dealer = (s.dealer + 1) % 4; s.phase = "deal"; } };
+    return null;
+  },
+  actor: s => ["bid", "play"].includes(s.phase) ? s.turn : -1,
+  apply(s, a) {
+    if (a.t === "play") return Trick.play(s, a);
+    if (s.phase !== "bid" || a.s !== s.turn) return false;
+    const p = a.s, T = TARNEEB.team;
+    if (a.t === "bid") {
+      const n = Math.floor(a.v / 5); if (n < 7 || n > 13 || a.v % 5 > 4 || (s.high && a.v <= s.high.v)) return false;
+      s.high = { s: p, v: a.v }; s.mult = 1; s.passes = 0; s.bids[p] = n + TR_NAME(a.v % 5); evt(s, "say", s.bids[p], { s: p });
+    } else if (a.t === "x2") {
+      if (!s.high || s.mult !== 1 || T(p) === T(s.high.s)) return false; s.mult = 2; s.passes = 0; s.bids[p] = "×2"; evt(s, "say", "دبل ×2", { s: p });
+    } else if (a.t === "x4") {
+      if (!s.high || s.mult !== 2 || T(p) !== T(s.high.s)) return false; s.mult = 4; s.passes = 0; s.bids[p] = "×4"; evt(s, "say", "×4", { s: p });
+    } else if (a.t === "pass") {
+      s.passes++; s.bids[p] = "PASS"; evt(s, "say", "PASS", { s: p });
+      if (s.high && s.passes >= 3) {
+        const h = s.high; s.caller = h.s; s.call = Math.floor(h.v / 5); s.trump = h.v % 5; s.phase = "play"; s.turn = h.s;
+        s.msg = `${nm(s, h.s)} كال ${s.call} ${s.trump === 4 ? "صن" : SUIT_AR[s.trump]}${s.mult > 1 ? " ×" + s.mult : ""}`; evt(s, "toast", s.msg);
+        return true;
+      }
+      if (!s.high && s.passes >= 4) { s.phase = "redeal"; s.msg = "الكل قال PASS، توزيع تاني"; evt(s, "toast", s.msg); return true; }
+    } else return false;
+    s.turn = (p + 1) % 4; return true;
+  },
+  score(s) {
+    const T = s.caller % 2, O = 1 - T, tt = s.tricks[T] + s.tricks[T + 2], ot = 13 - tt, N = s.call, m = s.mult, g = [0, 0];
+    if (tt >= N) g[T] = (N === 13 ? 24 : tt === 13 ? 16 : tt) * m;
+    else { g[T] = -(N === 13 ? 16 : N) * m; g[O] = ot * (N === 13 ? 2 : 1) * m; }
+    s.score[0] += g[0]; s.score[1] += g[1];
+    s.res = { title: tt >= N ? `${TARNEEB.tname(s, T)} جابوا الكول (${tt} من ${N})` : `${TARNEEB.tname(s, T)} وقعوا (${tt} من ${N})`, rows: [0, 1].map(t => [TARNEEB.tname(s, t), (g[t] > 0 ? "+" : "") + g[t], s.score[t]]) };
+    const mx = Math.max(...s.score);
+    if (mx >= s.target && s.score[0] !== s.score[1]) { s.phase = "over"; const w = s.score[0] > s.score[1] ? 0 : 1; s.win = { title: `${TARNEEB.tname(s, w)} كسبوا! 🏆`, winners: [w, w + 2] }; }
+    else s.phase = "end";
+  },
+  tname: (s, t) => `${nm(s, t)} و${nm(s, t + 2)}`,
+  bot(s, p) {
+    if (s.phase === "play") return { t: "play", c: Trick.botPlay(s, p, true, (p + 2) % 4) };
+    const h = s.hands[p]; let best = 0, bs = 0;
+    for (let t = 0; t < 5; t++) { const e = Trick.eval(h, t); if (e > best + .01) { best = e; bs = t; } }
+    const est = best + 2.6, partnerHigh = s.high && s.high.s === (p + 2) % 4, oppHigh = s.high && s.high.s % 2 !== p % 2;
+    let n = Math.max(7, s.high ? Math.floor(s.high.v / 5) + (bs > s.high.v % 5 ? 0 : 1) : 7);
+    if (s.high && n * 5 + bs <= s.high.v) n++;
+    const lim = Math.floor(est - (partnerHigh ? 1.5 : 0));
+    if (n <= 13 && n <= lim) return { t: "bid", v: n * 5 + bs };
+    if (oppHigh && s.mult === 1 && Trick.eval(h, s.high.v % 5) >= 4.2 && Math.floor(s.high.v / 5) >= 9) return { t: "x2" };
+    return { t: "pass" };
+  },
+  info(s, p) {
+    if (s.phase === "bid") return s.bids[p] || "";
+    if (["play", "collect"].includes(s.phase) || s.phase === "score") return `${s.tricks[p]} لمة` + (p === s.caller ? " · كال" : "");
+    return "";
+  },
+  chips(s) { return [0, 1].map(t => ({ label: `${s.players[t].name} و${s.players[t + 2].name}`, v: s.score[t], seats: [t, t + 2] })); },
+  topInfo(s) {
+    const st = [`لحد ${s.target}`];
+    if (s.caller !== undefined && ["play", "collect", "score"].includes(s.phase)) { const T = s.caller % 2; st.push(`الكول ${s.call} ${TR_NAME(s.trump)}${s.mult > 1 ? " ×" + s.mult : ""} · ${s.tricks[T] + s.tricks[T + 2]}/${s.call}`); }
+    return st.join(" · ");
+  }
+};
+
+// ---------- استيميشن ----------
+const FAST_TR = [4, 3, 2, 1, 0];
+const ESTIMATION = {
+  id: "estimation", name: "استيميشن", seats: [4], sub: "4 لاعيبة · كل واحد لوحده",
+  init(s) { s.score = [0, 0, 0, 0]; s.dealer = 3; s.round = 0; s.mulNext = 1; s.phase = "deal"; s.rounds = s.opts.rounds || 18; },
+  auto(s) {
+    if (s.phase === "deal") return { d: 350, f: () => ESTIMATION.deal(s) };
+    if (s.phase === "redeal") return { d: 1400, f: () => { s.round--; s.phase = "deal"; } };
+    if (s.phase === "collect") return { d: 1000, f: () => Trick.collect(s) };
+    if (s.phase === "score") return { d: 500, f: () => ESTIMATION.score(s) };
+    if (s.phase === "end") return { d: 5500, f: () => { s.dealer = (s.dealer + 1) % 4; s.phase = "deal"; } };
+    return null;
+  },
+  deal(s) {
+    Trick.start(s); s.round++; s.fast = s.round > s.rounds - 5; s.exp = [null, null, null, null]; s.st = range(4).map(() => ({ pass: false, dash: false, spoke: false })); s.res = null;
+    s.high = null; s.dashN = 0; s.caller = undefined; s.call = 0; s.riskSeat = -1; s.risk = 0; s.bids = [null, null, null, null];
+    s.turn = (s.dealer + 1) % 4;
+    if (s.fast) { s.trump = FAST_TR[s.round - (s.rounds - 4)]; s.phase = "exp"; s.expOrder = range(4).map(k => (s.dealer + 1 + k) % 4); s.ei = 0; s.msg = `جولة سريعة · الحكم ${TR_NAME(s.trump)}`; evt(s, "toast", s.msg); }
+    else { s.phase = "bid"; s.msg = "الكول"; }
+  },
+  actor: s => ["bid", "exp", "play"].includes(s.phase) ? s.turn : -1,
+  active: s => range(4).filter(p => !s.st[p].pass && !s.st[p].dash),
+  apply(s, a) {
+    if (a.t === "play") return Trick.play(s, a);
+    if (a.s !== s.turn) return false;
+    const p = a.s;
+    if (s.phase === "bid") {
+      const st = s.st[p];
+      if (a.t === "bid") { const n = Math.floor(a.v / 5); if (n < 4 || n > 13 || (s.high && a.v <= s.high.v)) return false; s.high = { s: p, v: a.v }; s.bids[p] = n + TR_NAME(a.v % 5); }
+      else if (a.t === "pass") { st.pass = true; s.bids[p] = "PASS"; }
+      else if (a.t === "dash") { if (st.spoke || s.dashN >= 2) return false; st.dash = true; s.dashN++; s.bids[p] = "داش"; }
+      else return false;
+      st.spoke = true; evt(s, "say", s.bids[p], { s: p });
+      const act = ESTIMATION.active(s);
+      if (!act.length || (act.length === 1 && s.high && act[0] !== s.high.s && s.st[act[0]].spoke && false)) { s.phase = "redeal"; s.msg = "محدش كال، توزيع تاني"; evt(s, "toast", s.msg); return true; }
+      if (act.length === 1 && s.high && s.high.s === act[0]) {
+        const h = s.high; s.caller = h.s; s.call = Math.floor(h.v / 5); s.trump = h.v % 5; s.exp[h.s] = s.call;
+        range(4).forEach(q => { if (s.st[q].dash) s.exp[q] = 0; });
+        s.expOrder = range(4).map(k => (h.s + 1 + k) % 4).filter(q => q !== h.s && !s.st[q].dash); s.ei = 0;
+        s.msg = `${nm(s, h.s)} كال ${s.call} ${TR_NAME(s.trump)}`; evt(s, "toast", s.msg);
+        if (!s.expOrder.length) return ESTIMATION.startPlay(s), true;
+        s.phase = "exp"; s.turn = s.expOrder[0]; return true;
+      }
+      let q = p; for (let k = 0; k < 4; k++) { q = (q + 1) % 4; if (act.includes(q)) break; }
+      if (!act.includes(q)) { s.phase = "redeal"; s.msg = "محدش كال، توزيع تاني"; evt(s, "toast", s.msg); return true; }
+      s.turn = q; return true;
+    }
+    if (s.phase === "exp" && a.t === "exp") {
+      const v = a.v | 0, max = s.fast ? 13 : s.call, last = s.ei === s.expOrder.length - 1;
+      if (v < 0 || v > max) return false;
+      const tot = s.exp.reduce((x, y) => x + (y || 0), 0);
+      if (last && tot + v === 13) return false;
+      s.exp[p] = v; s.bids[p] = String(v); evt(s, "say", String(v), { s: p }); s.ei++;
+      if (s.ei < s.expOrder.length) { s.turn = s.expOrder[s.ei]; return true; }
+      if (s.fast) { let c = s.expOrder[0]; for (const q of s.expOrder) if (s.exp[q] > s.exp[c]) c = q; s.caller = c; s.call = s.exp[c]; }
+      s.riskSeat = p; ESTIMATION.startPlay(s); return true;
+    }
+    return false;
+  },
+  startPlay(s) {
+    const tot = s.exp.reduce((x, y) => x + (y || 0), 0); s.total = tot; s.overR = tot > 13;
+    s.risk = s.riskSeat >= 0 ? Math.floor(Math.abs(tot - 13) / 2) : 0;
+    s.phase = "play"; s.turn = s.caller;
+    s.msg = `${tot > 13 ? "أوفر" : "أندر"} ${tot}${s.risk ? ` · ريسك ${s.risk} على ${nm(s, s.riskSeat)}` : ""}`; evt(s, "toast", s.msg);
+  },
+  score(s) {
+    const made = range(4).map(p => s.tricks[p] === s.exp[p]), mc = made.filter(Boolean).length, g = [0, 0, 0, 0], mul = s.mulNext;
+    if (!mc) { s.mulNext *= 2; }
+    else {
+      s.mulNext = 1;
+      for (let p = 0; p < 4; p++) {
+        const dash = s.st[p].dash, e = s.exp[p], t = s.tricks[p], m = made[p];
+        let x = dash ? (m ? 1 : -1) * (s.overR ? 25 : 33) : m ? 10 + t : -Math.abs(t - e);
+        if (!dash && (p === s.caller || e === s.call)) x += m ? 10 : -10;
+        if (mc === 1 && m) x += 10; if (mc === 3 && !m) x -= 10;
+        if (p === s.riskSeat && s.risk) x += (m ? 10 : -10) * s.risk;
+        g[p] = x * mul;
+      }
+    }
+    g.forEach((x, p) => s.score[p] += x);
+    s.res = { title: mc ? `جولة ${s.round} من ${s.rounds}` + (mul > 1 ? ` (×${mul})` : "") : `محدش جاب توقعه! الجولة الجاية دبل`, rows: range(4).map(p => [nm(s, p) + ` (${s.st[p].dash ? "داش" : s.exp[p]} / جاب ${s.tricks[p]})`, (g[p] > 0 ? "+" : "") + g[p], s.score[p]]) };
+    if (s.round >= s.rounds) { const mx = Math.max(...s.score), w = range(4).filter(p => s.score[p] === mx); s.phase = "over"; s.win = { title: `${w.map(p => nm(s, p)).join(" و")} كسب! 🏆`, winners: w }; }
+    else s.phase = "end";
+  },
+  bot(s, p) {
+    const h = s.hands[p];
+    if (s.phase === "play") return { t: "play", c: Trick.botPlay(s, p, s.tricks[p] < s.exp[p]) };
+    if (s.phase === "bid") {
+      let best = 0, bs = 0; for (let t = 0; t < 5; t++) { const e = Trick.eval(h, t); if (e > best + .01) { best = e; bs = t; } }
+      if (!s.st[p].spoke && s.dashN < 2 && Trick.eval(h, 4) < .5 && best < 1.6) return { t: "dash" };
+      let n = Math.max(4, s.high ? Math.floor(s.high.v / 5) : 4); if (s.high && n * 5 + bs <= s.high.v) n++;
+      if (n <= 13 && n <= Math.floor(best + .3)) return { t: "bid", v: n * 5 + bs };
+      return { t: "pass" };
+    }
+    if (s.phase === "exp") {
+      const max = s.fast ? 13 : s.call, tot = s.exp.reduce((x, y) => x + (y || 0), 0), last = s.ei === s.expOrder.length - 1;
+      let e = Math.max(0, Math.min(max, Math.round(Trick.eval(h, s.trump))));
+      if (last && tot + e === 13) e = e > 0 && (e === max || tot + e - 1 >= 0 && Math.round(Trick.eval(h, s.trump) * 10) % 2) ? e - 1 : e + 1;
+      if (e > max) e = max - 1;
+      return { t: "exp", v: Math.max(0, e) };
+    }
+  },
+  info(s, p) {
+    if (s.phase === "bid") return s.bids[p] || "";
+    if (s.phase === "exp") return s.exp[p] === null ? "" : (s.st[p].dash ? "داش" : "توقع " + s.exp[p]);
+    if (["play", "collect", "score"].includes(s.phase)) return `${s.tricks[p]}/${s.st[p].dash ? 0 : s.exp[p]}` + (p === s.caller ? " · كال" : s.st[p].dash ? " · داش" : "") + (p === s.riskSeat && s.risk ? " · ريسك" : "");
+    return "";
+  },
+  chips(s) { return range(4).map(p => ({ label: nm(s, p), v: s.score[p], seats: [p] })); },
+  topInfo(s) { const a = [`جولة ${s.round}/${s.rounds}`]; if (s.trump >= 0 && s.phase !== "bid") a.push("الحكم " + TR_NAME(s.trump)); if (s.phase === "play" || s.phase === "collect") a.push(s.overR ? "أوفر" : "أندر"); if (s.mulNext > 1) a.push("دبل ×" + s.mulNext); return a.join(" · "); }
+};
+
+// ---------- الشايب ----------
+const SHAYEB_K = CID(2, 13);
+const SHAYEB = {
+  id: "shayeb", name: "الشايب", seats: [4], sub: "4 لاعيبة",
+  init(s) { s.score = [0, 0, 0, 0]; s.dealer = 3; s.handNo = 0; s.hands5 = s.opts.hands || 5; s.phase = "deal"; },
+  auto(s) {
+    if (s.phase === "deal") return { d: 350, f: () => SHAYEB.deal(s) };
+    if (s.phase === "pairs") return { d: 1300, f: () => SHAYEB.pairs(s) };
+    if (s.phase === "score") return { d: 900, f: () => SHAYEB.score(s) };
+    if (s.phase === "end") return { d: 5000, f: () => { s.dealer = (s.dealer + 1) % 4; s.phase = "deal"; } };
+    return null;
+  },
+  deal(s) {
+    const d = shuffle(s, range(52).filter(c => !(RK(c) === 13 && SU(c) !== 2)));
+    s.hands = [[], [], [], []]; d.forEach((c, i) => s.hands[(s.dealer + 1 + i) % 4].push(c));
+    s.disc = []; s.out = []; s.handNo++; s.res = null; s.shuf = false; s.last = null; s.phase = "pairs"; s.turn = -1; s.msg = "كل واحد بيرمي أجوازه"; evt(s, "deal");
+  },
+  pairs(s) {
+    for (let p = 0; p < 4; p++) {
+      const h = s.hands[p], keep = [];
+      for (const c of h) { const j = keep.findIndex(x => RK(x) === RK(c)); if (j >= 0) { s.disc.push(keep[j], c); keep.splice(j, 1); } else keep.push(c); }
+      s.hands[p] = keep;
+    }
+    evt(s, "sweep");
+    for (let k = 1; k <= 4; k++) { const p = (s.dealer + k) % 4; if (!s.hands[p].length) s.out.push(p); }
+    s.phase = "play"; s.turn = SHAYEB.next(s, s.dealer); s.msg = "";
+  },
+  next(s, p) { for (let k = 1; k <= 4; k++) { const q = (p + k) % 4; if (s.hands[q].length) return q; } return -1; },
+  victim(s, p) { for (let k = 1; k <= 4; k++) { const q = (p - k + 4) % 4; if (q !== p && s.hands[q].length) return q; } return -1; },
+  actor: s => s.phase === "play" ? s.turn : -1,
+  apply(s, a) {
+    if (s.phase !== "play" || a.s !== s.turn) return false;
+    const p = a.s;
+    if (a.t === "shuf") { if (s.shuf) return false; shuffle(s, s.hands[p]); s.shuf = true; evt(s, "shuf", "", { s: p }); return true; }
+    if (a.t !== "draw") return false;
+    const v = SHAYEB.victim(s, p), vh = s.hands[v]; if (v < 0 || a.i < 0 || a.i >= vh.length) return false;
+    const c = vh.splice(a.i, 1)[0], h = s.hands[p], j = h.findIndex(x => RK(x) === RK(c));
+    s.last = { from: v, to: p, c };
+    if (j >= 0) { s.disc.push(h[j], c); h.splice(j, 1); evt(s, "pair", "", { s: p }); }
+    else { h.splice(Math.floor(rnd(s) * (h.length + 1)), 0, c); evt(s, "card"); }
+    if (!vh.length && !s.out.includes(v)) { s.out.push(v); evt(s, "toast", `${nm(s, v)} خلّص ورقه 🎉`); }
+    if (!h.length && !s.out.includes(p)) { s.out.push(p); evt(s, "toast", `${nm(s, p)} خلّص ورقه 🎉`); }
+    s.shuf = false;
+    if (range(4).filter(q => s.hands[q].length).length <= 1) { s.phase = "score"; s.turn = -1; return true; }
+    s.turn = SHAYEB.next(s, p); return true;
+  },
+  score(s) {
+    const loser = range(4).find(q => s.hands[q].length), pts = [300, 150, 75], g = [0, 0, 0, 0];
+    s.out.forEach((q, i) => g[q] = pts[i] || 0); if (loser !== undefined) g[loser] = 25;
+    g.forEach((x, p) => s.score[p] += x);
+    s.res = { title: loser !== undefined ? `${nm(s, loser)} مسك الشايب 👴` : "خلصت الإيد", rows: range(4).map(p => [nm(s, p), "+" + g[p], s.score[p]]) };
+    if (loser !== undefined) s.shayebs = s.shayebs || [0, 0, 0, 0], s.shayebs[loser]++;
+    if (s.handNo >= s.hands5) { const mx = Math.max(...s.score); let w = range(4).filter(p => s.score[p] === mx); s.phase = "over"; s.win = { title: `${w.map(p => nm(s, p)).join(" و")} كسب! 🏆`, winners: w }; }
+    else s.phase = "end";
+  },
+  bot(s, p) { if (!s.shuf && s.hands[p].includes(SHAYEB_K) && rnd({ rs: s.rs + p }) < .6) return { t: "shuf" }; const v = SHAYEB.victim(s, p); return { t: "draw", i: Math.floor(Math.random() * s.hands[v].length) }; },
+  info(s, p) { const i = (s.out || []).indexOf(p); return i >= 0 ? ["الأول 🥇", "التاني 🥈", "التالت 🥉"][i] || "خلّص" : `${(s.hands?.[p] || []).length} ورقة`; },
+  chips(s) { return range(4).map(p => ({ label: nm(s, p), v: s.score[p], seats: [p] })); },
+  topInfo(s) { return `إيد ${s.handNo} من ${s.hands5}`; }
+};
+
+// ---------- بصرة ----------
+const KOMI = CID(1, 7);
+const bval = c => RK(c) === 14 ? 1 : RK(c);
+const isNum = c => RK(c) <= 10 || RK(c) === 14;
+function basraCapture(table, c) {
+  if (!table.length) return { cards: [], basra: 0 };
+  const r = RK(c);
+  if (r === 11) return { cards: table.slice(), basra: table.length === 1 && RK(table[0]) === 11 ? 20 : 0 };
+  if (r === 12 || r === 13) { const m = table.filter(x => RK(x) === r); return { cards: m, basra: m.length && m.length === table.length ? 10 : 0 }; }
+  const best = numCapture(table, bval(c));
+  if (c === KOMI) {
+    const nums = table.every(isNum) && table.reduce((a, x) => a + bval(x), 0) <= 10;
+    return { cards: table.slice(), basra: nums || best.length === table.length ? 10 : 0 };
+  }
+  return { cards: best, basra: best.length && best.length === table.length ? 10 : 0 };
+}
+function numCapture(table, v) {
+  const nums = table.filter(isNum); if (nums.length > 14) return nums.filter(x => bval(x) === v);
+  const n = nums.length, vals = nums.map(bval), memo = new Map();
+  const sumOf = m => { let t = 0; for (let i = 0; i < n; i++) if (m >> i & 1) t += vals[i]; return t; };
+  function best(mask) {
+    if (!mask) return [0, 0];
+    if (memo.has(mask)) return memo.get(mask);
+    const i = 31 - Math.clz32(mask & -mask), rest = mask & ~(1 << i);
+    let r = best(rest); r = [r[0], r[1]];
+    for (let sub = rest; ; sub = (sub - 1) & rest) {
+      const g = sub | (1 << i);
+      if (sumOf(g) === v) { const b = best(rest & ~sub), cnt = b[0] + bits(g); if (cnt > r[0]) r = [cnt, b[1] | g]; }
+      if (!sub) break;
+    }
+    memo.set(mask, r); return r;
+  }
+  const bits = m => { let k = 0; while (m) { m &= m - 1; k++; } return k; };
+  const [, m] = best((1 << n) - 1);
+  return nums.filter((_, i) => m >> i & 1);
+}
+const BASRA = {
+  id: "basra", name: "بصرة", seats: [2, 3, 4], sub: "من 2 لـ 4 لاعيبة",
+  init(s) {
+    s.teams = s.n === 4 && s.opts.teams; s.groups = s.teams ? [[0, 2], [1, 3]] : range(s.n).map(p => [p]);
+    s.score = s.groups.map(() => 0); s.carry = 0; s.dealer = s.n - 1; s.target = s.opts.target || 101; s.handNo = 0; s.phase = "deal";
+  },
+  grp: (s, p) => s.groups.findIndex(g => g.includes(p)),
+  auto(s) {
+    if (s.phase === "deal") return { d: 350, f: () => BASRA.deal(s) };
+    if (s.phase === "deal4") return { d: 700, f: () => { BASRA.give(s); s.phase = "play"; s.turn = (s.dealer + 1) % s.n; evt(s, "deal"); } };
+    if (s.phase === "final") return { d: 900, f: () => BASRA.final(s) };
+    if (s.phase === "score") return { d: 600, f: () => BASRA.score(s) };
+    if (s.phase === "end") return { d: 5500, f: () => { s.dealer = (s.dealer + 1) % s.n; s.phase = "deal"; } };
+    return null;
+  },
+  deal(s) {
+    s.deck = shuffle(s, range(52)); s.table = [];
+    while (s.table.length < 4) { const c = s.deck.pop(); if (RK(c) === 11 || c === KOMI) s.deck.splice(Math.floor(rnd(s) * (s.deck.length - 1)), 0, c); else s.table.push(c); }
+    s.hands = range(s.n).map(() => []); s.cap = s.groups.map(() => []); s.bas = s.groups.map(() => 0); s.basN = s.groups.map(() => 0); s.lastCap = -1; s.handNo++; s.res = null; s.lastPlay = null;
+    BASRA.give(s); s.turn = (s.dealer + 1) % s.n; s.phase = "play"; evt(s, "deal");
+  },
+  give(s) { for (let k = 0; k < 4; k++) for (let i = 1; i <= s.n; i++) { const c = s.deck.pop(); if (c !== undefined) s.hands[(s.dealer + i) % s.n].push(c); } },
+  actor: s => s.phase === "play" ? s.turn : -1,
+  apply(s, a) {
+    if (s.phase !== "play" || a.s !== s.turn || a.t !== "play") return false;
+    const h = s.hands[a.s], i = h.indexOf(a.c); if (i < 0) return false;
+    h.splice(i, 1); const g = BASRA.grp(s, a.s), cap = basraCapture(s.table, a.c);
+    s.lastPlay = { s: a.s, c: a.c, got: cap.cards.slice() };
+    if (cap.cards.length) {
+      s.table = s.table.filter(x => !cap.cards.includes(x)); s.cap[g].push(...cap.cards, a.c); s.lastCap = g;
+      if (cap.basra) { s.bas[g] += cap.basra; s.basN[g]++; evt(s, "basra", cap.basra === 20 ? "بصرة ولد! +20" : "بصرة! +10", { s: a.s }); }
+      else evt(s, "sweep");
+    } else { s.table.push(a.c); evt(s, "card"); }
+    s.turn = (a.s + 1) % s.n;
+    if (s.hands.every(x => !x.length)) { if (s.deck.length) s.phase = "deal4"; else s.phase = "final"; s.turn = -1; }
+    return true;
+  },
+  final(s) { if (s.lastCap >= 0 && s.table.length) { s.cap[s.lastCap].push(...s.table); s.table = []; evt(s, "sweep"); } s.phase = "score"; },
+  score(s) {
+    const G = s.groups.length, cnt = s.cap.map(x => x.length), mx = Math.max(...cnt), top = range(G).filter(g => cnt[g] === mx);
+    const g = range(G).map(i => {
+      let x = s.bas[i]; for (const c of s.cap[i]) { if (RK(c) === 11 || RK(c) === 14) x++; if (c === CID(0, 2)) x += 2; if (c === CID(1, 10)) x += 3; } return x;
+    });
+    let carried = false; if (top.length === 1) { g[top[0]] += 30 + s.carry; s.carry = 0; } else { s.carry += 30; carried = true; }
+    g.forEach((x, i) => s.score[i] += x);
+    s.res = { title: carried ? "اتعادلوا في أكتر ورق، الـ 30 هتترحّل" : `${BASRA.gname(s, top[0])} خد أكتر ورق (${mx})`, rows: range(G).map(i => [BASRA.gname(s, i) + ` (${cnt[i]} ورقة${s.basN[i] ? " · " + s.basN[i] + " بصرة" : ""})`, "+" + g[i], s.score[i]]) };
+    const best = Math.max(...s.score), w = range(G).filter(i => s.score[i] === best);
+    if (best >= s.target && w.length === 1) { s.phase = "over"; s.win = { title: `${BASRA.gname(s, w[0])} ${s.groups[w[0]].length > 1 ? "كسبوا" : "كسب"}! 🏆`, winners: s.groups[w[0]] }; }
+    else s.phase = "end";
+  },
+  gname: (s, g) => s.groups[g].map(p => nm(s, p)).join(" و"),
+  bot(s, p) {
+    const h = s.hands[p]; let best = null, bv = -1e9;
+    for (const c of h) {
+      const cap = basraCapture(s.table, c); let v;
+      if (cap.cards.length) {
+        v = cap.cards.length + 1 + cap.basra * .9; for (const x of [...cap.cards, c]) { if (RK(x) === 11 || RK(x) === 14) v += 1; if (x === CID(0, 2)) v += 2; if (x === CID(1, 10)) v += 3; }
+        if (RK(c) === 11 && !cap.basra) v -= 2.5 - Math.min(2.5, cap.cards.length * .5); if (c === KOMI && !cap.basra) v -= 1.5;
+        const left = s.table.filter(x => !cap.cards.includes(x)); if (left.length === 1) v -= 1.5;
+      } else {
+        v = -bval(c) * .1 - (RK(c) === 11 ? 6 : c === KOMI ? 4 : 0) - (c === CID(1, 10) ? 2 : c === CID(0, 2) ? 1.5 : RK(c) === 14 ? .8 : 0);
+        if (!s.table.length) v -= 1.5; else if (s.table.length === 1 && isNum(c) && isNum(s.table[0])) v -= 1;
+      }
+      if (v > bv) { bv = v; best = c; }
+    }
+    return { t: "play", c: best };
+  },
+  info(s, p) { const g = BASRA.grp(s, p); return s.teams ? "" : `${(s.cap || [])[g]?.length || 0} ورقة` + (s.basN?.[g] ? ` · ${s.basN[g]} بصرة` : ""); },
+  chips(s) { return s.groups.map((g, i) => ({ label: g.map(p => nm(s, p)).join(" و"), v: s.score[i], seats: g })); },
+  topInfo(s) { return `لحد ${s.target} · الكومة ${s.deck ? s.deck.length : 0}` + (s.carry ? ` · مترحّل ${s.carry}` : ""); }
+};
+
+// ---------- جوفش ----------
+const GOFESH = {
+  id: "gofesh", name: "جوفش", seats: [3, 4, 5, 6], sub: "من 3 لـ 6 لاعيبة",
+  init(s) { s.phase = "deal"; s.dealer = s.n - 1; s.memo = {}; },
+  auto(s) {
+    if (s.phase === "deal") return { d: 350, f: () => {
+      s.stock = shuffle(s, range(104)); s.hands = range(s.n).map(() => []); s.books = range(s.n).map(() => []);
+      for (let k = 0; k < 4; k++) for (let p = 0; p < s.n; p++) s.hands[p].push(s.stock.pop());
+      range(s.n).forEach(p => GOFESH.books(s, p, true)); s.turn = 0; s.phase = "play"; s.last = null; evt(s, "deal"); s.msg = ""; GOFESH.fix(s);
+    } };
+    if (s.phase === "refill") return { d: 700, f: () => { const h = s.hands[s.turn]; for (let k = 0; k < 4 && s.stock.length; k++) h.push(s.stock.pop()); GOFESH.books(s, s.turn); evt(s, "card"); s.phase = "play"; GOFESH.fix(s); } };
+    if (s.phase === "lone") return { d: 900, f: () => { const c = s.stock.pop(); s.hands[s.turn].push(c); GOFESH.books(s, s.turn); evt(s, "card"); s.phase = "play"; GOFESH.pass(s); } };
+    if (s.phase === "score") return { d: 700, f: () => GOFESH.score(s) };
+    return null;
+  },
+  books(s, p, quiet) {
+    const h = s.hands[p]; let made = false;
+    for (let r = 2; r <= 14; r++) { const m = h.filter(c => RK(c) === r); while (m.length >= 4) { const b = m.splice(0, 4); s.hands[p] = s.hands[p].filter(c => !b.includes(c)); s.books[p].push(r); s.bookCards = s.bookCards || {}; b.forEach(c => s.bookCards[c] = p); made = true; delete s.memo[r]; if (!quiet) evt(s, "basra", `${nm(s, p)} نزّل كتاب ${RN(r)} 📚`, { s: p }); } }
+    return made;
+  },
+  total: s => s.books.reduce((a, b) => a + b.length, 0),
+  // تأكد إن اللي عليه الدور يقدر يلعب
+  fix(s) {
+    if (GOFESH.total(s) >= 26 || (s.hands.every(h => !h.length) && !s.stock.length)) { s.phase = "score"; s.turn = -1; return; }
+    for (let k = 0; k < s.n; k++) {
+      const h = s.hands[s.turn];
+      if (!h.length && s.stock.length) { s.phase = "refill"; return; }
+      if (h.length) {
+        if (range(s.n).some(q => q !== s.turn && s.hands[q].length)) { s.phase = "play"; return; }
+        if (s.stock.length) { s.phase = "lone"; return; }
+      }
+      s.turn = (s.turn + 1) % s.n;
+    }
+    s.phase = "score"; s.turn = -1;
+  },
+  pass(s) { s.turn = (s.turn + 1) % s.n; GOFESH.fix(s); },
+  actor: s => s.phase === "play" ? s.turn : -1,
+  apply(s, a) {
+    if (s.phase !== "play" || a.s !== s.turn || a.t !== "ask") return false;
+    const p = a.s, h = s.hands[p], to = a.to;
+    if (!h.some(c => RK(c) === a.r) || to === p || to < 0 || to >= s.n || !s.hands[to].length) return false;
+    const got = s.hands[to].filter(c => RK(c) === a.r);
+    s.memo[a.r] = p;
+    s.last = { s: p, to, r: a.r, n: got.length };
+    if (got.length) {
+      s.hands[to] = s.hands[to].filter(c => RK(c) !== a.r); h.push(...got);
+      s.msg = `${nm(s, to)} ادّى ${nm(s, p)} ${got.length} ${RN(a.r)}`; evt(s, "card"); evt(s, "toast", s.msg);
+      GOFESH.books(s, p); GOFESH.fix(s);
+      return true;
+    }
+    s.msg = `${nm(s, to)}: جوفش! 🐟`; evt(s, "say", "جوفش!", { s: to });
+    if (!s.stock.length) { GOFESH.pass(s); return true; }
+    const c = s.stock.pop(); h.push(c); evt(s, "card");
+    const lucky = RK(c) === a.r; GOFESH.books(s, p);
+    if (lucky) { evt(s, "toast", `${nm(s, p)} سحب ${RN(a.r)} 🍀`); GOFESH.fix(s); } else GOFESH.pass(s);
+    return true;
+  },
+  score(s) {
+    const b = s.books.map(x => x.length), mx = Math.max(...b), w = range(s.n).filter(p => b[p] === mx);
+    s.res = { title: "خلصت الكتب", rows: range(s.n).sort((x, y) => b[y] - b[x]).map(p => [nm(s, p), b[p] + " كتاب", ""]) };
+    s.phase = "over"; s.win = { title: `${w.map(p => nm(s, p)).join(" و")} كسب! 🏆`, winners: w };
+  },
+  bot(s, p) {
+    const h = s.hands[p], cnt = {}; h.forEach(c => cnt[RK(c)] = (cnt[RK(c)] || 0) + 1);
+    const others = range(s.n).filter(q => q !== p && s.hands[q].length);
+    for (const r in s.memo) { const q = s.memo[r]; if (cnt[r] && q !== p && others.includes(q)) return { t: "ask", r: +r, to: q }; }
+    const rs = Object.keys(cnt).map(Number).sort((a, b) => cnt[b] - cnt[a] || Math.random() - .5);
+    return { t: "ask", r: rs[0], to: others[Math.floor(Math.random() * others.length)] };
+  },
+  info(s, p) { return `${(s.books?.[p] || []).length} كتاب`; },
+  chips(s) { return range(s.n).map(p => ({ label: nm(s, p), v: (s.books?.[p] || []).length, seats: [p] })); },
+  topInfo(s) { return `الكومة ${s.stock ? s.stock.length : 0} · الكتب ${s.books ? GOFESH.total(s) : 0}/26`; }
+};
+
+const GAMES = { tarneeb: TARNEEB, estimation: ESTIMATION, shayeb: SHAYEB, basra: BASRA, gofesh: GOFESH };
+function newState(gid, players, opts, seed) {
+  const s = { g: gid, n: players.length, players, opts: opts || {}, rs: seed | 0, ev: [], msg: "" };
+  GAMES[gid].init(s); return s;
+}
+// ===================== واجهة =====================
+const $ = id => document.getElementById(id);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+let FAST = false, SPEED = +(localStorage.getItem("kt_spd") || 1), SOUND = localStorage.getItem("kt_snd") !== "0";
+const BOTS = [["عم عبده", "👳"], ["الدحيح", "🤓"], ["مراد بيه", "🧔"], ["الحاجة فوزية", "👵"], ["أبو حميد", "👨‍🦲"], ["ست الكل", "👩"], ["الأسطى", "🧑‍🔧"]];
+const HUM = ["😎", "🙂", "😄", "🤠", "😇", "🥸"];
+const GMETA = {
+  tarneeb: { c: "#e05a4f", ic: "<span style='font-size:50px'>♠</span>" },
+  estimation: { c: "#3cc7b7", ic: "<span>♠</span><span style='color:#c8171e'>♥</span><span>♣</span><span style='color:#c8171e'>♦</span>" },
+  shayeb: { c: "#b77be0", ic: "<span style='font-size:44px'>👴</span><span style='color:#c8171e'>♥</span>" },
+  basra: { c: "#6aa0f5", ic: "<b style='font-size:30px'>J</b><span>♣</span><b style='font-size:30px;color:#c8171e;margin-right:8px'>7</b><span style='color:#c8171e'>♦</span>" },
+  gofesh: { c: "#f0a23a", ic: "<span style='font-size:44px'>🐟</span><b style='font-size:30px'>7 7</b>" }
+};
+const RULES = {
+  tarneeb: `<h4>الهدف</h4>4 لاعيبة: انت وشريكك اللي قصادك فريق، ضد الاتنين التانيين. أول فريق يوصل للرقم اللي اخترته (31 أو 41 أو 61) يكسب.
+<h4>التوزيع</h4>كل واحد بياخد 13 ورقة. اللي بعد الموزع يكول الأول، والتوزيع بيلف على الكل.
+<h4>الكول</h4>الكول = عدد لمات من 7 لـ 13 + لون الحكم. الألوان من الأصغر للأكبر: سباتي ♣، ديناري ♦، كبة ♥، بستوني ♠، وفوقهم كلهم الصن ☀ (من غير حكم).<br>• كل كول لازم يعلى على اللي قبله.<br>• الـ PASS مش نهائي: لما دورك ييجي تاني تقدر تكول.<br>• الكول بيثبت لما التلاتة التانيين يعدّوه.<br>• لو الأربعة قالوا PASS: توزيع تاني.
+<h4>دبل ×2 و ×4</h4>الفريق اللي مكالش يقدر يقول ×2 في دوره، والفريق اللي كال يرد بـ ×4. بعدها التلاتة التانيين لازم يردوا تاني.
+<h4>اللعب</h4>اللي كال يبدأ. لازم تنزل من نفس اللون اللي نزل الأول لو معاك؛ لو مش معاك ترمي أي ورقة. أكبر حكم ياخد اللمة، ولو مفيش حكم ياخدها أكبر ورقة من اللون الأول. اللي ياخد اللمة يبدأ اللي بعدها.
+<h4>الحساب</h4>• الفريق اللي كال وجاب كوله: ياخد عدد لماته، والفريق التاني صفر.<br>• جاب الـ 13 لمة من غير ما يكول 13: ‏16.<br>• كال 13 وجابهم (كبوت): ‏24.<br>• مجابش كوله: ينقص منه الكول (كول 13: ‏-16)، والفريق التاني ياخد لماته (ضعفهم لو الكول 13).<br>• مع ×2 أو ×4 كل ده يتضرب في 2 أو 4.`,
+  estimation: `<h4>الهدف</h4>4 لاعيبة، كل واحد لوحده. 18 جولة، وأعلى مجموع في الآخر يكسب. في كل جولة بتقول هتاخد كام لمة وتحاول تجيبهم بالظبط.
+<h4>الجولات</h4>كل واحد بياخد 13 ورقة. الجولات من 1 لـ 13 عادية. من 14 لـ 18 سريعة بحكم ثابت: صن، بستوني، كبة، ديناري، سباتي.
+<h4>الكول</h4>اللي بعد الموزع يتكلم الأول. الكول = عدد لمات (4 لـ 13) + لون، ولازم يعلى على اللي قبله. الـ PASS نهائي.<br>• داش كول: في أول دور ليك تقدر تقول إنك مش هتاخد ولا لمة، 2 بالكتير في الجولة.<br>• آخر واحد فاضل هو اللي كال: لونه حكم وكوله هو توقعه. لو محدش كال: توزيع جديد.
+<h4>التوقع</h4>الباقيين يقولوا توقعهم بالدور، من 0 لحد كول اللي كال. اللي يقول نفس رقم اللي كال = «ويز».<br>• آخر واحد ممنوع يخلي المجموع 13.<br>• المجموع فوق 13 = أوفر، تحت 13 = أندر.<br>• الريسك على آخر واحد يتوقع: مستوى لكل لمتين بعيد عن 13.
+<h4>الجولات السريعة</h4>الأربعة يقولوا توقع من 0 لـ 13 بالدور، والمجموع ممنوع يبقى 13. أعلى توقع (الأول لو اتساووا) هو اللي كال.
+<h4>اللعب</h4>اللي كال يبدأ. لازم تنزل من نفس اللون لو معاك. أكبر حكم ياخد اللمة، ولو مفيش حكم أكبر ورقة من اللون الأول.
+<h4>الحساب</h4>• جبت توقعك بالظبط: 10 + عدد لماتك.<br>• مجبتوش: بتخسر الفرق بين اللي قلته واللي جبته.<br>• اللي كال أو «ويز»: ‏+10 لو جابها و ‏-10 لو لأ.<br>• لو واحد بس جابها: ‏+10 زيادة. لو واحد بس مجابهاش: ‏-10.<br>• الريسك: ‏+10 أو ‏-10 لكل مستوى.<br>• داش كول: 25 في جولة أوفر و 33 في جولة أندر (زائد لو نجح، ناقص لو لأ).<br>• محدش جابها: مفيش نقط، والجولة اللي بعدها دبل.`,
+  shayeb: `<h4>الهدف</h4>4 لاعيبة، كل واحد لوحده. خلّص ورقك قبل الباقيين، وماتبقاش آخر واحد ماسك الشايب.
+<h4>الورق</h4>الكوتشينة من غير 3 شياب (السباتي والديناري والبستوني) = 49 ورقة. شايب الكبة هو «الشايب»: ملوش جوز ومش بيترمي أبداً.
+<h4>التوزيع</h4>اللي بعد الموزع ياخد 13 ورقة والباقيين 12. أول ما الورق يتوزع كل واحد بيرمي أجوازه لوحده (الجوز = رقمين زي بعض من أي لون).
+<h4>اللعب</h4>اللي بعد الموزع يبدأ. في دورك اسحب ورقة مقلوبة من اللي قبلك (اختار مكانها من ورقه). لو عملت جوز مع ورقة معاك بيترمي لوحده، وغير كده الورقة بتدخل في مكان عشوائي في إيدك.<br>• قبل ما تسحب تقدر تخلط ورقك مرة.<br>• اللي يخلّص ورقه يطلع، والدور بيعدّيه.
+<h4>الحساب</h4>الإيد بتخلص لما يفضل واحد بس ماسك الشايب. النقط: الأول 300، التاني 150، التالت 75، الشايب 25. اللعبة 5 إيدات، وأعلى مجموع يكسب.`,
+  basra: `<h4>الهدف</h4>لِم ورق من على الترابيزة واجمع نقط. أول واحد (أو فريق) يوصل 101 يكسب. لو أكتر من واحد عدّى 101 الأعلى يكسب، ولو اتعادلوا على القمة إيد كمان.
+<h4>اللاعيبة</h4>من 2 لـ 4 لاعيبة. لو 4: فرق 2 ضد 2 (شريكك قصادك) أو كل واحد لوحده.
+<h4>التوزيع</h4>4 ورق لكل واحد و4 مكشوفين على الترابيزة. لو ولد أو سبعة ديناري طلع على الترابيزة بيرجع جوه الكوتشينة. لما الكل يخلّص ورقه: 4 تاني لكل واحد، من غير ورق جديد على الترابيزة.
+<h4>اللعب</h4>في دورك ارمي ورقة: يا تلم يا تفضل على الترابيزة.<br>• ورقة رقم (الآص = 1 لحد العشرة) بتلم كل ورقة زيها وكل مجموعة مجموعها رقمها، كلهم مرة واحدة.<br>• البنت تلم البنات بس، والشايب يلم الشياب بس.<br>• الولد يلم الترابيزة كلها، والسبعة الديناري (الكومي) كمان.<br>• الولد أو الكومي على ترابيزة فاضية بيفضلوا عليها.
+<h4>البصرة</h4>لو لميت الترابيزة كلها (مش بالولد) = بصرة: 10 نقط. ولد على ولد لوحده = 20. الكومي بصرة بس لو الترابيزة كانت أرقام مجموعها 10 أو أقل. في الآخر اللي فاضل على الترابيزة بيروح لآخر واحد لم (من غير بصرة).
+<h4>الحساب</h4>كل إيد = الكوتشينة كلها: أكتر ورق 30، كل ولد 1، كل آص 1، الاتنين السباتي 2، العشرة الديناري 3، كل بصرة 10. لو اتعادلوا في أكتر ورق الـ 30 بتترحّل للإيد اللي بعدها.`,
+  gofesh: `<h4>الهدف</h4>اجمع أكتر «كتب». الكتاب = 4 ورقات من نفس الرقم.
+<h4>الورق</h4>كوتشينتين = 104 ورقة (8 من كل رقم، فالرقم الواحد بيعمل كتابين). الألوان مش مهمة. من 3 لـ 6 لاعيبة، والباقي كمبيوتر.
+<h4>التوزيع</h4>4 ورق لكل واحد، والباقي مقلوب = الكومة.
+<h4>اللعب</h4>في دورك دوس على ورقة من إيدك (رقم معاك) وبعدين على وش اللاعب اللي هتسأله.<br>• معاه: يديك كل اللي معاه من الرقم ده، وتسأل تاني.<br>• مش معاه («جوفش!»): تسحب ورقة من الكومة. لو طلعت نفس الرقم اللي سألت عنه تسأل تاني، غير كده الدور يروح للي بعدك.<br>• 4 من رقم في إيدك بينزلوا كتاب لوحدهم.<br>• لو إيدك فضيت والكومة فيها ورق: بتسحب 4.
+<h4>النهاية</h4>اللعبة بتخلص لما الـ 26 كتاب ينزلوا. أكتر كتب يكسب.`
+};
+
+// ---------- صوت ----------
+let AC = null;
+function ac() { if (!AC) try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} return AC; }
+function noise(d = .06, f = 2400, v = .25) {
+  if (!SOUND || FAST) return; const a = ac(); if (!a) return;
+  const b = a.createBuffer(1, a.sampleRate * d, a.sampleRate), ch = b.getChannelData(0);
+  for (let i = 0; i < ch.length; i++) ch[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / ch.length, 2);
+  const s = a.createBufferSource(), fl = a.createBiquadFilter(), g = a.createGain(); fl.type = "bandpass"; fl.frequency.value = f; g.gain.value = v;
+  s.buffer = b; s.connect(fl).connect(g).connect(a.destination); s.start();
+}
+function tone(f, d = .12, t0 = 0, v = .08, type = "triangle") {
+  if (!SOUND || FAST) return; const a = ac(); if (!a) return;
+  const o = a.createOscillator(), g = a.createGain(), t = a.currentTime + t0; o.type = type; o.frequency.value = f;
+  g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g).connect(a.destination); o.start(t); o.stop(t + d + .05);
+}
+const SND = { card: () => noise(.07, 2600, .3), sweep: () => { noise(.18, 1200, .25); }, deal: () => { for (let i = 0; i < 6; i++) setTimeout(() => noise(.05, 3000, .18), i * 60); },
+  basra: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, .2, i * .09, .09)), turn: () => tone(880, .15, 0, .05, "sine"), win: () => [523, 659, 784, 659, 784, 1047].forEach((f, i) => tone(f, .25, i * .13, .08)) };
+function toast(m, big) { if (FAST || !m) return; const t = document.createElement("div"); t.className = "toast" + (big ? " big" : ""); t.textContent = m; document.body.appendChild(t); setTimeout(() => t.remove(), 2000); }
+
+// ---------- شاشات ----------
+const SCREENS = ["home", "onlineScr", "pickScr", "optScr", "lobbyScr"];
+function screen(id) { SCREENS.forEach(x => $(x).classList.toggle("hidden", x !== id)); $("table").classList.toggle("hidden", id !== "table"); if (id !== "table") { $("resOv").classList.add("hidden"); } }
+document.querySelectorAll("[data-go]").forEach(b => b.onclick = () => screen(b.dataset.go));
+let MODE = "local", CHOSEN = "tarneeb", OPTS = {};
+$("goLocal").onclick = () => { MODE = "local"; $("pickTitle").textContent = "كمبيوتر"; renderGames(); screen("pickScr"); };
+$("goOnline").onclick = () => { MODE = "online"; screen("onlineScr"); };
+$("pickBack").onclick = () => screen(MODE === "online" ? "onlineScr" : "home");
+$("quick").onclick = () => { MODE = "local"; CHOSEN = "tarneeb"; OPTS = { n: 4, target: 41 }; startLocal(); };
+function renderGames() {
+  $("gameList").innerHTML = Object.values(GAMES).map(g => `<button class="pcard gcard" data-g="${g.id}" style="--c:${GMETA[g.id].c}"><div class="ic">${GMETA[g.id].ic}</div><div class="t">${g.name}</div><div class="d">${g.sub}</div></button>`).join("");
+  $("gameList").querySelectorAll("button").forEach(b => b.onclick = () => { CHOSEN = b.dataset.g; renderOpts(); screen("optScr"); });
+}
+function seg(id, label, vals, cur, fmt = v => v) {
+  return `<div class="opt"><label>${label}</label><div class="seg" data-k="${id}">${vals.map(v => `<button data-v="${v}" class="${v == cur ? "on" : ""}">${fmt(v)}</button>`).join("")}</div></div>`;
+}
+function renderOpts() {
+  const g = GAMES[CHOSEN]; $("optTitle").textContent = g.name; $("optSub").textContent = g.sub;
+  const prev = JSON.parse(localStorage.getItem("kt_opts_" + CHOSEN) || "{}");
+  OPTS = { n: prev.n || (g.seats.includes(4) ? 4 : g.seats[0]), target: prev.target, teams: prev.teams ?? true, rounds: prev.rounds || 18, hands: prev.hands || 5 };
+  let h = "";
+  if (g.seats.length > 1) h += seg("n", "عدد اللاعيبة", g.seats, OPTS.n);
+  if (CHOSEN === "tarneeb") { OPTS.target = OPTS.target || 41; h += seg("target", "لحد كام؟", [31, 41, 61], OPTS.target); }
+  if (CHOSEN === "basra") { OPTS.target = 101; h += `<div id="teamBox">${seg("teams", "لو 4 لاعيبة", ["1", "0"], OPTS.teams ? "1" : "0", v => v === "1" ? "فرق 2 ضد 2" : "كل واحد لوحده")}</div>`; }
+  if (CHOSEN === "estimation") h += seg("rounds", "عدد الجولات", [18, 10], OPTS.rounds, v => v + " جولة");
+  if (CHOSEN === "shayeb") h += seg("hands", "عدد الإيدات", [5, 3], OPTS.hands, v => v + " إيدات");
+  $("optBox").innerHTML = h;
+  $("optBox").querySelectorAll(".seg").forEach(sg => sg.querySelectorAll("button").forEach(b => b.onclick = () => {
+    sg.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
+    const k = sg.dataset.k; OPTS[k] = k === "teams" ? b.dataset.v === "1" : +b.dataset.v; syncOpts();
+  }));
+  $("localNameBox").classList.toggle("hidden", MODE === "online");
+  $("locName").value = localStorage.getItem("kt_name") || "";
+  $("startBtn").textContent = MODE === "online" ? "اعمل الغرفة" : "ابدأ";
+  syncOpts();
+}
+function syncOpts() { const tb = $("teamBox"); if (tb) tb.classList.toggle("hidden", OPTS.n !== 4); }
+$("spdSeg").querySelectorAll("button").forEach(b => { b.classList.toggle("on", +b.dataset.v === SPEED); b.onclick = () => { SPEED = +b.dataset.v; localStorage.setItem("kt_spd", SPEED); $("spdSeg").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); }; });
+$("startBtn").onclick = () => {
+  localStorage.setItem("kt_opts_" + CHOSEN, JSON.stringify(OPTS));
+  if (MODE === "online") return createRoom();
+  const n = $("locName").value.trim().slice(0, 14); if (n) localStorage.setItem("kt_name", n);
+  startLocal();
+};
+function gameOpts(gid, o) { const n = GAMES[gid].seats.length > 1 ? o.n : GAMES[gid].seats[0]; const opts = { target: o.target, teams: gid === "basra" && n === 4 && !!o.teams, rounds: o.rounds, hands: o.hands }; for (const k in opts) if (opts[k] === undefined || opts[k] === null) delete opts[k]; return { n, opts }; }
+function botPlayers(k, n, used = []) {
+  const pool = BOTS.filter(b => !used.includes(b[0])); return pool.slice(0, n).map(([name, av]) => ({ name, av, bot: true, owner: "" }));
+}
+
+// ---------- الترابيزة: رسم ----------
+const stage = $("stage"), els = new Map();
+let S = null, GM = null, ME = 0, W = 0, H = 0, cw = 70, ch = 100, SEL = null, PANEL = {}, HOLD = null, DEALING = 0, BUB = {}, lockAt = -1, capBy = {};
+function clearStage() { stage.innerHTML = ""; els.clear(); seatEls = []; capBy = {}; BUB = {}; }
+function faceHTML(c) {
+  const r = RK(c), su = SU(c), red = su === 1 || su === 2, sym = SUIT_SYM[su], rn = RN(r);
+  const mid = r >= 11 && r <= 13 ? `<div class="mid fc"><small>${r === 13 ? "♚" : r === 12 ? "♛" : "♝"}</small>${sym}</div>` : `<div class="mid">${sym}</div>`;
+  return `<div class="face${red ? " r" : ""}"><div class="cr tl"><b>${rn}</b><i>${sym}</i></div>${mid}</div>`;
+}
+function cardEl(id) {
+  let e = els.get(id);
+  if (!e) { e = document.createElement("div"); e.className = "card"; e._new = true; e.innerHTML = '<div class="back"></div>'; e._up = false; e.onclick = () => e._click && e._click(); stage.appendChild(e); els.set(id, e); }
+  return e;
+}
+let seen = new Set(), ORIGIN = { x: 0, y: 0 }, dealK = 0;
+function put(id, o) {
+  const e = cardEl(id); seen.add(id);
+  const up = !!o.up; if (e._up !== up) { e._up = up; e.innerHTML = up ? faceHTML(id) : '<div class="back"></div>'; }
+  const tf = `translate(${(o.x - cw / 2).toFixed(1)}px,${(o.y - ch / 2).toFixed(1)}px) rotate(${(o.r || 0).toFixed(1)}deg) scale(${o.sc || 1})`;
+  if ((e._new || e._gone) && !FAST) {
+    const og = o.from || ORIGIN;
+    e.classList.add("nt"); e.style.transform = `translate(${og.x - cw / 2}px,${og.y - ch / 2}px) scale(${o.sc || 1})`; e.style.opacity = o.from ? 1 : 0; void e.offsetWidth; e.classList.remove("nt");
+    e.style.transitionDelay = DEALING ? (dealK++ * 22) + "ms" : "0ms";
+  } else e.style.transitionDelay = "0ms";
+  e._new = false; e._gone = !!o.gone;
+  e.style.transform = tf; e.style.zIndex = o.z || 1; e.style.opacity = o.op === undefined ? 1 : o.op;
+  e.classList.toggle("click", !!o.click); e.classList.toggle("dim", !!o.dim); e.classList.toggle("hl", !!o.hl); e.classList.toggle("win", !!o.win);
+  e._click = o.click || null;
+}
+function gone(id, p) { const A = anchor(p); const e = els.get(id); if (!e || e._gone) { if (e) seen.add(id); return; } put(id, { x: A.x, y: A.y, sc: .3, op: 0, up: e._up, z: 2, gone: true }); }
+function geo() {
+  W = innerWidth; H = innerHeight;
+  cw = Math.round(Math.max(40, Math.min(W / 8.4, H / (H < 500 ? 6 : 5.3), 100))); ch = Math.round(cw * 1.42);
+  document.documentElement.style.setProperty("--cw", cw + "px"); document.documentElement.style.setProperty("--ch", ch + "px");
+}
+const CEN = () => ({ x: W / 2, y: H * .45 });
+function anchor(p) {
+  const k = (p - ME + S.n) % S.n, n = S.n;
+  if (k === 0) return { x: W / 2, y: H - ch * .5 };
+  const a = Math.PI / 2 - 2 * Math.PI * k / n, rx = W / 2 - (W < 600 ? 40 : 64), cy = H * .43, ry = cy - (W < 600 ? 92 : 96);
+  return { x: W / 2 + Math.cos(a) * rx, y: cy + Math.sin(a) * ry };
+}
+function seatXY(p) { const k = (p - ME + S.n) % S.n; if (k === 0) return H < 500 ? { x: W - 42, y: H - 52 } : { x: W - (W < 600 ? 34 : 50), y: H - ch * 1.08 - 36 }; return anchor(p); }
+function dirTo(p) { const A = anchor(p), C = CEN(); let dx = A.x - C.x, dy = A.y - C.y; const L = Math.hypot(dx, dy) || 1; return { x: dx / L, y: dy / L }; }
+function myHand(cards, o = {}) {
+  const n = cards.length; if (!n) return;
+  const maxW = W - 16 - cw - (H < 500 ? 190 : 0), sp = n > 1 ? Math.min(cw * .7, maxW / (n - 1)) : 0, x0 = W / 2 - (n - 1) * sp / 2, y = H - ch * .44;
+  cards.forEach((c, i) => {
+    const pl = o.playable ? o.playable.has(c) : false, sel = o.sel && o.sel(c);
+    put(c, { x: x0 + i * sp, y: y - (pl && o.lift !== false ? 10 : 0) - (sel ? 20 : 0), up: true, z: 100 + i, click: pl ? () => o.onTap(c) : null, dim: o.dim && !pl, hl: sel || (o.hl && o.hl(c)) });
+  });
+}
+function oppHand(p, cards, o = {}) {
+  const A = anchor(p), d = dirTo(p), tx = -d.y, ty = d.x, m = cards.length, sc = o.sc || .42;
+  const sp = Math.min(cw * sc * .45, cw * 2.4 * sc / Math.max(1, m)), base = { x: A.x - d.x * cw * .62, y: A.y - d.y * cw * .62 };
+  const ang = Math.atan2(d.y, d.x) * 180 / Math.PI - 90;
+  cards.forEach((c, i) => { const off = (i - (m - 1) / 2) * sp; put(c, { x: base.x + tx * off, y: base.y + ty * off, r: ang + (i - (m - 1) / 2) * 3, sc, up: !!o.up, z: 10 + i }); });
+}
+const isMine = p => p === ME && S && !S.players[ME].bot;
+const myTurn = () => S && GM.actor(S) === ME && !S.players[ME].bot && lockAt !== actionCount && !HOLD;
+function act(a) {
+  if (!S || lockAt === actionCount) return; lockAt = actionCount; a.s = ME; PANEL = {}; SEL = null;
+  sendAct(a); render();
+}
+
+function render() {
+  if (!S) return; geo(); seen = new Set(); dealK = 0;
+  const g = S.g, mine = myTurn();
+  ORIGIN = CEN();
+  if (g === "tarneeb" || g === "estimation") renderTrick(mine);
+  else if (g === "basra") renderBasra(mine);
+  else if (g === "shayeb") renderShayeb(mine);
+  else renderGofesh(mine);
+  for (const [id, e] of els) if (!seen.has(id) && !e._gone) { e._gone = true; e.style.opacity = 0; e._click = null; }
+  DEALING = 0;
+  renderSeats(); renderHud(); renderPanel(mine); renderRes();
+}
+function renderTrick(mine) {
+  const legal = mine && S.phase === "play" ? new Set(Trick.legal(S, ME)) : null;
+  for (let p = 0; p < 4; p++) {
+    if (p === ME) myHand(S.hands?.[p] || [], { playable: legal, dim: !!legal, onTap: c => act({ t: "play", c }) });
+    else oppHand(p, S.hands?.[p] || []);
+  }
+  const C = CEN();
+  (S.trick || []).forEach((t, i) => {
+    const d = dirTo(t.s), ownerSeat = (t.s - ME + 4) % 4 === 0;
+    put(t.c, { x: C.x + d.x * cw * .78, y: C.y + d.y * ch * (ownerSeat ? .42 : .38), r: ((t.c * 37) % 17) - 8, up: true, z: 200 + i, win: S.phase === "collect" && t.s === S.cw, from: ownerSeat ? undefined : anchor(t.s) });
+  });
+  for (const c in S.wonBy || {}) gone(+c, S.wonBy[c]);
+}
+function renderBasra(mine) {
+  const C = CEN();
+  for (let p = 0; p < S.n; p++) {
+    if (p === ME) myHand(S.hands?.[p] || [], { playable: mine ? new Set(S.hands[p]) : null, onTap: c => act({ t: "play", c }) });
+    else oppHand(p, S.hands?.[p] || []);
+  }
+  const deckP = { x: Math.max(cw * .8, W * .5 - Math.min(W * .36, cw * 4.2)), y: C.y };
+  ORIGIN = deckP;
+  (S.deck || []).forEach((c, i) => put(c, { x: deckP.x - i * .25, y: deckP.y - i * .35, z: 20 + i, up: false, sc: .86 }));
+  const tb = (S.table || []).slice(); let held = [];
+  if (HOLD) { held = [...HOLD.got, HOLD.c]; }
+  const all = tb.concat(HOLD ? HOLD.got.filter(c => !tb.includes(c)) : []);
+  const sc = .86, gw = cw * sc * 1.08, cols = Math.max(3, Math.min(all.length, Math.floor((W * .58) / gw))), rows = Math.ceil(all.length / cols) || 1;
+  all.forEach((c, i) => {
+    const r = Math.floor(i / cols), k = i % cols, inRow = Math.min(cols, all.length - r * cols);
+    put(c, { x: C.x + (k - (inRow - 1) / 2) * gw + cw * .4, y: C.y + (r - (rows - 1) / 2) * ch * sc * 1.05, up: true, sc, z: 60 + i, hl: held.includes(c) });
+  });
+  if (HOLD) { put(HOLD.c, { x: C.x + cw * .4, y: C.y - ch * .15, up: true, sc: .95, z: 260, hl: true, r: 6 }); }
+  for (let gi = 0; gi < (S.cap || []).length; gi++) for (const c of S.cap[gi]) { if (HOLD && held.includes(c)) continue; gone(c, capBy[c] ?? S.groups[gi][0]); }
+}
+function renderShayeb(mine) {
+  const C = CEN(), v = S.phase === "play" ? SHAYEB.victim(S, S.turn) : -1, drawing = mine && v >= 0;
+  for (let p = 0; p < 4; p++) {
+    const h = S.hands?.[p] || [];
+    if (p === ME) myHand(h, { hl: c => S.last && S.last.to === ME && S.last.c === c && Date.now() - (S._lt || 0) < 2500 });
+    else if (drawing && p === v) {
+      const m = h.length, sp = Math.min(cw * .62, (W - 40 - cw) / Math.max(1, m - 1));
+      h.forEach((c, i) => put(c, { x: C.x + (i - (m - 1) / 2) * sp, y: C.y + Math.abs(i - (m - 1) / 2) * 2, r: (i - (m - 1) / 2) * 1.5, sc: .9, up: false, z: 150 + i, click: () => act({ t: "draw", i }), hl: false }));
+    } else oppHand(p, h);
+  }
+  const dp = drawing ? { x: Math.max(cw * .7, W * .12), y: H * .2 + 30 } : C;
+  (S.disc || []).forEach((c, i) => { const L = S.disc.length, top = i >= L - 2; put(c, { x: dp.x + (top ? (i - L + 1.5) * cw * .45 : ((c * 13) % 9) - 4), y: dp.y + (top ? 0 : ((c * 7) % 7) - 3), r: ((c * 29) % 30) - 15, up: true, sc: drawing ? .55 : .8, z: 20 + i }); });
+  $("drawHint").textContent = drawing ? `اسحب ورقة من ${nm(S, v)} 👇` : "";
+  $("drawHint").style.top = (C.y - ch * .9 - 24) + "px";
+}
+function renderGofesh(mine) {
+  const C = CEN();
+  ORIGIN = C;
+  for (let p = 0; p < S.n; p++) {
+    const h = (S.hands?.[p] || []).slice();
+    if (p === ME) { h.sort((a, b) => RK(a) - RK(b) || SU(a) - SU(b)); myHand(h, { playable: mine ? new Set(h) : null, sel: c => SEL === RK(c), onTap: c => { SEL = SEL === RK(c) ? null : RK(c); render(); } }); }
+    else oppHand(p, h);
+  }
+  (S.stock || []).forEach((c, i) => put(c, { x: C.x - i * .2, y: C.y - i * .3, up: false, z: 20 + i, sc: .9 }));
+  for (const c in S.bookCards || {}) gone(+c, S.bookCards[c]);
+}
+let seatEls = [];
+function renderSeats() {
+  const now = Date.now(), actor = GM.actor(S);
+  for (let p = 0; p < S.n; p++) {
+    let e = seatEls[p];
+    if (!e) { e = document.createElement("div"); e.className = "seat"; e.innerHTML = `<div class="av"></div><div class="nm"></div><div class="inf"></div>`; stage.appendChild(e); seatEls[p] = e; e.onclick = () => e._click && e._click(); }
+    const pl = S.players[p], A = seatXY(p); e.style.left = A.x + "px"; e.style.top = A.y + "px";
+    const av = e.querySelector(".av"); av.textContent = pl.av || "🙂";
+    e.querySelector(".nm").textContent = pl.name + (p === ME ? " (أنت)" : "") + (pl.bot && pl.owner ? " 🤖" : "");
+    e.querySelector(".inf").textContent = GM.info(S, p);
+    const team = S.g === "tarneeb" ? p % 2 : S.g === "basra" && S.teams ? p % 2 : -1;
+    e.className = "seat" + (team >= 0 ? " t" + team : "") + (actor === p ? " turn" : "") + (ON && pl.owner && !pl.bot && !room.online[pl.owner] ? " off" : "");
+    const canAsk = S.g === "gofesh" && SEL !== null && myTurn() && p !== ME && S.hands[p].length;
+    e.classList.toggle("ask", !!canAsk); e._click = canAsk ? () => act({ t: "ask", r: SEL, to: p }) : null;
+    let b = e.querySelector(".bubble"); const bb = BUB[p];
+    if (bb && now - bb.t < 1800) { if (!b) { b = document.createElement("div"); b.className = "bubble"; av.appendChild(b); } b.textContent = bb.m; } else if (b) b.remove();
+  }
+}
+function renderHud() {
+  $("chips").innerHTML = GM.chips(S).map((c, i) => `<div class="chip ${S.g === "tarneeb" || (S.g === "basra" && S.teams) ? "t" + i : ""}"><small>${c.label}</small><b>${c.v}</b></div>`).join("");
+  $("topInfo").textContent = GM.topInfo(S);
+  const a = GM.actor(S); let st = "";
+  if (S.phase === "over") st = "";
+  else if (a === ME && !S.players[ME].bot) st = S.g === "gofesh" ? (SEL === null ? "دورك: دوس على ورقة وبعدين على اللي هتسأله" : `دوس على اللي هتسأله عن الـ ${RN(SEL)}`) : S.g === "shayeb" ? "" : "دورك";
+  else if (a >= 0) st = `دور ${nm(S, a)}...`;
+  else st = S.msg || "";
+  $("status").textContent = st; $("status").style.top = (H - ch * (H < 500 ? .97 : 1.02) - (H < 500 ? 24 : 30)) + "px";
+}
+function renderPanel(mine) {
+  const P = $("panel"); let h = "";
+  if (mine && S.g === "tarneeb" && S.phase === "bid") {
+    const hv = S.high ? S.high.v : -1, ok = v => v > hv;
+    if (PANEL.n === undefined || ![...Array(5).keys()].some(t => ok(PANEL.n * 5 + t))) PANEL.n = [7, 8, 9, 10, 11, 12, 13].find(n => ok(n * 5 + 4)) ?? 13;
+    h += `<div class="pt">${S.high ? `أعلى كول: ${Math.floor(hv / 5)} ${TR_NAME(hv % 5)} (${nm(S, S.high.s)})${S.mult > 1 ? " ×" + S.mult : ""}` : "دورك تكول"}</div>`;
+    h += `<div class="pr">${[7, 8, 9, 10, 11, 12, 13].map(n => `<button class="nb${n === PANEL.n ? " on" : ""}" data-n="${n}" ${ok(n * 5 + 4) ? "" : "disabled"}>${n}</button>`).join("")}</div>`;
+    h += `<div class="pr">${[0, 1, 2, 3, 4].map(t => `<button class="sb ${t === 4 ? "sun" : t === 1 || t === 2 ? "r" : "k"}" data-v="${PANEL.n * 5 + t}" ${ok(PANEL.n * 5 + t) ? "" : "disabled"}>${t === 4 ? "☀" : SUIT_SYM[t]}</button>`).join("")}</div>`;
+    const T = p => p % 2, x2 = S.high && S.mult === 1 && T(ME) !== T(S.high.s), x4 = S.high && S.mult === 2 && T(ME) === T(S.high.s);
+    h += `<div><button class="ab" data-a="pass">PASS</button>${x2 ? `<button class="ab b" data-a="x2">×2 دبل</button>` : ""}${x4 ? `<button class="ab b" data-a="x4">×4</button>` : ""}</div><div class="tip">اختار الرقم وبعدين اللون · ☀ = صن (من غير حكم)</div>`;
+  } else if (mine && S.g === "estimation" && S.phase === "bid") {
+    const hv = S.high ? S.high.v : -1, ok = v => v > hv, nums = [4, 5, 6, 7, 8, 9, 10, 11, 12, 13];
+    if (PANEL.n === undefined || !ok(PANEL.n * 5 + 4)) PANEL.n = nums.find(n => ok(n * 5 + 4)) ?? 13;
+    h += `<div class="pt">${S.high ? `أعلى كول: ${Math.floor(hv / 5)} ${TR_NAME(hv % 5)} (${nm(S, S.high.s)})` : "دورك تكول"}</div>`;
+    h += `<div class="pr">${nums.map(n => `<button class="nb${n === PANEL.n ? " on" : ""}" data-n="${n}" ${ok(n * 5 + 4) ? "" : "disabled"}>${n}</button>`).join("")}</div>`;
+    h += `<div class="pr">${[0, 1, 2, 3, 4].map(t => `<button class="sb ${t === 4 ? "sun" : t === 1 || t === 2 ? "r" : "k"}" data-v="${PANEL.n * 5 + t}" ${ok(PANEL.n * 5 + t) ? "" : "disabled"}>${t === 4 ? "☀" : SUIT_SYM[t]}</button>`).join("")}</div>`;
+    const dash = !S.st[ME].spoke && S.dashN < 2;
+    h += `<div><button class="ab" data-a="pass">PASS</button>${dash ? `<button class="ab b" data-a="dash">داش كول (0)</button>` : ""}</div><div class="tip">الـ PASS نهائي · داش = مش هتاخد ولا لمة</div>`;
+  } else if (mine && S.g === "estimation" && S.phase === "exp") {
+    const max = S.fast ? 13 : S.call, tot = S.exp.reduce((x, y) => x + (y || 0), 0), last = S.ei === S.expOrder.length - 1;
+    h += `<div class="pt">${S.fast ? `جولة سريعة · الحكم ${TR_NAME(S.trump)}` : `الكول: ${S.call} ${TR_NAME(S.trump)} (${nm(S, S.caller)})`} · توقعك كام لمة؟</div>`;
+    h += `<div class="pr">${[...Array(max + 1).keys()].map(v => `<button class="nb" data-e="${v}" ${last && tot + v === 13 ? "disabled" : ""}>${v}</button>`).join("")}</div>`;
+    h += `<div class="tip">المجموع لحد دلوقتي ${tot}${last ? " · ممنوع المجموع يبقى 13" : ""}${!S.fast ? " · نفس رقم الكول = ويز" : ""}</div>`;
+  } else if (mine && S.g === "gofesh" && SEL !== null) {
+    const others = range(S.n).filter(p => p !== ME && S.hands[p].length);
+    h += `<div class="pt">تسأل مين عن الـ ${RN(SEL)}؟</div><div>${others.map(p => `<button class="ab b" data-ask="${p}">${S.players[p].av || ""} ${S.players[p].name}</button>`).join("")}</div><button class="ab g" data-a="cancel">إلغاء</button>`;
+  } else if (mine && S.g === "shayeb" && !S.shuf) {
+    h += `<button class="ab g" data-a="shuf">🔀 اخلط ورقي الأول</button>`;
+    P.style.top = (H - ch * 1.02 - 56) + "px";
+  }
+  if (!(mine && S.g === "shayeb")) P.style.top = "";
+  P.classList.toggle("hidden", !h); if (P._h === h) return; P._h = h; P.innerHTML = h;
+  P.querySelectorAll("[data-n]").forEach(b => b.onclick = () => { PANEL.n = +b.dataset.n; render(); });
+  P.querySelectorAll("[data-v]").forEach(b => b.onclick = () => act({ t: "bid", v: +b.dataset.v }));
+  P.querySelectorAll("[data-e]").forEach(b => b.onclick = () => act({ t: "exp", v: +b.dataset.e }));
+  P.querySelectorAll("[data-ask]").forEach(b => b.onclick = () => act({ t: "ask", r: SEL, to: +b.dataset.ask }));
+  P.querySelectorAll("[data-a]").forEach(b => b.onclick = () => { const a = b.dataset.a; if (a === "cancel") { SEL = null; render(); } else act({ t: a }); });
+}
+function renderRes() {
+  const ov = $("resOv"), show = (S.phase === "end" || S.phase === "over") && S.res;
+  if (!show) { ov.classList.add("hidden"); ov._k = ""; return; }
+  const k = S.phase + S.res.title + JSON.stringify(S.res.rows); if (ov._k === k && !ov.classList.contains("hidden")) return; ov._k = k;
+  let h = "";
+  if (S.phase === "over") h += `<h3 style="font-size:30px">${S.win.title}</h3>`;
+  h += `<h3>${S.res.title}</h3><table>${S.res.rows.map(r => `<tr><td>${r[0]}</td><td class="${String(r[1]).startsWith("-") ? "neg" : ""}">${r[1]}</td><td>${r[2]}</td></tr>`).join("")}</table>`;
+  if (S.phase === "over") {
+    const canAgain = MODE === "local" || (room.meta && room.meta.host === PID);
+    h += canAgain ? `<button class="ab" id="again">🔁 العب تاني</button>` : `<div class="note" style="color:#ccc">مستنيين صاحب الغرفة يبدأ لعبة جديدة...</div>`;
+    h += `<button class="ab g" id="exitG">🚪 خروج</button>`;
+    if ((S.win.winners || []).includes(ME)) SND.win();
+  } else h += `<div class="note" style="color:#aaa;margin-top:8px">الإيد الجاية هتبدأ لوحدها...</div>`;
+  $("resBox").innerHTML = h; ov.classList.remove("hidden");
+  if ($("again")) $("again").onclick = () => playAgain();
+  if ($("exitG")) $("exitG").onclick = () => exitGame();
+}
+addEventListener("resize", () => render());
+
+// ---------- تشغيل الأحداث ----------
+let actionCount = 0, queue = [], running = false, botTimer = null;
+function handleEv() {
+  for (const e of S.ev) {
+    if (e.k === "deal") { DEALING = 1; SND.deal(); }
+    else if (e.k === "card") SND.card();
+    else if (e.k === "sweep" || e.k === "pair") SND.sweep();
+    else if (e.k === "say") { BUB[e.s] = { m: e.m, t: Date.now() }; SND.card(); if (!FAST) setTimeout(render, 1900); }
+    else if (e.k === "toast") toast(e.m);
+    else if (e.k === "basra") { toast(e.m, true); SND.basra(); }
+    else if (e.k === "shuf") { BUB[e.s] = { m: "🔀 خلط ورقه", t: Date.now() }; SND.deal(); if (!FAST) setTimeout(render, 1900); }
+  }
+  S.ev = [];
+}
+async function runAutos() {
+  while (S) {
+    const au = GM.auto(S); if (!au) break;
+    if (!FAST) await sleep(au.d * (S.phase === "end" ? 1 : SPEED)); if (!S) return;
+    S.ev = []; au.f(); handleEv(); if (!FAST) render();
+  }
+}
+async function applyAct(a) {
+  try {
+    if (!S || S.phase === "over") return;
+    if (a.t === "b") { const p = S.players[a.s]; if (p && !p.bot) { p.bot = true; toast(`🤖 الكمبيوتر هيلعب مكان ${p.name}`); } return; }
+    if (a.t === "h") { const p = S.players[a.s]; if (p && p.owner === a.pid) { p.bot = false; toast(`🙋 ${p.name} رجع`); } return; }
+    const pl = S.players[a.s]; if (!pl) return;
+    if (ON && !pl.bot && pl.owner !== a.pid) return;
+    S.ev = []; const before = S.g === "basra" ? null : null;
+    const ok = GM.apply(S, a); if (!ok) return;
+    if (S.g === "shayeb" && S.last) S._lt = Date.now();
+    if (S.g === "basra" && S.lastPlay && S.lastPlay.got.length) {
+      S.lastPlay.got.concat(S.lastPlay.c).forEach(c => capBy[c] = S.lastPlay.s);
+      if (!FAST) { HOLD = S.lastPlay; handleEv(); render(); await sleep(750 * SPEED); HOLD = null; }
+    }
+    handleEv(); if (!FAST) render();
+    await runAutos();
+  } catch (e) { console.error(e); }
+  finally { actionCount++; if (MODE === "local" && !FAST) saveLocal(a); }
+}
+async function pump() {
+  if (running) return; running = true;
+  while (queue.length) { const a = queue.shift(); if (a === "start") await runAutos(); else await applyAct(a); }
+  running = false; if (!FAST) render(); afterIdle();
+}
+function botDelay() { return (S.phase === "play" ? 750 : 650) * SPEED; }
+function afterIdle() {
+  clearTimeout(botTimer);
+  if (!S || S.phase === "over" || running) return;
+  const p = GM.actor(S); if (p < 0) return;
+  if (p === ME && !S.players[ME].bot) SND.turn();
+  if (!S.players[p].bot) return;
+  if (MODE === "online" && controller() !== PID) return;
+  const at = actionCount;
+  botTimer = setTimeout(() => {
+    if (at !== actionCount || running || !S || GM.actor(S) !== p || !S.players[p].bot) return;
+    const a = GM.bot(S, p); if (!a) return; a.s = p; sendAct(a, true);
+  }, botDelay());
+}
+function sendAct(a, isBot) {
+  if (MODE === "online") { a.pid = PID; return sendAction(a); }
+  queue.push(a); pump();
+}
+
+// ---------- محلي ----------
+let LOCAL = null;
+function startLocal(resume) {
+  ON = false; MODE = "local";
+  let cfg;
+  if (resume) cfg = resume;
+  else {
+    const { n, opts } = gameOpts(CHOSEN, OPTS);
+    const me = { name: localStorage.getItem("kt_name") || "انت", av: "😎", bot: false, owner: "me" };
+    const bots = botPlayers(0, n - 1).sort(() => Math.random() - .5);
+    cfg = { g: CHOSEN, players: [me, ...bots], opts, seed: (Math.random() * 2 ** 31) | 0, acts: [] };
+  }
+  LOCAL = cfg; ME = 0;
+  beginGame(cfg.g, cfg.players, cfg.opts, cfg.seed, cfg.acts);
+}
+function saveLocal(a) { if (!LOCAL || !S) return; LOCAL.acts.push(a); if (S.phase === "over") localStorage.removeItem("kt_save"); else localStorage.setItem("kt_save", JSON.stringify(LOCAL)); }
+async function beginGame(gid, players, opts, seed, oldActs) {
+  clearTimeout(botTimer); while (running) await sleep(30);
+  clearStage(); GM = GAMES[gid]; S = newState(gid, players.map(p => ({ ...p })), opts, seed);
+  actionCount = 0; queue = []; lockAt = -1; SEL = null; PANEL = {}; HOLD = null;
+  screen("table"); geo();
+  if (oldActs && oldActs.length) {
+    FAST = true; running = true; await runAutos(); for (const a of oldActs) { await applyAct(a); } FAST = false; running = false;
+    for (const e of els.values()) { e._new = false; }
+  }
+  queue.push("start"); pump(); render();
+}
+function playAgain() {
+  if (MODE === "local") { const L = LOCAL; LOCAL = null; startLocal({ ...L, seed: (Math.random() * 2 ** 31) | 0, acts: [] }); return; }
+  newRound();
+}
+function exitGame() {
+  if (MODE === "online") return leaveRoom();
+  S = null; clearTimeout(botTimer); $("resOv").classList.add("hidden"); screen("home"); checkSave();
+}
+function checkSave() {
+  const sv = localStorage.getItem("kt_save"); let b = $("resumeBtn");
+  if (!sv) { if (b) b.remove(); return; }
+  if (!b) { b = document.createElement("button"); b.id = "resumeBtn"; b.className = "redbtn"; b.style.background = "#2b2723"; $("quick").after(b); }
+  const d = JSON.parse(sv); b.textContent = `⏯ كمّل ${GAMES[d.g].name} اللي فاتت`;
+  b.onclick = () => { CHOSEN = d.g; startLocal(d); };
+}
+// القائمة والقواعد
+$("menuBtn").onclick = () => { $("mBack").classList.toggle("hidden", !(ON && S && S.players[ME].bot && S.players[ME].owner === PID)); $("mSound").textContent = SOUND ? "🔊 الصوت شغال" : "🔇 الصوت مقفول"; $("menuOv").classList.remove("hidden"); };
+$("mClose").onclick = () => $("menuOv").classList.add("hidden");
+$("mSound").onclick = () => { SOUND = !SOUND; localStorage.setItem("kt_snd", SOUND ? "1" : "0"); $("mSound").textContent = SOUND ? "🔊 الصوت شغال" : "🔇 الصوت مقفول"; };
+$("mExit").onclick = () => { $("menuOv").classList.add("hidden"); exitGame(); };
+$("mBack").onclick = () => { $("menuOv").classList.add("hidden"); sendAction({ t: "h", s: ME, pid: PID }); };
+$("mRules").onclick = () => { $("menuOv").classList.add("hidden"); openRules(S ? S.g : "tarneeb"); };
+$("rulesBtn").onclick = () => openRules("tarneeb");
+$("rClose").onclick = () => $("rulesOv").classList.add("hidden");
+function openRules(g) {
+  $("rTabs").innerHTML = Object.values(GAMES).map(x => `<button data-g="${x.id}" class="${x.id === g ? "on" : ""}">${x.name}</button>`).join("");
+  $("rTabs").querySelectorAll("button").forEach(b => b.onclick = () => openRules(b.dataset.g));
+  $("rText").innerHTML = RULES[g]; $("rulesOv").classList.remove("hidden");
+}
+// ===================== أونلاين =====================
+const fbApp = initializeApp({
+  apiKey: "AIzaSyDtNPRK7WpYzPthSYyefpLg6XkXWvVYokA",
+  authDomain: "otobis-complete.firebaseapp.com",
+  databaseURL: "https://otobis-complete-default-rtdb.firebaseio.com",
+  projectId: "otobis-complete",
+  storageBucket: "otobis-complete.firebasestorage.app",
+  messagingSenderId: "949424601746",
+  appId: "1:949424601746:web:388075bd5eb6f27ff3444b"
+}, "kotchina");
+const db = getDatabase(fbApp);
+const PID = localStorage.getItem("kt_pid") || (() => { const p = "p" + Math.random().toString(36).slice(2, 10); localStorage.setItem("kt_pid", p); return p; })();
+let ON = false, code = "", room = { meta: null, seats: {}, online: {} };
+let seenKeys = new Set(), actUnsub = null, subs = [], loadedRound = -1, offlineSince = {};
+const ROOT = () => `rooms/KT${code}`;
+const touch = () => set(ref(db, `roomIndex/KT${code}`), Date.now()).catch(() => {});
+const esc = t => String(t || "").replace(/[<>&"]/g, "");
+$("onName").value = localStorage.getItem("kt_name") || "";
+const myName = () => { const n = $("onName").value.trim().slice(0, 14); if (n) localStorage.setItem("kt_name", n); return n; };
+$("createBtn").onclick = () => { if (!myName()) return toast("اكتب اسمك الأول"); MODE = "online"; $("pickTitle").textContent = "أونلاين"; renderGames(); screen("pickScr"); };
+$("joinBtn").onclick = () => joinRoom($("joinCode").value.trim());
+
+async function createRoom() {
+  const name = myName(); if (!name) { screen("onlineScr"); return toast("اكتب اسمك الأول"); }
+  $("startBtn").disabled = true;
+  try {
+    const { n, opts } = gameOpts(CHOSEN, OPTS);
+    let c = "";
+    for (let k = 0; k < 6; k++) { c = String(1000 + Math.floor(Math.random() * 9000)); if (!(await get(ref(db, `rooms/KT${c}/meta`))).exists()) break; }
+    code = c;
+    await set(ref(db, ROOT()), { meta: { game: CHOSEN, count: n, opts, host: PID, status: "lobby", round: 0, t: Date.now() }, seats: { 0: { pid: PID, name } } });
+    touch(); enterRoom();
+  } catch (e) { console.error(e); toast("مقدرتش أعمل غرفة، جرّب تاني"); }
+  $("startBtn").disabled = false;
+}
+async function joinRoom(c) {
+  const name = myName(); if (!name) { screen("onlineScr"); $("joinCode").value = c; return toast("اكتب اسمك الأول"); }
+  if (!/^\d{4}$/.test(c)) return toast("الكود 4 أرقام");
+  let metaSnap;
+  try { metaSnap = await get(ref(db, `rooms/KT${c}/meta`)); } catch (e) { return toast("مفيش اتصال، جرّب تاني"); }
+  if (!metaSnap.exists()) return toast("الغرفة دي مش موجودة");
+  const meta = metaSnap.val(); code = c;
+  if (meta.status === "playing") {
+    if ((meta.cfg || []).some(p => p.owner === PID)) return enterRoom();
+    return toast("اللعبة بدأت خلاص في الغرفة دي");
+  }
+  let ok = false;
+  await runTransaction(ref(db, `${ROOT()}/seats`), seats => {
+    seats = seats || {}; ok = false;
+    const mine = Object.keys(seats).find(k => seats[k] && seats[k].pid === PID);
+    if (mine !== undefined) { seats[mine].name = name; ok = true; return seats; }
+    const free = range(meta.count).find(k => !seats[k]);
+    if (free === undefined) return;
+    seats[free] = { pid: PID, name }; ok = true; return seats;
+  });
+  if (!ok) return toast("الغرفة كاملة");
+  touch(); enterRoom();
+}
+function enterRoom() {
+  ON = true; MODE = "online"; history.replaceState(null, "", `?room=${code}`);
+  const onRef = ref(db, `${ROOT()}/online/${PID}`);
+  set(onRef, true); onDisconnect(onRef).remove();
+  subs.push(onValue(ref(db, ".info/connected"), s => { if (s.val()) { set(onRef, true); onDisconnect(onRef).remove(); } }));
+  subs.push(onValue(ref(db, `${ROOT()}/meta`), s => { room.meta = s.val(); onRoom(); }));
+  subs.push(onValue(ref(db, `${ROOT()}/seats`), s => { room.seats = s.val() || {}; onRoom(); }));
+  subs.push(onValue(ref(db, `${ROOT()}/online`), s => { room.online = s.val() || {}; onRoom(); }));
+  $("lobbyCode").textContent = code;
+  screen("lobbyScr");
+}
+function leaveRoom() {
+  subs.forEach(u => u()); subs = []; if (actUnsub) actUnsub();
+  const s = Object.keys(room.seats).find(k => room.seats[k]?.pid === PID);
+  const upd = { [`online/${PID}`]: null };
+  if (room.meta?.status === "lobby" && s !== undefined) upd[`seats/${s}`] = null;
+  update(ref(db, ROOT()), upd).finally(() => { location.href = location.pathname; });
+}
+$("leaveLobby").onclick = leaveRoom;
+$("shareBtn").onclick = async () => {
+  const url = location.origin + location.pathname + "?room=" + code, gname = room.meta ? GAMES[room.meta.game].name : "كوتشينة";
+  try { if (navigator.share) await navigator.share({ title: "تعالى نلعب " + gname, text: `ادخل غرفة ال${gname} ${code}`, url }); else { await navigator.clipboard.writeText(url); toast("اتنسخ اللينك ✅"); } } catch (e) {}
+};
+function onRoom() {
+  const m = room.meta; if (!m) return;
+  if (m.status === "lobby") return renderLobby();
+  if (m.status === "playing" && m.cfg && loadedRound !== m.round) return startOnline();
+  if (S) render();
+}
+function renderLobby() {
+  const m = room.meta, isHost = m.host === PID, g = GAMES[m.game];
+  $("lobbyGame").textContent = g.name + (m.opts.teams ? " · فرق" : "");
+  $("lobbySeats").innerHTML = range(m.count).map(i => {
+    const s = room.seats[i], on = s && room.online[s.pid];
+    return `<div class="lseat"><div class="av">${s ? HUM[i % HUM.length] : "🤖"}</div><div style="flex:1">${s ? esc(s.name) + (s.pid === PID ? " (أنت)" : "") + (on ? "" : " 💤") : "<span style='opacity:.5'>مستني حد... (أو كمبيوتر)</span>"}</div>${m.game === "tarneeb" || m.opts.teams ? `<small style="color:${i % 2 ? "#345e9c" : "#b0532f"}">فريق ${i % 2 + 1}</small>` : ""}</div>`;
+  }).join("");
+  const n = Object.keys(room.seats).length;
+  $("lobbyStart").classList.toggle("hidden", !isHost);
+  $("lobbyNote").textContent = isHost ? (n < m.count ? "لو بدأت دلوقتي، الأماكن الفاضية هيلعبها الكمبيوتر" : "الكل جاهز!") : "مستنيين صاحب الغرفة يبدأ...";
+}
+function makeCfg(m) {
+  const used = [];
+  return range(m.count).map(i => {
+    const s = room.seats[i];
+    if (s) return { name: s.name, av: HUM[i % HUM.length], bot: false, owner: s.pid };
+    const b = BOTS.find(x => !used.includes(x[0])); used.push(b[0]); return { name: b[0], av: b[1], bot: true, owner: "" };
+  });
+}
+$("lobbyStart").onclick = async () => {
+  const m = room.meta;
+  await update(ref(db, `${ROOT()}/meta`), { status: "playing", cfg: makeCfg(m), round: 0, seed: (Math.random() * 2 ** 31) | 0, t: Date.now() });
+  touch();
+};
+async function newRound() {
+  const m = room.meta; if (m.host !== PID) return;
+  const cfg = m.cfg.map(p => ({ ...p, bot: !p.owner }));
+  await update(ref(db, `${ROOT()}/meta`), { cfg, round: (m.round || 0) + 1, seed: (Math.random() * 2 ** 31) | 0, t: Date.now() });
+  touch();
+}
+async function startOnline() {
+  const m = room.meta; loadedRound = m.round;
+  if (actUnsub) { actUnsub(); actUnsub = null; }
+  seenKeys = new Set(); offlineSince = {};
+  clearTimeout(botTimer); while (running) await sleep(30);
+  const myIdx = m.cfg.findIndex(p => p.owner === PID);
+  ME = myIdx >= 0 ? myIdx : 0;
+  clearStage(); GM = GAMES[m.game]; S = newState(m.game, m.cfg.map(p => ({ ...p })), m.opts, m.seed);
+  actionCount = 0; queue = []; lockAt = -1; SEL = null; PANEL = {}; HOLD = null;
+  screen("table"); geo();
+  const r = m.round, aRef = ref(db, `${ROOT()}/actions/${r}`);
+  const snap = await get(aRef);
+  if (loadedRound !== r) return;
+  const old = []; snap.forEach(ch => { seenKeys.add(ch.key); old.push(ch.val()); });
+  running = true; FAST = true; await runAutos();
+  for (const a of old) await applyAct(a);
+  FAST = false; running = false;
+  for (const e of els.values()) e._new = false;
+  render();
+  actUnsub = onChildAdded(aRef, ch => { if (loadedRound !== r || seenKeys.has(ch.key)) return; seenKeys.add(ch.key); queue.push(ch.val()); pump(); });
+  queue.push("start"); pump();
+}
+function sendAction(a) { touch(); return push(ref(db, `${ROOT()}/actions/${room.meta.round}`), a).catch(() => { lockAt = -1; toast("الاتصال فصل، جرّب تاني"); }); }
+// اللي بيحرّك الكمبيوتر: أول لاعب أونلاين في الترتيب
+function controller() {
+  if (!S) return null;
+  const h = S.players.find(p => !p.bot && p.owner && room.online[p.owner]) || S.players.find(p => p.owner && room.online[p.owner]);
+  return h ? h.owner : null;
+}
+// لو لاعب فصل أكتر من 20 ثانية في دوره، الكمبيوتر يكمل مكانه
+setInterval(() => {
+  if (!ON || !S || S.phase === "over") return;
+  if (!running) afterIdle();
+  if (controller() !== PID) return;
+  const t = GM.actor(S); if (t < 0) return;
+  const pl = S.players[t];
+  if (pl.bot || room.online[pl.owner]) { delete offlineSince[t]; return; }
+  offlineSince[t] = offlineSince[t] || Date.now();
+  if (Date.now() - offlineSince[t] > 20000) { offlineSince[t] = Date.now() + 60000; sendAction({ t: "b", s: t, pid: PID }); }
+}, 2500);
+
+const urlRoom = new URLSearchParams(location.search).get("room");
+if (urlRoom) { $("joinCode").value = urlRoom; MODE = "online"; if (myName()) joinRoom(urlRoom); else screen("onlineScr"); }
+checkSave();
+
+window.__kt = { get S() { return S; }, act, GAMES, get ME() { return ME; } };
+</script>
+</body>
+</html>
